@@ -13,7 +13,15 @@ import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
 import { useToast } from '@/shared/ui/toast';
-import { type Request, type Triage, useCancelRequest, useClassify, useDecide, useTriage } from '../api';
+import {
+  type Request,
+  type Triage,
+  useCancelRequest,
+  useClassify,
+  useConfirm,
+  useDecide,
+  useTriage,
+} from '../api';
 import { canCancelRequest, reviewAction } from '../rules';
 
 type Dialog = 'classify' | 'phone_check' | 'accept' | 'decline' | 'cancel';
@@ -202,5 +210,34 @@ function CancelDialog({ request, onClose }: { request: Request; onClose: () => v
     >
       <p className="text-sm text-muted">{t('cancelHelp')}</p>
     </Decision>
+  );
+}
+
+/** "Confirm" appears only when the conversion check lists no blocker. The server checks every gate again. */
+export function ConfirmButton({ request }: { request: Request }) {
+  const t = useTranslations('requests.review');
+  const toast = useToast();
+  const confirm = useConfirm(request);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        {t('confirm')}
+      </Button>
+      {open && (
+        <Decision
+          open
+          onOpenChange={setOpen}
+          title={t('confirmTitle')}
+          facts={facts(t, request)}
+          confirm={t('confirm')}
+          command={confirm}
+          input={() => undefined}
+          onDone={() => toast(t('confirmed'))}
+        >
+          <p className="text-sm text-muted">{t('confirmHelp')}</p>
+        </Decision>
+      )}
+    </>
   );
 }

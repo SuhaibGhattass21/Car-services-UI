@@ -9,7 +9,7 @@ import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { Ref } from '@/shared/ui/data';
 import { QueryView } from '@/shared/ui/query-view';
-import { Facts, RecordHeader, Section } from '@/shared/ui/record';
+import { Facts, JobStage, RecordHeader, Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { Timeline } from '@/shared/ui/timeline';
 import {
@@ -21,7 +21,7 @@ import {
   triageQuery,
 } from '../api';
 import { blockerOf, isMine, riskQuestions, stepFor } from '../rules';
-import { useReview } from './review';
+import { ConfirmButton, useReview } from './review';
 import { usePlates, VehicleCell } from './requests-page';
 
 /** What the request waits for, who owns it, and what is in the way. Read from the state, the holds and the conversion check. */
@@ -111,6 +111,16 @@ function RequestBody({ r }: { r: Request }) {
   const plates = usePlates();
   const risk = triage.data?.items[0];
   const review = useReview(r, risk);
+  const session = useSession();
+  const conversion = useQuery({
+    ...conversionQuery(id),
+    enabled: hasRole(session, 'Ops') && ['fees', 'held'].includes(r.state),
+  });
+  const canConfirm =
+    hasRole(session, 'Ops') &&
+    !!conversion.data &&
+    conversion.data.blockers.length === 0 &&
+    ['fees', 'held'].includes(r.state);
   const events = [
     { id: 'created', at: r.created_at, actor: r.contact_name, text: t('created') },
     ...(r.verified_at
@@ -164,12 +174,16 @@ function RequestBody({ r }: { r: Request }) {
             <Button asChild variant="primary">
               <Link href={'/jobs' as Route}>{t('openJob')}</Link>
             </Button>
+          ) : canConfirm ? (
+            <ConfirmButton request={r} />
           ) : (
             review.primary
           )
         }
         actions={review.actions}
-      />
+      >
+        {r.state === 'confirmed' && <JobStage job="confirmed" />}
+      </RecordHeader>
       {review.note}
       <Waiting id={id} state={r.state} />
       <Section title={t('car')}>

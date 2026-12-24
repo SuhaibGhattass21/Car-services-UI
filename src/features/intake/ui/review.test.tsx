@@ -95,3 +95,21 @@ test('a confirmed request cannot be cancelled here', async () => {
   await screen.findByRole('region', { name: 'Waiting for' });
   expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
 });
+
+test('Confirm appears only when nothing blocks, and pressing it twice sends one confirmation', async () => {
+  app(requestIds.fees, ['Ops']);
+  const confirm = await screen.findByRole('button', { name: 'Confirm' });
+  await userEvent.click(confirm);
+  const dialog = await screen.findByRole('dialog');
+  await userEvent.dblClick(within(dialog).getByRole('button', { name: 'Confirm' }));
+  await waitFor(() => expect(sent.filter((s) => s.path.endsWith('/confirm'))).toHaveLength(1));
+});
+
+test('an unverified deposit shows as a hold, never as an error, and Confirm is not offered', async () => {
+  app(requestIds.held, ['Ops']);
+  const waiting = await screen.findByRole('region', { name: 'Waiting for' });
+  expect(await within(waiting).findByText(/Verify the deposit/)).toBeVisible();
+  expect(await screen.findByText('Deposit not verified')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+  expect(screen.queryByRole('alert')).toBeNull();
+});

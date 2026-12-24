@@ -86,7 +86,19 @@ export const requestsMock = [
     ),
   ),
   http.get('*/api/v1/requests/:id/conversion', ({ params }) =>
-    HttpResponse.json({ id: params.id, state: 'held', blockers: ['deposit_unverified:Finance'] }),
+    HttpResponse.json({
+      id: params.id,
+      state: 'fees',
+      blockers: params.id === uuid(10_003) ? [] : ['deposit_unverified:Finance'],
+    }),
+  ),
+  http.post('*/api/v1/requests/:id/confirm', ({ params }) =>
+    HttpResponse.json({
+      id: params.id,
+      version: 3,
+      correlation: crypto.randomUUID(),
+      related: [uuid(16_001)],
+    }),
   ),
   http.get('*/api/v1/job-holds', () =>
     HttpResponse.json({

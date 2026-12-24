@@ -116,7 +116,11 @@
     "cancelHelp": "Cancelling is possible only before dispatch or pickup. After that Operations ends the job instead.",
     "unknown": "Not set",
     "needDistrict": "Choose a district.",
-    "needServices": "Choose at least one service."
+    "needServices": "Choose at least one service.",
+    "confirm": "Confirm",
+    "confirmTitle": "Confirm this request?",
+    "confirmHelp": "This turns it into one job. Pressing it again leads to the same job.",
+    "confirmed": "Request confirmed"
   },
   "openFees": "Open the first charge"
 }

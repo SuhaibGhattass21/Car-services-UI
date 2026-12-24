@@ -212,3 +212,11 @@ export const useReview = (offer: Pick<FeeOffer, 'id' | 'version'>) =>
       ),
     { refresh: [feeKeys.all, requestKeys.all] },
   );
+
+/** Converts the request into one job. Pressing it again leads to the same job: the server is idempotent. */
+export const useConfirm = (r: Versioned) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(api.POST('/requests/{id}/confirm', { params: { ...on(r), header: guard(r, headers) } })),
+    { refresh: [requestKeys.all, ['jobs']] },
+  );

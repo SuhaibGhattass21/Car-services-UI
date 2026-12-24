@@ -253,3 +253,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give:** how Operations learns the approved pricing `policy` id (a public read, or a default on the request), what exactly a return creates, and whether `deposit:m` may be zero.
 
 **Answer:**
+
+## Q32 Payments: listing, proof type, and the request id for cash (task 4.5)
+
+- **Contract today:** `GET /payments` is Finance only; Cashiers can `POST /payments` but cannot list. `proof:u` is an asset id without a media type. `POST /payments` needs a `request:u`, and Cashiers cannot read requests.
+- **Portal behaviour:** Finance sees the queue (pending first). A Cashier sees only the record form (cash only) and types the request id. The proof is shown as an image through the evidence grid (media type assumed `image/jpeg`, see Q10). A repeated `transaction_ref` among the loaded payments (case and spaces ignored) warns Finance, who must tick that they checked before Verify is enabled. `allocations` are left to task 7.4.
+- **Please give:** a way for a Cashier to find the request (a public reference lookup, or a payment-by-reference form), the proof's media type on the payment, a server-side duplicate flag on the payment (so the warning does not depend on the page loaded), and what `POST /requests/{id}/confirm` returns (the job id) so the portal can open the job directly.
+
+**Answer:**
