@@ -57,3 +57,64 @@ export const useSubmit = (task: Pick<Task, 'id' | 'version'>) =>
       ),
     { refresh: [taskKeys.all] },
   );
+
+export type Transition = RecordOf<'transition'>;
+
+/** The contract filters transitions by actor only, so the history of one task is picked out here (Q19). */
+export const transitionsQuery = () =>
+  queryOptions({
+    queryKey: ['transitions', 'all'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/transitions', { params: { query: { limit: 500 } }, signal })),
+    staleTime: 15_000,
+  });
+
+const key = ['tasks'] as const;
+const on = (task: Pick<Task, 'id' | 'version'>) => ({ path: { id: task.id } });
+
+export const useRoute = (task: Pick<Task, 'id' | 'version'>) =>
+  useCommand(
+    (body: { decision: 'approve' | 'return'; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/tasks/{id}/route', {
+          params: { ...on(task), header: { ...headers, ...ifMatch(task.version) } },
+          body,
+        }),
+      ),
+    { refresh: [key, ['transitions']] },
+  );
+
+export const useReassign = (task: Pick<Task, 'id' | 'version'>) =>
+  useCommand(
+    (body: { staff: string; reason: string }, headers) =>
+      unwrap(
+        api.POST('/tasks/{id}/reassign', {
+          params: { ...on(task), header: { ...headers, ...ifMatch(task.version) } },
+          body,
+        }),
+      ),
+    { refresh: [key, ['transitions']] },
+  );
+
+export const useCancelTask = (task: Pick<Task, 'id' | 'version'>) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(
+        api.POST('/tasks/{id}/cancel', {
+          params: { ...on(task), header: { ...headers, ...ifMatch(task.version) } },
+          body,
+        }),
+      ),
+    { refresh: [key, ['transitions']] },
+  );
+
+export const useParallel = (task: Pick<Task, 'id' | 'version'>) =>
+  useCommand(
+    (body: { successor: string }, headers) =>
+      unwrap(
+        api.POST('/tasks/{id}/parallel', {
+          params: { ...on(task), header: { ...headers, ...ifMatch(task.version) } },
+          body,
+        }),
+      ),
+    { refresh: [key, ['transitions']] },
+  );

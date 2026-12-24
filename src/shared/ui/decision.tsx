@@ -40,6 +40,10 @@ interface Props<V> {
   changes?: Change[];
   /** Called after the command succeeds. The dialog closes itself. */
   onDone?: () => void;
+  /** Extra fields (a person to pick, a step to choose) shown under the facts. */
+  children?: ReactNode;
+  /** False while the extra fields are incomplete. */
+  ready?: boolean;
 }
 
 /** "field" or "code:department" (assumed; see docs/handoff/backend-questions.md Q3). */
@@ -66,6 +70,8 @@ export function Decision<V>({
   input,
   changes,
   onDone,
+  children,
+  ready = true,
 }: Props<V>) {
   const t = useTranslations('decision');
   const problemText = useProblemText();
@@ -106,7 +112,7 @@ export function Decision<V>({
           <Button
             variant={danger ? 'danger' : 'primary'}
             busy={command.isPending}
-            disabled={missing || locked}
+            disabled={missing || locked || !ready}
             onClick={send}
           >
             {confirm}
@@ -122,6 +128,8 @@ export function Decision<V>({
           </div>
         ))}
       </dl>
+
+      {children}
 
       {reason && (
         <Field label={reason.label} required={reason.required}>

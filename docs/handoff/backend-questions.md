@@ -149,3 +149,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Also:** the exact `target_type` strings. The portal maps the record names in the contract (`request`, `job`, `work_order`, `quotation`, `qc_report`, `handover`, `invoice`, `payment`, …) to pages in `domain/targets.ts`; any other value opens the plain task page.
 
 **Answer:**
+
+## Q19 History of one task, and "what must finish first" for a parallel step (task 2.6)
+
+- **Contract today:** `GET /transitions` filters by `actor` only, and `POST /tasks/{id}/parallel` takes a `successor` task id. Nothing says how the unmet predecessors are returned.
+- **Portal behaviour:** the history drawer loads up to 500 transitions and keeps those whose `target` is the task, so a busy system loses older entries. For the parallel step it sends the chosen successor and shows the 422 blockers (`code:department` entries, see Q3).
+- **Please add** `target_type` and `target` filters to `GET /transitions`, and give the 422 shape that lists the steps that must finish first, with the department that owns each.
+
+**Answer:**
