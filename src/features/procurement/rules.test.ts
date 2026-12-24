@@ -23,3 +23,24 @@ test('the directory is grouped by kind, empty groups left out', () => {
     ['tow', 2],
   ]);
 });
+
+import { mayCancel, mayMark, maySource, mayRequest, stillValid } from './rules';
+
+test('only sourcing or reversible requests can be marked, and a requester is Technical, a sourcer Proc', () => {
+  expect(mayMark('sourcing', 'unavailable')).toBe(true);
+  expect(mayMark('requested', 'available')).toBe(false);
+  expect(mayMark('unavailable', 'available')).toBe(true);
+  expect(mayMark('available', 'unavailable')).toBe(true);
+  expect(mayMark('issued', 'unavailable')).toBe(false);
+  expect(mayCancel('ordered')).toBe(false);
+  expect(mayCancel('sourcing')).toBe(true);
+  expect(mayRequest(['Technical'])).toBe(true);
+  expect(maySource(['Technical'])).toBe(false);
+});
+
+test('an offer is valid until its end date', () => {
+  const now = new Date('2026-12-22T12:00:00Z').getTime();
+  expect(stillValid({}, now)).toBe(true);
+  expect(stillValid({ valid_until: '2026-12-23T00:00:00Z' }, now)).toBe(true);
+  expect(stillValid({ valid_until: '2026-12-21T00:00:00Z' }, now)).toBe(false);
+});

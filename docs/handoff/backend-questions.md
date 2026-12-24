@@ -461,3 +461,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a base provider record without commercial fields for Ops (or confirm they are stripped server-side for Ops), the format of `contacts` and `capabilities` (the portal sends `[{name, phone}]` and a list of words), whether `rating` is maintained by the system, and an update operation (there is none on this card, so a partner cannot be edited or deactivated).
 
 **Answer:**
+
+## Q58 Parts sourcing: the hold, the chosen offer and the quote-first rule (task 9.4)
+
+- **Contract today:** `POST /part-requests/{id}/availability` takes `state` and an optional `offer`; the hold on the work order is described only as "apply or release parts hold only for valid specification". There is no read of holds from a part request, and nothing says whether a request can be raised before the quote is accepted.
+- **Portal behaviour:** Technical raises and reads requests and never asks for supplier offers (costs are Procurement's, R-11). Procurement compares offers in one table (cost, quantity, validity; an expired one is marked, the server decides at ordering), picks one and marks available; marking unavailable says it holds the work order and marking available says it releases only the hold this request placed. The page states that nothing may be bought before the customer approves the quote (R-20); the portal does not enforce it.
+- **Please give** which hold a request owns (so the page can name it), whether `offer` is required for `available`, and the refusal when the specification is not valid.
+
+**Answer:**

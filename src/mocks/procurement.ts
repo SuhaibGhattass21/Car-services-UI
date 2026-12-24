@@ -27,7 +27,65 @@ const receipt = (id: string) => HttpResponse.json({ id, version: 1, correlation:
 /** Counts, so a test can prove that Operations never asked for prices. */
 export const asked = { commercial: 0 };
 
+export const partIds = { sourcing: uuid(32_001), available: uuid(32_002) };
+const part = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  work: uuid(23_002),
+  description: 'Front brake pads',
+  qty: 1,
+  unit: 'set',
+  specification: 'Ceramic, OEM size',
+  condition: 'new',
+  requested_by: uuid(201),
+  state: 'sourcing',
+  ...over,
+});
+const parts = [
+  part(partIds.sourcing),
+  part(partIds.available, { description: 'Oil filter', state: 'available' }),
+];
+/** Counts, so a test can prove that Technical never asked for costs. */
+export const askedOffers = { n: 0 };
 export const procurementMock = [
+  http.get('*/api/v1/part-requests/:id', ({ params }) => {
+    const p = parts.find((x) => x.id === params.id);
+    return p ? HttpResponse.json(p) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/part-requests', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({ items: parts.filter((p) => !st || p.state === st), next_cursor: null });
+  }),
+  http.get('*/api/v1/supplier-offers', () => {
+    askedOffers.n += 1;
+    return HttpResponse.json({
+      items: [
+        {
+          ...stamp,
+          id: uuid(32_101),
+          part: partIds.sourcing,
+          provider: providerIds.supplier,
+          cost: 120_000,
+          available: 4,
+          valid_until: '2099-01-01T00:00:00Z',
+        },
+        {
+          ...stamp,
+          id: uuid(32_102),
+          part: partIds.sourcing,
+          provider: providerIds.workshop,
+          cost: 95_000,
+          available: 2,
+          valid_until: '2020-01-01T00:00:00Z',
+        },
+      ],
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/part-requests/:id/availability', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/part-requests/:id/cancel', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/part-requests', () => receipt(uuid(32_900))),
+  http.post('*/api/v1/supplier-offers', () => receipt(uuid(32_901))),
   http.get('*/api/v1/providers/:id/commercial', ({ params }) => {
     asked.commercial += 1;
     return HttpResponse.json({
