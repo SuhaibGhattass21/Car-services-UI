@@ -2,6 +2,7 @@ import type { RequestHandler } from 'msw';
 import { access } from './access';
 import { catalog } from './catalog';
 import { dispatchMock } from './dispatch';
+import { intake } from './intake';
 import { files } from './files';
 import { pickers } from './pickers';
 import { tasksMock } from './tasks';
@@ -16,4 +17,5 @@ export const handlers: RequestHandler[] = [
   ...catalog,
   ...access,
   ...dispatchMock,
+  ...intake,
 ];

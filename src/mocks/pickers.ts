@@ -18,6 +18,8 @@ export const lookups = [
   lookup(112, 'model', 'cerato', 'Cerato', 'سيراتو', 101),
   lookup(121, 'model', 'corolla', 'Corolla', 'كورولا', 102),
   lookup(131, 'color', 'white', 'White', 'أبيض'),
+  lookup(161, 'service', 'tow', 'Tow', 'سحب'),
+  lookup(162, 'service', 'battery', 'Battery jump', 'تشغيل البطارية'),
   lookup(141, 'category', 'towing', 'Towing', 'سحب'),
   lookup(151, 'bundle', 'winter', 'Winter pack', 'باقة الشتاء'),
 ];

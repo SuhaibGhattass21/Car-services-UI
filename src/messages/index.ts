@@ -11,6 +11,7 @@ import arDistricts from './ar/districts.json';
 import arEvidence from './ar/evidence.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
+import arIntake from './ar/intake.json';
 import arMap from './ar/map.json';
 import arNav from './ar/nav.json';
 import arPage from './ar/page.json';
@@ -34,6 +35,7 @@ import enDistricts from './en/districts.json';
 import enEvidence from './en/evidence.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
+import enIntake from './en/intake.json';
 import enMap from './en/map.json';
 import enNav from './en/nav.json';
 import enPage from './en/page.json';
@@ -59,6 +61,7 @@ const en = {
   evidence: enEvidence,
   form: enForm,
   identity: enIdentity,
+  intake: enIntake,
   map: enMap,
   nav: enNav,
   page: enPage,
@@ -84,6 +87,7 @@ const ar: typeof en = {
   evidence: arEvidence,
   form: arForm,
   identity: arIdentity,
+  intake: arIntake,
   map: arMap,
   nav: arNav,
   page: arPage,

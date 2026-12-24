@@ -221,3 +221,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm** the replace-by-code behaviour (or add `PATCH /districts/{id}`), whether holes and overlaps are validated by the server, and how a district is deactivated.
 
 **Answer:**
+
+## Q28 Emergency call: field shapes and reference names (task 4.1)
+
+- **Contract today:** `POST /call-center/emergencies` takes `vehicle:car` (`make:u model:u model_year:i plate:t`), `service_ids:ids`, `triage:risk`. The `risk` record lists `preference` and `notes` with the five yes/no/unknown/na questions plus `road_hazard`. G-07 says services are read through `GET /reference/{family}`; the family name is not given.
+- **Portal assumption:** `make` and `model` are lookup ids from the families `make` and `model`; services come from the family `service`; `triage` carries the six answers as `yes|no|unknown|na`, plus `preference` (`onsite|tow|unknown|na`) and optional `notes`. All six answers and a preference are required by the form (the card says each is a four-way choice, "unknown" is valid). `lat`/`lon` are sent as numbers, only when both are present.
+- **Please confirm** the family names, whether `preference` and the six answers may be omitted, what `verify-contact` returns, and whether a duplicate plate or phone is reported (and how) so the agent can be told.
+
+**Answer:**
