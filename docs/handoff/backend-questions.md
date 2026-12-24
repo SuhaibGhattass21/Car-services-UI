@@ -301,3 +301,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the district (and hazard) on the job record, the exact readiness keys, a fleet-unit pick list readable by Operations, and the 409 or 422 codes for "team no longer available" and "outside district".
 
 **Answer:**
+
+## Q38 Live map: what a reading is a reading of, and the 700ms glide (task 5.5)
+
+- **Contract today:** `GET /fleet/map` returns `live` records (`subject lat lon captured status`) and says nothing about whether a subject is a company unit or a customer's car; `GET /jobs/{id}/location` returns one `live`. `status` is the server's word for freshness (OP-15: it names the source, threshold and boundaries).
+- **Portal behaviour:** the kind of each subject is read from the tracking sessions (`unit` or `vehicle`); unknown subjects are shown as fleet units. The newest reading per subject by `captured` wins (an older one never moves a mark back); a reading with no capture time keeps the last position and takes the new status (`unavailable`). A marker glides in 700ms only for a live reading; stale and unavailable ones stop and turn hollow, and the list says "Live", "Last seen" or "No location source" in words. A customer's car is never presented as a company unit (R-14). Polling is every 5 seconds and pauses while the tab is hidden.
+- **Please add** a `kind` (unit or customer car) and a display name to the `live` record, and say whether `GET /jobs/{id}/location` should appear on the job page for CS as well.
+
+**Answer:**

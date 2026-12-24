@@ -11,6 +11,7 @@ import { pickers } from './pickers';
 import { tasksMock } from './tasks';
 import { requestsMock } from './requests';
 import { schedulingMock } from './scheduling';
+import { trackingMock } from './tracking';
 import { session } from './session';
 
 // Each feature owns src/mocks/<feature>.ts and is spread in here.
@@ -28,4 +29,5 @@ export const handlers: RequestHandler[] = [
   ...billingMock,
   ...schedulingMock,
   ...jobsMock,
+  ...trackingMock,
 ];

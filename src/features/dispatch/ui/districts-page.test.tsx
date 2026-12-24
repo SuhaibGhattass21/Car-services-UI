@@ -59,7 +59,7 @@ test('a good file is previewed on the map and in the list before saving', async 
   expect(screen.getByRole('button', { name: 'Save district' })).toBeEnabled();
 });
 
-test('the map code is not in any other route’s bundle', () => {
+test('the map code is only in the districts page and the live map', () => {
   const files = (dir: string): string[] =>
     readdirSync(dir).flatMap((f) =>
       statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)],
@@ -70,5 +70,9 @@ test('the map code is not in any other route’s bundle', () => {
       /from '(@\/shared\/map\/map|maplibre-gl)'|import\('maplibre-gl'\)/.test(readFileSync(f, 'utf8')),
     )
     .map((f) => f.split(sep).join('/'));
-  expect(importers.sort()).toEqual(['src/features/dispatch/ui/districts-page.tsx', 'src/shared/map/map.tsx']);
+  expect(importers.sort()).toEqual([
+    'src/features/dispatch/ui/districts-page.tsx',
+    'src/features/tracking/ui/live-map.tsx',
+    'src/shared/map/map.tsx',
+  ]);
 });

@@ -309,3 +309,53 @@
     inline-size: 60%;
   }
 }
+
+/* 7. Map mark: a white disc with a navy car. Live readings have a ring that spreads; a stale one stops and goes
+   hollow; an unavailable one is hollow and crossed. Customer cars are square-cornered, units are round. */
+.map-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--live);
+  background: var(--on-action);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+.map-mark[data-kind='vehicle'] {
+  border-radius: 10px;
+}
+.map-mark[data-status='live']::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 2px solid var(--live);
+  opacity: 0;
+  animation: live-ring 1.8s var(--ease-brand) infinite;
+}
+.map-mark[data-status='stale'] {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--subtle);
+  color: var(--subtle);
+  backdrop-filter: blur(2px);
+}
+.map-mark[data-status='unavailable'] {
+  background: transparent;
+  border-style: dotted;
+  border-color: var(--subtle);
+  color: var(--subtle);
+  opacity: 0.8;
+}
+.map-mark svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
