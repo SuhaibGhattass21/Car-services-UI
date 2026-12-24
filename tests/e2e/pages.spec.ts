@@ -5,6 +5,7 @@ import { asRole, expectHealthy, looks, setLook } from './helpers';
 const pages: { path: string; as: string[] }[] = [
   { path: '/identity', as: ['SA'] },
   { path: '/', as: ['SA'] },
+  { path: '/sign-in', as: ['none'] },
 ];
 
 for (const { path, as } of pages)
@@ -34,4 +35,15 @@ test('signed out goes to sign-in and remembers where it was going', async ({ pag
   await asRole(page, baseURL!, 'none');
   await page.goto('/');
   await expect(page).toHaveURL(/\/sign-in\?next=%2F$/);
+});
+
+test('after signing in the person lands where they were going', async ({ page, baseURL }) => {
+  await asRole(page, baseURL!, 'none');
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/sign-in\?next=%2F$/);
+  await page.getByLabel(/Login|اسم الدخول/).fill('ops');
+  await page.getByLabel(/Password|كلمة المرور/).fill('pw');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });

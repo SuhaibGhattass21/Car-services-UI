@@ -99,3 +99,19 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** `name` (not a financial term) to the availability answer, and give the shape of `capabilities`.
 
 **Answer:**
+
+## Q13 How sign-in says "a second factor is needed", and where MFA enrolment starts (task 2.2)
+
+- **Contract today:** `POST /auth/staff` takes `login password second_factor?` and "checks required MFA"; the failure for a missing second factor is not named. `POST /auth/mfa/enroll` takes `enrollment code`, and nothing says where `enrollment` comes from.
+- **Portal assumption:** a problem with `code: "mfa_required"` (status 401) means "ask for the code and send the same login and password again with `second_factor`". Every other 401 reads as "login or password not correct", so a wrong login and a wrong password look the same.
+- **Please give:** the exact code and status for a missing second factor, for a wrong second factor, and for an account that must enrol first, and how the `enrollment` value reaches the person (activation link, QR, secret).
+
+**Answer:**
+
+## Q14 Session cookie lifetime and refresh (task 2.1)
+
+- **Contract today:** `GET /auth/me` returns `expires_at`; `POST /auth/refresh` rotates the session and returns `token?` and `expires_at`.
+- **Portal behaviour:** it calls refresh 60 seconds before `expires_at` (at least 5 seconds from now), in one tab only (Web Locks), and ignores `token` because the web session is a cookie.
+- **Please confirm** that refresh needs no body, extends the same cookie, and say whether an idle session is refreshed or expires (idle timeout).
+
+**Answer:**

@@ -21,3 +21,19 @@ export const useRefreshSession = () =>
 /** The current version of a record, for `If-Match` when a screen holds only an id. */
 export const recordVersion = (id: string, targetType: string) =>
   unwrap(api.GET('/records/{id}/version', { params: { path: { id }, query: { target_type: targetType } } }));
+
+/** Staff sign-in. The cookie is set by the server; the answer only says when it ends. */
+export const useSignIn = () =>
+  useCommand(
+    (body: { login: string; password: string; second_factor?: string }, headers) =>
+      unwrap(api.POST('/auth/staff', { params: { header: headers }, body })),
+    { refresh: [sessionKeys.all] },
+  );
+
+/** Second factor enrolment (used by account activation, 2.3). */
+export const useEnrollMfa = () =>
+  useCommand(
+    (body: { enrollment: string; code: string }, headers) =>
+      unwrap(api.POST('/auth/mfa/enroll', { params: { header: headers }, body })),
+    { refresh: [sessionKeys.all] },
+  );

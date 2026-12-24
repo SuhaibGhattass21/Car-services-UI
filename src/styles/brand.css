@@ -248,3 +248,64 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 6. Welcome panel (sign-in only): navy on the reading side, one slanted teal band, the mark too big for the panel.
+   Pure CSS and one inline SVG. The mark is uncovered once in 700ms from tail to nose, then rests. */
+.welcome {
+  position: relative;
+  overflow: hidden;
+  background: var(--nav);
+  color: var(--nav-ink);
+}
+.welcome::before {
+  content: '';
+  position: absolute;
+  inset-block: -20%;
+  inset-inline-start: 42%;
+  inline-size: 38%;
+  background: var(--action);
+  opacity: 0.35;
+  transform: skewX(-18deg);
+}
+[dir='rtl'] .welcome::before {
+  transform: skewX(18deg);
+}
+.welcome-mark {
+  position: absolute;
+  inset-block-end: -6%;
+  inset-inline-end: -38%;
+  inline-size: 150%;
+  max-inline-size: none;
+  fill: var(--brand-on-nav);
+  opacity: 0.22;
+  clip-path: inset(0 0 0 0);
+  animation: welcome-reveal 700ms var(--ease-brand) both;
+}
+[dir='rtl'] .welcome-mark {
+  transform: scaleX(-1);
+}
+@keyframes welcome-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+[dir='rtl'] .welcome-mark {
+  animation-name: welcome-reveal-rtl;
+}
+@keyframes welcome-reveal-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (max-width: 1023px) {
+  .welcome-mark {
+    inset-inline-end: -10%;
+    inline-size: 60%;
+  }
+}
