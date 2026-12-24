@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { Age, Money, Plate, Ref } from '@/shared/ui/data';
 import { HazardFlag, StatusBadge } from '@/shared/ui/status';
 
+import { PickersDemo } from './pickers-demo';
 import { FormsDemo } from './forms-demo';
 import { EvidenceDemo } from './evidence-demo';
 import { RecordDemo } from './record-demo';
@@ -115,6 +116,9 @@ export default async function IdentityPage() {
       </Section>
       <Section title={t('formsTitle')}>
         <FormsDemo />
+      </Section>
+      <Section title={t('pickersTitle')}>
+        <PickersDemo />
       </Section>
       <Section title={t('data')}>
         <div className="flex flex-wrap items-center gap-4">

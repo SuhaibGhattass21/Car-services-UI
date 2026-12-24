@@ -157,5 +157,11 @@
       "ar": "هل الفرامل تعمل؟"
     }
   },
-  "formsTitle": "Dynamic form"
+  "formsTitle": "Dynamic form",
+  "pickersDemo": {
+    "staff": "Assign to",
+    "customer": "Customer",
+    "vehicle": "Vehicle"
+  },
+  "pickersTitle": "Pickers"
 }

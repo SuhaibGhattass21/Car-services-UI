@@ -1,0 +1,21 @@
+{
+  "loading": "Loading the list",
+  "failed": "The list could not be loaded.",
+  "retry": "Try again",
+  "idField": "Enter the {thing} id",
+  "noBrowse": "Your role cannot browse {things}. Enter the id you were given instead.",
+  "staff": "staff member",
+  "staffs": "staff",
+  "customer": "customer",
+  "customers": "customers",
+  "vehicle": "vehicle",
+  "vehicles": "vehicles",
+  "partner": "partner",
+  "partners": "partners",
+  "nameHidden": "Name not readable",
+  "kind": { "workshop": "Workshop", "supplier": "Supplier", "tow": "Tow" },
+  "registered": "Registered {date}",
+  "source": { "app": "App", "call_center": "Call centre", "field": "Field" },
+  "make": "Make",
+  "model": "Model"
+}

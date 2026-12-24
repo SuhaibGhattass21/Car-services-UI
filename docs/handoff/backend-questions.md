@@ -83,3 +83,19 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** the media type to what `GET /answers` returns, or tell us which call returns it for a list of asset ids.
 
 **Answer:**
+
+## Q11 Reference family names, and searching a long list (task 1.10)
+
+- **Contract today:** `GET /reference/{family}` takes any family string; the list operations take only `cursor limit updated_after` plus a few filters. No text search anywhere.
+- **Portal assumption:** the families are `make`, `model` and `color` (vehicles) and the vehicle pickers load up to 500 rows once and filter them in the browser. If a list has more than 500 rows the rest is not reachable from the picker.
+- **Please give:** the exact family codes the public reference list serves, and either a `q` search parameter for `/staff`, `/customers` and `/vehicles` or the largest size these lists will reach.
+
+**Answer:**
+
+## Q12 Partner names in `GET /partners/availability` (task 1.10)
+
+- **Contract today:** the answer is `id kind capabilities availability`. No name, because it avoids financial terms.
+- **Portal behaviour:** the partner picker can only show the kind, the availability text and the last four characters of the id, so two workshops cannot be told apart.
+- **Please add** `name` (not a financial term) to the availability answer, and give the shape of `capabilities`.
+
+**Answer:**

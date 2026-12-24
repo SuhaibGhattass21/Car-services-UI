@@ -6,6 +6,7 @@ import arEvidence from './ar/evidence.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
 import arPage from './ar/page.json';
+import arPickers from './ar/pickers.json';
 import arProblems from './ar/problems.json';
 import arQueue from './ar/queue.json';
 import arRecord from './ar/record.json';
@@ -17,6 +18,7 @@ import enEvidence from './en/evidence.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
 import enPage from './en/page.json';
+import enPickers from './en/pickers.json';
 import enProblems from './en/problems.json';
 import enQueue from './en/queue.json';
 import enRecord from './en/record.json';
@@ -30,6 +32,7 @@ const en = {
   form: enForm,
   identity: enIdentity,
   page: enPage,
+  pickers: enPickers,
   problems: enProblems,
   queue: enQueue,
   record: enRecord,
@@ -43,6 +46,7 @@ const ar: typeof en = {
   form: arForm,
   identity: arIdentity,
   page: arPage,
+  pickers: arPickers,
   problems: arProblems,
   queue: arQueue,
   record: arRecord,

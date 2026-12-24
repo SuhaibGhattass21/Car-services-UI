@@ -13,7 +13,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 1.7 Record page
 - [x] 1.8 Evidence
 - [x] 1.9 Dynamic forms
-- [ ] 1.10 Pickers
+- [x] 1.10 Pickers
 
 ## 2 Access and shell
 

@@ -1,0 +1,21 @@
+{
+  "loading": "جارٍ تحميل القائمة",
+  "failed": "تعذّر تحميل القائمة.",
+  "retry": "حاول مرة أخرى",
+  "idField": "اكتب معرّف {thing}",
+  "noBrowse": "دورك لا يسمح بتصفح {things}. اكتب المعرّف الذي أُعطي لك.",
+  "staff": "الموظف",
+  "staffs": "الموظفين",
+  "customer": "العميل",
+  "customers": "العملاء",
+  "vehicle": "السيارة",
+  "vehicles": "السيارات",
+  "partner": "الشريك",
+  "partners": "الشركاء",
+  "nameHidden": "الاسم غير متاح",
+  "kind": { "workshop": "ورشة", "supplier": "مورّد", "tow": "سحب" },
+  "registered": "سُجّل {date}",
+  "source": { "app": "التطبيق", "call_center": "مركز الاتصال", "field": "الميدان" },
+  "make": "الماركة",
+  "model": "الطراز"
+}
