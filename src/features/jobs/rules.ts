@@ -36,3 +36,56 @@ export const signature = (m: {
     m.eta ?? '',
     [...(m.evidence ?? [])].sort(),
   ]);
+
+export type Step = 'work' | 'quality' | 'money' | 'return';
+export type StepState = 'done' | 'open' | 'na';
+
+/**
+ * The closing list: what the records say now, for the person to read. It is a preview (R-17). The server checks
+ * again when Operations presses close, and lists every blocker it finds.
+ */
+export function closingList(input: {
+  work: { id: string; state: string }[];
+  reports: { work: string; result: string }[];
+  invoices: { state: string }[];
+  custody: boolean;
+  returned: boolean;
+}): { step: Step; state: StepState }[] {
+  const live = input.work.filter((w) => w.state !== 'cancelled');
+  const passed = (id: string) =>
+    input.reports.some((r) => r.work === id && (r.result === 'pass' || r.result === 'conditional'));
+  const standing = input.invoices.filter((i) => i.state !== 'superseded');
+  return [
+    { step: 'work', state: live.every((w) => w.state === 'completed') ? 'done' : 'open' },
+    { step: 'quality', state: live.length === 0 ? 'na' : live.every((w) => passed(w.id)) ? 'done' : 'open' },
+    {
+      step: 'money',
+      state: standing.length > 0 && standing.every((i) => i.state === 'settled') ? 'done' : 'open',
+    },
+    { step: 'return', state: input.custody ? (input.returned ? 'done' : 'open') : 'na' },
+  ];
+}
+
+/** The next permitted action of a job for a role. Terminate and the other menu actions follow separately. */
+export function primaryAction(
+  job: { state: string; custody?: string | null },
+  roles: string[],
+): 'release' | 'close' | null {
+  if (!roles.includes('Ops')) return null;
+  if (job.state === 'ready' && !job.custody) return 'release';
+  if (job.state === 'released' || (job.state === 'ready' && job.custody)) return 'close';
+  return null;
+}
+
+export const menuActions = (job: { state: string }, roles: string[]) => {
+  const open = job.state !== 'closed' && job.state !== 'terminated';
+  const ops = roles.includes('Ops');
+  return {
+    terminate: ops && open,
+    reclassify: ops && open,
+    linked:
+      ops &&
+      (job.state === 'closed' || job.state === 'released' || job.state === 'active' || job.state === 'ready'),
+    reopen: roles.includes('Manager') && job.state === 'closed',
+  };
+};

@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { useCommand } from '@/shared/api/use-command';
+import { ifMatch, useCommand } from '@/shared/api/use-command';
 
 export type Job = RecordOf<'job'>;
 export type JobHold = RecordOf<'job_hold'>;
@@ -64,4 +64,80 @@ export const usePublishMilestone = (job: string, onDone?: (r: { id: string; vers
       headers,
     ) => unwrap(api.POST('/jobs/{id}/milestones', { params: { path: { id: job }, header: headers }, body })),
     { refresh: [], onDone },
+  );
+
+export type Invoice = RecordOf<'invoice'>;
+
+/** Read-only facts for the closing list. They are shown, never decided on (R-01). */
+export const jobInvoicesQuery = (job: string) =>
+  queryOptions({
+    queryKey: ['jobs', job, 'invoices'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/invoices', { params: { query: { job, limit: 50 } }, signal })),
+    retry: false,
+  });
+export const qcReportsQuery = () =>
+  queryOptions({
+    queryKey: ['jobs', 'qc-reports'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/qc-reports', { params: { query: { limit: 200 } }, signal })),
+    retry: false,
+  });
+export const requestItemsQuery = (request: string) =>
+  queryOptions({
+    queryKey: ['jobs', 'request-items', request] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/requests/{id}/items', {
+          params: { path: { id: request }, query: { limit: 100 } as never },
+          signal,
+        }),
+      ),
+    retry: false,
+  });
+export const serviceOptionsQuery = () =>
+  queryOptions({
+    queryKey: ['jobs', 'services'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/services', { params: { query: { limit: 200 } }, signal })),
+  });
+
+type J = Pick<Job, 'id' | 'version'>;
+const guard = (j: J, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(j.version) });
+const finishing = { refresh: [jobKeys.all, ['work-orders'], ['tasks']] };
+
+export const useRelease = (j: J) =>
+  useCommand(
+    (_: void, h) =>
+      unwrap(api.POST('/jobs/{id}/release', { params: { path: { id: j.id }, header: guard(j, h) } })),
+    finishing,
+  );
+export const useClose = (j: J) =>
+  useCommand(
+    (_: void, h) =>
+      unwrap(api.POST('/jobs/{id}/close', { params: { path: { id: j.id }, header: guard(j, h) } })),
+    finishing,
+  );
+export const useTerminate = (j: J) =>
+  useCommand(
+    (body: { reason: string }, h) =>
+      unwrap(api.POST('/jobs/{id}/terminate', { params: { path: { id: j.id }, header: guard(j, h) }, body })),
+    finishing,
+  );
+export const useReclassify = (j: J) =>
+  useCommand(
+    (body: { item: string; service: string; reason: string }, h) =>
+      unwrap(
+        api.POST('/jobs/{id}/reclassify', { params: { path: { id: j.id }, header: guard(j, h) }, body }),
+      ),
+    finishing,
+  );
+export const useLinked = (j: J) =>
+  useCommand(
+    (body: { service_ids: string[]; reason: string }, h) =>
+      unwrap(api.POST('/jobs/{id}/linked', { params: { path: { id: j.id }, header: guard(j, h) }, body })),
+    { refresh: [jobKeys.all, ['requests']] },
+  );
+export const useReopen = (j: J) =>
+  useCommand(
+    (body: { exception_id: string }, h) =>
+      unwrap(api.POST('/jobs/{id}/reopen', { params: { path: { id: j.id }, header: guard(j, h) }, body })),
+    finishing,
   );

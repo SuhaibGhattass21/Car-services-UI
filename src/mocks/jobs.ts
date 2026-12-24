@@ -12,12 +12,21 @@ const job = (n: number, over: Record<string, unknown> = {}) => ({
   state: 'active',
   ...over,
 });
-export const jobIds = { active: uuid(20_001), held: uuid(20_002), tow: uuid(20_003) };
+export const jobIds = {
+  active: uuid(20_001),
+  held: uuid(20_002),
+  tow: uuid(20_003),
+  ready: uuid(20_005),
+  released: uuid(20_006),
+  closed: uuid(20_004),
+};
 const jobs = [
   job(1),
   job(2),
   job(3, { custody: uuid(21_000), state: 'active' }),
   job(4, { state: 'closed', closed_at: '2026-12-21T10:00:00Z' }),
+  job(5, { state: 'ready' }),
+  job(6, { state: 'released' }),
 ];
 const hold = (n: number, over: Record<string, unknown>) => ({
   ...stamp,
@@ -143,6 +152,17 @@ export const jobsMock = [
   ),
   http.post('*/api/v1/jobs/:id/milestones', ({ params }) =>
     HttpResponse.json({ id: params.id, version: 4, correlation: crypto.randomUUID() }),
+  ),
+  http.get('*/api/v1/requests/:id/items', () =>
+    HttpResponse.json({
+      items: [{ id: uuid(24_001), request: uuid(10_009), service: uuid(9_801) }],
+      next_cursor: null,
+    }),
+  ),
+  ...['release', 'close', 'terminate', 'reclassify', 'linked', 'reopen'].map((op) =>
+    http.post(`*/api/v1/jobs/:id/${op}`, ({ params }) =>
+      HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() }),
+    ),
   ),
   http.post('*/api/v1/jobs/:id/hold', ({ params }) =>
     HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() }),

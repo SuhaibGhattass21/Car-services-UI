@@ -397,3 +397,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** `unallocated` on the payment (or in the allocate receipt), a read of open charges per job, the exact code for over-allocation, whether `quote` allocations are used by the portal at all, and how a reversal is made (no operation exists for it on this card).
 
 **Answer:**
+
+## Q50 Finishing a job: closing list, reclassify item, reopen exception (task 7.5)
+
+- **Contract today:** `release`, `close`, `terminate`, `reclassify`, `linked`, `reopen` return a receipt or a 422 with blockers. There is no read that previews the closing checks; `reclassify` needs `item:u` (a request item) and `reopen` needs `exception_id:u` with no read of applied exceptions for a Manager.
+- **Portal behaviour:** the closing list (work, quality, money, return) is drawn from reads the role may already make (work orders, QC reports, invoices of the job, the job's custody) and is labelled a preview (R-17); the server's 422 on `close` lists every blocker at once. Release is offered only to Ops on a ready job without custody; a custody job is closed after its return. Request items come from `GET /requests/{id}/items`, services from `GET /services`. The reopen exception is typed as an id (nothing readable lists it for a Manager). The callback note (R-19) is shown in the linked-job dialog.
+- **Please give** a `GET /jobs/{id}/closing` (checks and owners) so the list is the server's own answer, whether `GET /exceptions` is readable by Manager for the reopen picker, the 422 code names for each blocker, and whether `linked` also requires the original job to be released or closed.
+
+**Answer:**

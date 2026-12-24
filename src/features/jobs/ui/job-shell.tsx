@@ -7,11 +7,43 @@ import { StatusBadge } from '@/shared/ui/status';
 import { QueryView } from '@/shared/ui/query-view';
 import { JobStage, RecordHeader, RouteTabs } from '@/shared/ui/record';
 import { useSession } from '@/shared/session';
-import { holdsQuery, jobQuery, workOrdersQuery } from '../api';
+import { type Job, holdsQuery, jobQuery, workOrdersQuery } from '../api';
 import { openHolds } from '../rules';
+import { ClosingList, useJobActions } from './finish';
 import { Holds } from './holds';
 
 /** The job's header and track, its holds and its tabs. `tabs` is the route's list (app/(portal)/jobs/[id]/tabs.ts). */
+function Header({
+  job,
+  roles,
+  held,
+  work,
+  children,
+}: {
+  job: Job;
+  roles: string[];
+  held: boolean;
+  work?: string[];
+  children?: ReactNode;
+}) {
+  const t = useTranslations('jobs');
+  const { primary, actions, dialogs } = useJobActions(job, roles);
+  return (
+    <RecordHeader
+      reference={job.ref}
+      status={<StatusBadge entity="job" state={job.state} />}
+      at={job.created_at}
+      primary={primary}
+      actions={actions}
+    >
+      <JobStage job={job.state} custody={job.custody ? 'present' : undefined} workOrders={work} held={held} />
+      {held && <p className="text-sm text-muted">{t('stoppedByHold')}</p>}
+      {children}
+      {dialogs}
+    </RecordHeader>
+  );
+}
+
 export function JobShell({
   id,
   children,
@@ -35,19 +67,8 @@ export function JobShell({
         const held = openHolds(holds.data?.items ?? []).length > 0;
         return (
           <div className="grid gap-6">
-            <RecordHeader
-              reference={j.ref}
-              status={<StatusBadge entity="job" state={j.state} />}
-              at={j.created_at}
-            >
-              <JobStage
-                job={j.state}
-                custody={j.custody ? 'present' : undefined}
-                workOrders={work.data?.items.map((w) => w.state)}
-                held={held}
-              />
-              {held && <p className="text-sm text-muted">{t('stoppedByHold')}</p>}
-            </RecordHeader>
+            <Header job={j} roles={roles} held={held} work={work.data?.items.map((w) => w.state)} />
+            {roles.includes('Ops') && j.state !== 'terminated' && <ClosingList job={j} />}
             <Holds job={id} />
             <RouteTabs
               tabs={tabs(roles).map((x) => ({
