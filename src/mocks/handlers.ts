@@ -2,6 +2,7 @@ import type { RequestHandler } from 'msw';
 import { access } from './access';
 import { billingMock } from './billing';
 import { catalog } from './catalog';
+import { customersMock } from './customers';
 import { custodyMock } from './custody';
 import { dispatchMock } from './dispatch';
 import { intake } from './intake';
@@ -42,6 +43,7 @@ export const handlers: RequestHandler[] = [
   ...quotesMock,
   ...qualityMock,
   ...custodyMock,
+  ...customersMock,
   ...workshopMock,
   ...procurementMock,
 ];

@@ -6,6 +6,7 @@ import arAuth from './ar/auth.json';
 import arBilling from './ar/billing.json';
 import arCatalog from './ar/catalog.json';
 import arCommon from './ar/common.json';
+import arCustomers from './ar/customers.json';
 import arCustody from './ar/custody.json';
 import arDecision from './ar/decision.json';
 import arDynamic from './ar/dynamic.json';
@@ -50,6 +51,7 @@ import enAuth from './en/auth.json';
 import enBilling from './en/billing.json';
 import enCatalog from './en/catalog.json';
 import enCommon from './en/common.json';
+import enCustomers from './en/customers.json';
 import enCustody from './en/custody.json';
 import enDecision from './en/decision.json';
 import enDynamic from './en/dynamic.json';
@@ -96,6 +98,7 @@ const en = {
   billing: enBilling,
   catalog: enCatalog,
   common: enCommon,
+  customers: enCustomers,
   custody: enCustody,
   decision: enDecision,
   dynamic: enDynamic,
@@ -142,6 +145,7 @@ const ar: typeof en = {
   billing: arBilling,
   catalog: arCatalog,
   common: arCommon,
+  customers: arCustomers,
   custody: arCustody,
   decision: arDecision,
   dynamic: arDynamic,

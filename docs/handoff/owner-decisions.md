@@ -30,3 +30,8 @@ Each item is something the plan or the contract leaves open that only the owner 
 - **What runs in `tests/e2e/journeys/tow-in.spec.ts`** (Arabic light, English dark; the mock starts with the car already in the workshop and the first job paid): both linked jobs on one chain, the pickup packet sealed with a documented exception and verified, a failed check that creates a corrective order, the corrective order checked and passed, the return packet blocked by the second job's unpaid invoice with the refusal listed, the invoice paid by allocation, the return verified, the delivery completed against it, and both jobs closed.
 - **What does not run in it:** tow approval with its two separate approvals (R-09, covered by the fee-offer component tests of 4.4 and 5.6), the quote and repair steps (covered by 6.x tests), and the two invoices of the first job. The second job's invoice stands in for "two invoices".
 - **Decision for you:** the same as D3. Say if the journeys must start at the call; otherwise this scope stands.
+
+## D5 Registering a customer: who starts the code (task 10.1)
+
+- The contract forbids the portal to call `POST /auth/challenges`, yet registration needs its `challenge_id` and gap G-11 says the portal starts it. I built the form so that the agent types the challenge id and never the code; the portal does not call the challenge operations.
+- **Decision for you:** either allow the portal one call to start the challenge (the backend agent must confirm it is safe and rate-limited), or keep registration in the customer's own app and make this form a lookup only. Until you decide, registration here needs an id that the portal cannot produce.

@@ -16,6 +16,8 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/requests', as: ['Ops'] },
   { path: '/jobs', as: ['Ops'] },
   { path: '/work-orders', as: ['Ops'] },
+  { path: '/customers', as: ['CS'] },
+  { path: '/customers/00000000-0000-4000-8000-000000035001', as: ['CS'] },
   { path: '/custody', as: ['Ops'] },
   { path: '/custody/00000000-0000-4000-8000-000000021000', as: ['Ops'] },
   { path: '/jobs/00000000-0000-4000-8000-000000020001/custody', as: ['Ops'] },

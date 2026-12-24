@@ -485,3 +485,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the allowed source and destination values (or a lookup), a movement filter by kind, the refusal code, and the list of work orders a line may be issued to.
 
 **Answer:**
+
+## Q61 Customers: the registration challenge, last contacts and the review for deactivation (task 10.1)
+
+- **Contract today:** `POST /customers` needs a `challenge_id` from the public registration challenge. `POST /auth/challenges` and `POST /auth/verify` are listed as "mobile only, never call from the portal", while G-11 says "the portal starts the challenge, never stores the code". The two cannot both hold. `POST /customers/{id}/deactivate` needs `case_id` (an approved review) but nothing on this card lists reviews.
+- **Portal behaviour:** registration asks for the name, phone and the challenge id (typed) and sends them; the code the customer reads aloud is never entered or kept. The portal does **not** call `/auth/challenges`; until this is decided the challenge id has to come from outside the portal. The phone loads only from `/customers/{id}/contact` on request, is dropped when hidden or when the page is left, and appears in no list, URL or storage (R-23). Cars come from `/ownerships` (CS and SA only; Ops sees the denied state). Deactivation is the Super Admin's and lists the server's blockers with their departments (assumed codes `job_open`, `balance_due`, `review_missing`).
+- **Please give** the supported way for an agent to start a registration challenge (an operation the portal may call, or the confirmation that the id is produced elsewhere), a read of reviews for the deactivation case, and the last contacts of a customer (the contact log is task 10.3; this page links nothing to it yet).
+
+**Answer:**
