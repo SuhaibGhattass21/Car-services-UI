@@ -43,5 +43,34 @@
   "unknown": "There is no such report.",
   "metrics": "Figures",
   "other": "Other",
-  "period": "Period"
+  "period": "Period",
+  "exports": {
+    "title": "Exports",
+    "help": "Ask for a file, keep working, and download it when it is ready.",
+    "report": "Report",
+    "format": "Format",
+    "from": "From",
+    "until": "Until",
+    "department": "Department",
+    "ask": "Ask for the file",
+    "asked": "Export requested",
+    "none": "Nothing requested in this session yet.",
+    "states": {
+      "queued": "Waiting",
+      "running": "Being prepared",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "download": "Download",
+    "again": "Export again",
+    "working": "Working. You can leave this page.",
+    "downloaded": "Download started",
+    "expired": "The file has expired.",
+    "failed": "The file could not be made.",
+    "denied": "You can no longer export this report.",
+    "sessionNote": "Only the request is kept for this session, never the file or its link.",
+    "expires": "Expires",
+    "list": "This session"
+  }
 }

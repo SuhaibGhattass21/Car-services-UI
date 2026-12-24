@@ -77,6 +77,7 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/finance/payments', as: ['Finance'] },
   { path: '/reports', as: ['Manager'] },
   { path: '/reports/response', as: ['Manager'] },
+  { path: '/reports/exports', as: ['Manager'] },
   { path: '/reports/profitability', as: ['Finance'] },
   { path: '/finance/payments/00000000-0000-4000-8000-000000017004', as: ['Finance'] },
   { path: '/finance/adjustments', as: ['Finance'] },

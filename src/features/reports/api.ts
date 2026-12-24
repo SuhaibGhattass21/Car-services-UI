@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
+import { useCommand } from '@/shared/api/use-command';
 
 /** One figure: what it is, its quantity or signed amount, its unit and how many records stand behind it. */
 export interface Metric {
@@ -38,3 +39,25 @@ export const departmentOptionsQuery = () =>
     queryFn: ({ signal }) => unwrap(api.GET('/departments', { params: { query: { limit: 200 } }, signal })),
     retry: false,
   });
+
+export interface ExportJob {
+  id: string;
+  state: 'queued' | 'running' | 'ready' | 'failed' | 'expired';
+  asset?: string;
+  expires?: string;
+}
+export const exportStatusQuery = (id: string, live: boolean) =>
+  queryOptions({
+    queryKey: ['exports', id] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/exports/{id}/status', { params: { path: { id } }, signal })) as Promise<ExportJob>,
+    refetchInterval: live ? poll.live : false,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+export const useExport = () =>
+  useCommand(
+    (body: { report: string; filters: Record<string, string>; format: 'pdf' | 'xlsx' }, headers) =>
+      unwrap(api.POST('/exports', { params: { header: headers }, body })),
+    { refresh: [['exports']] },
+  );

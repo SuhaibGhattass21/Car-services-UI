@@ -113,7 +113,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 12.3 Expenses
 - [x] 12.4 Partner payments
 - [x] 12.5 Reports
-- [ ] 12.6 Exports
+- [x] 12.6 Exports
 - [ ] 12.7 Audit trail
 
 ## 13 Hardening and release

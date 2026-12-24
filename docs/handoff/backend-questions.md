@@ -621,3 +621,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the list of metric codes with their English and Arabic names, the numerator and denominator when a metric is a rate (`count` is read as the denominator), the report keys per role, and an explicit `provisional` flag per metric.
 
 **Answer:**
+
+## Q78 Exports: what the status returns and what the session may keep (task 12.6)
+
+- **Contract today:** `GET /exports/{id}/status` returns only `id`, `state`, `asset` and `expires`, so an expired or failed export cannot be asked for again from the server's own record (it has no report or filters); there is no list of my exports.
+- **Portal behaviour:** the page keeps, for this browser session only, each export's id and what was asked (report, format and the period and department filters: none of them personal), never the file, its link or its contents. Status is polled while an export is queued or running and then stops. Download asks for a fresh access link, opens it in a new tab and drops it at once. An expired or failed export offers "Export again" with the kept report and filters. A 403 on a status shows the denied state for that row.
+- **Please give** the report and filters on the status (or a `GET /exports` listing my own), so the page need not remember them, and the refusal when an export's permission was lost.
+
+**Answer:**

@@ -50,3 +50,22 @@ export function lastDays(today: string, days = 30) {
   const start = new Date(end.getTime() - days * 86_400_000);
   return { starts: start.toISOString().slice(0, 10), ends: today };
 }
+
+/** What the session keeps of an export: its id and what it asked for. Never a link, never file contents. */
+export interface Asked {
+  id: string;
+  report: string;
+  format: 'pdf' | 'xlsx';
+  filters: Record<string, string>;
+}
+export const keep = (list: Asked[], one: Asked) => [one, ...list.filter((a) => a.id !== one.id)].slice(0, 50);
+export const stillWorking = (state: string) => state === 'queued' || state === 'running';
+/** A file can be downloaded while it is ready; an expired one can only be asked for again. */
+export const canDownload = (job: { state: string; asset?: string | null }) =>
+  job.state === 'ready' && !!job.asset;
+export const canAskAgain = (job: { state: string }) => job.state === 'expired' || job.state === 'failed';
+export const filtersOf = (w: { starts: string; ends: string; department?: string | null }) => ({
+  starts: w.starts,
+  ends: w.ends,
+  ...(w.department ? { department: w.department } : {}),
+});

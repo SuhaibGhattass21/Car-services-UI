@@ -51,3 +51,26 @@ test('the value is the quantity, or the signed amount as a number; nothing else 
   expect(valueOf({})).toBeNull();
   expect(lastDays('2026-12-24', 30)).toEqual({ starts: '2026-11-24', ends: '2026-12-24' });
 });
+
+import { canAskAgain, canDownload, filtersOf, keep, stillWorking } from './rules';
+
+test('only ready files download, only expired or failed ones are asked for again', () => {
+  expect(canDownload({ state: 'ready', asset: 'a' })).toBe(true);
+  expect(canDownload({ state: 'ready' })).toBe(false);
+  expect(canDownload({ state: 'expired', asset: 'a' })).toBe(false);
+  expect(canAskAgain({ state: 'expired' })).toBe(true);
+  expect(canAskAgain({ state: 'ready' })).toBe(false);
+  expect(stillWorking('running')).toBe(true);
+  expect(stillWorking('ready')).toBe(false);
+});
+
+test('the session keeps ids and what was asked, newest first, without duplicates', () => {
+  const a = { id: 'a', report: 'funnel', format: 'pdf' as const, filters: {} };
+  const b = { id: 'b', report: 'quality', format: 'xlsx' as const, filters: {} };
+  expect(keep(keep([], a), b).map((x) => x.id)).toEqual(['b', 'a']);
+  expect(keep([a, b], a).map((x) => x.id)).toEqual(['a', 'b']);
+  expect(filtersOf({ starts: '2026-01-01', ends: '2026-01-31', department: null })).toEqual({
+    starts: '2026-01-01',
+    ends: '2026-01-31',
+  });
+});
