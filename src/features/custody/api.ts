@@ -1,0 +1,87 @@
+import { queryOptions } from '@tanstack/react-query';
+import { api, unwrap } from '@/shared/api/client';
+import { poll } from '@/shared/api/polling';
+import type { RecordOf } from '@/shared/api/types';
+import { ifMatch, useCommand } from '@/shared/api/use-command';
+
+export type Custody = RecordOf<'custody'>;
+export type Leg = RecordOf<'leg'>;
+export type Job = RecordOf<'job'>;
+export const custodyKeys = { all: ['custody'] as const };
+
+export const custodiesQuery = (state?: Custody['state'], key?: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'list', key ?? state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/custodies', { params: { query: { state, limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const custodyQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/custodies/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+  });
+export const linkedJobsQuery = (custody: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, custody, 'jobs'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/jobs', { params: { query: { custody, limit: 50 } }, signal })),
+    retry: false,
+  });
+export const legsQuery = (custody: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, custody, 'legs'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/legs', { params: { query: { custody, limit: 100 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+/** The measured position of the car of a job: where it was last seen, never who holds it. */
+export const locationQuery = (job: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'location', job] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/jobs/{id}/location', { params: { path: { id: job } }, signal })),
+    refetchInterval: poll.live,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+export const jobQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'job', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/jobs/{id}', { params: { path: { id } }, signal })),
+  });
+
+export const useOpenCustody = (job: string) =>
+  useCommand(
+    (body: { vehicle: string }, headers) =>
+      unwrap(api.POST('/jobs/{id}/custody', { params: { path: { id: job }, header: headers }, body })),
+    { refresh: [custodyKeys.all, ['jobs']] },
+  );
+
+export interface NewLeg {
+  job: string;
+  custody: string;
+  kind: Leg['kind'];
+  mode: Leg['mode'];
+  origin: string;
+  destination: string;
+  planned: string;
+  offer?: string;
+}
+export const usePlanLeg = () =>
+  useCommand((body: NewLeg, headers) => unwrap(api.POST('/legs', { params: { header: headers }, body })), {
+    refresh: [custodyKeys.all],
+  });
+
+export type LegEvent = 'authorize' | 'depart' | 'arrive' | 'complete' | 'cancel';
+export const useLegEvent = (leg: Pick<Leg, 'id' | 'version'>) =>
+  useCommand(
+    (body: { event: LegEvent; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/legs/{id}/transition', {
+          params: { path: { id: leg.id }, header: { ...headers, ...ifMatch(leg.version) } },
+          body,
+        }),
+      ),
+    { refresh: [custodyKeys.all, ['jobs']] },
+  );

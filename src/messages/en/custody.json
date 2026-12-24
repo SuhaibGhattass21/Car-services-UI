@@ -1,0 +1,75 @@
+{
+  "title": "Custody",
+  "table": "Custody chains",
+  "empty": "No custody matches these filters.",
+  "vehicle": "Vehicle",
+  "state": "State",
+  "opened": "Opened",
+  "returned": "Returned",
+  "states": {
+    "pending": "Waiting for the car",
+    "held": "We hold the car",
+    "returned": "Returned to the owner"
+  },
+  "holder": "Verified holder",
+  "holderHelp": "Who has the car, as the last verified handover says.",
+  "holderSince": "Since {time}",
+  "measured": "Measured position",
+  "measuredHelp": "Where the car was last seen. It is a reading, not proof of who holds it.",
+  "noReading": "No reading yet.",
+  "fresh": {
+    "live": "Live",
+    "stale": "Stale",
+    "unavailable": "Unavailable"
+  },
+  "seen": "Last seen {time}",
+  "jobs": "Linked jobs",
+  "noJobs": "No job is linked.",
+  "openJob": "Open",
+  "moves": "Movements",
+  "noMoves": "No movement is planned.",
+  "plan": "Plan a movement",
+  "planTitle": "Plan a movement",
+  "kind": "Kind",
+  "kinds": {
+    "pickup": "Pickup",
+    "transfer": "Transfer",
+    "delivery": "Delivery"
+  },
+  "mode": "How",
+  "modes": {
+    "drive": "Driven",
+    "tow": "Towed",
+    "transporter": "Transporter"
+  },
+  "origin": "From",
+  "destination": "To",
+  "planned": "Planned for",
+  "job": "Job",
+  "planned_done": "Movement planned",
+  "charged": "Charged under offer",
+  "events": {
+    "authorize": "Authorise",
+    "depart": "Depart",
+    "arrive": "Arrive",
+    "complete": "Complete",
+    "cancel": "Cancel the movement"
+  },
+  "eventTitle": {
+    "authorize": "Authorise this movement?",
+    "depart": "Mark as departed?",
+    "arrive": "Mark as arrived?",
+    "complete": "Complete this movement?",
+    "cancel": "Cancel this movement?"
+  },
+  "eventDone": "Movement updated",
+  "reason": "Reason",
+  "jobTab": "Custody of this job",
+  "noCustody": "This job has no custody yet.",
+  "open": "Start custody",
+  "openTitle": "Start custody for this job?",
+  "openHelp": "If the same car already has a chain, the job joins it. Nothing new is made.",
+  "opened_done": "Custody started",
+  "openChain": "Open the chain",
+  "needsAuthorization": "It cannot depart before it is authorised."
+}

@@ -11,7 +11,7 @@ test('each role sees its own tabs', () => {
 });
 
 test('only built tabs are shown, and the overview is always there', () => {
-  expect(tabsFor(['Ops']).map((t) => t.id)).toEqual(['overview', 'work', 'quotes']);
+  expect(tabsFor(['Ops']).map((t) => t.id)).toEqual(['overview', 'work', 'quotes', 'custody']);
   expect(tabsFor(['Finance']).map((t) => t.id)).toEqual(['overview', 'quotes', 'money']);
   expect(jobTabs[0]!.roles).toBe('all');
 });

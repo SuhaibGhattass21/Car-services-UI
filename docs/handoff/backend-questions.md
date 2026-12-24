@@ -405,3 +405,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a `GET /jobs/{id}/closing` (checks and owners) so the list is the server's own answer, whether `GET /exceptions` is readable by Manager for the reopen picker, the 422 code names for each blocker, and whether `linked` also requires the original job to be released or closed.
 
 **Answer:**
+
+## Q51 Custody: who holds the car, and the handover a leg needs (task 8.1)
+
+- **Contract today:** `custody` has `vehicle`, `opened`, `returned?` and `state` (pending, held, returned); there is no field for the holder (a person, a place or a yard) and no read of the handover that last verified it on this card (`GET /handovers` is task 8.2). `GET /jobs/{id}/location` gives a reading with freshness. `POST /legs/{id}/transition` takes `handover:u?` for "required pin at endpoint".
+- **Portal behaviour:** the page shows two separate facts: the verified holder as the chain's state in words and since when (`opened`), and the measured position as a freshness label and age from the first linked job's location. Coordinates are not printed (R-23). Plan, authorise, depart, arrive, complete and cancel go through one dialog each; only the next event is offered, and the server's refusal for departing early is worded as "It cannot depart before it is authorised" (assumed code `not_authorized`). The handover id is not asked for yet; 8.2 adds it.
+- **Please give** the holder on a custody (or a read of the latest verified handover per custody), the refusal code for an unauthorised departure, whether `arrive`/`complete` always need a handover, and a `GET /jobs?custody=` that Customer Service may read.
+
+**Answer:**

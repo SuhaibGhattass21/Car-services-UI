@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const stamp = { version: 1, created_at: '2026-12-20T09:14:00Z', updated_at: '2026-12-20T09:14:00Z' };
 const job = (n: number, over: Record<string, unknown> = {}) => ({
+  custody: undefined as string | undefined,
   ...stamp,
   id: uuid(20_000 + n),
   ref: `JOB-2026-${String(100 + n).padStart(6, '0')}`,
@@ -26,6 +27,7 @@ const jobs = [
   job(3, { custody: uuid(21_000), state: 'active' }),
   job(4, { state: 'closed', closed_at: '2026-12-21T10:00:00Z' }),
   job(5, { state: 'ready' }),
+  job(7, { state: 'active', custody: uuid(21_000) }),
   job(6, { state: 'released' }),
 ];
 const hold = (n: number, over: Record<string, unknown>) => ({
@@ -83,8 +85,13 @@ const workOrders = [
 
 export const jobsMock = [
   http.get('*/api/v1/jobs', ({ request }) => {
-    const state = new URL(request.url).searchParams.get('state');
-    return HttpResponse.json({ items: jobs.filter((j) => !state || j.state === state), next_cursor: null });
+    const q = new URL(request.url).searchParams;
+    const state = q.get('state');
+    const custody = q.get('custody');
+    return HttpResponse.json({
+      items: jobs.filter((j) => (!state || j.state === state) && (!custody || j.custody === custody)),
+      next_cursor: null,
+    });
   }),
   http.get('*/api/v1/jobs/:id', ({ params }) => {
     const j = jobs.find((x) => x.id === params.id);

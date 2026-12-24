@@ -16,7 +16,7 @@ export const jobTabs: JobTab[] = [
   { id: 'work', path: '/work', roles: ['Ops', 'Technical', 'QC', 'Workshop'], built: true },
   { id: 'quotes', path: '/quotes', roles: ['Finance', 'Technical', 'Ops', 'Proc'], built: true },
   { id: 'parts', path: '/parts', roles: ['Proc', 'Technical', 'Ops'], built: false },
-  { id: 'custody', path: '/custody', roles: ['Ops', 'CS'], built: false },
+  { id: 'custody', path: '/custody', roles: ['Ops', 'CS'], built: true },
   { id: 'money', path: '/money', roles: ['Finance'], built: true },
 ];
 
