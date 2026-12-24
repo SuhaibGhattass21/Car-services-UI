@@ -325,3 +325,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** the assignment history to the work order (or `GET /work-orders/{id}/assignments`), the role per event, and whether `complete` requires evidence (and how many).
 
 **Answer:**
+
+## Q41 Diagnosis: the form, who may list, and the labour cost (task 6.2)
+
+- **Contract today:** `POST /diagnoses` needs `form:@submission` (the answers to the diagnosis template), but the template id comes from the service (SA only, see Q33). `GET /diagnoses` is Technical and Workshop only, so Operations cannot find a diagnosis to review; `GET /diagnoses/{id}/cost` is Technical and Finance. The record itself carries `labor`.
+- **Portal behaviour:** the author pastes the diagnosis form's submission id (the diagnosis `DynamicForm` is ready but has no template id to load). Operations, who cannot list, is asked for the diagnosis id and then reads only `GET /diagnoses/{id}/technical-review`: no labour, no cost operation, no full record. Technical and Workshop read the full record (which includes the labour they entered) and never call `/cost`. A returned version stays in the list as it was; a revision is a new version next to it. Severity is free text.
+- **Please give** the diagnosis template id on the work order or service for CS and Technical, a diagnosis id on the work order for Operations, the severity codes, and whether Workshop should see `labor` on the record.
+
+**Answer:**

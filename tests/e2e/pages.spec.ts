@@ -19,6 +19,7 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/requests', as: ['Ops'] },
   { path: '/jobs', as: ['Ops'] },
   { path: '/work-orders', as: ['Ops'] },
+  { path: '/work-orders/00000000-0000-4000-8000-000000023002/diagnosis', as: ['Technical'] },
   { path: '/work-orders/00000000-0000-4000-8000-000000023001', as: ['Ops'] },
   { path: '/jobs/00000000-0000-4000-8000-000000020001/work', as: ['Ops'] },
   { path: '/dispatch/teams', as: ['Ops'] },

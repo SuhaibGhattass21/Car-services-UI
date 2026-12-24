@@ -8,6 +8,7 @@ import arCatalog from './ar/catalog.json';
 import arCommon from './ar/common.json';
 import arDecision from './ar/decision.json';
 import arDynamic from './ar/dynamic.json';
+import arDiagnosis from './ar/diagnosis.json';
 import arDispatch from './ar/dispatch.json';
 import arDistricts from './ar/districts.json';
 import arEvidence from './ar/evidence.json';
@@ -42,6 +43,7 @@ import enCatalog from './en/catalog.json';
 import enCommon from './en/common.json';
 import enDecision from './en/decision.json';
 import enDynamic from './en/dynamic.json';
+import enDiagnosis from './en/diagnosis.json';
 import enDispatch from './en/dispatch.json';
 import enDistricts from './en/districts.json';
 import enEvidence from './en/evidence.json';
@@ -78,6 +80,7 @@ const en = {
   common: enCommon,
   decision: enDecision,
   dynamic: enDynamic,
+  diagnosis: enDiagnosis,
   dispatch: enDispatch,
   districts: enDistricts,
   evidence: enEvidence,
@@ -114,6 +117,7 @@ const ar: typeof en = {
   common: arCommon,
   decision: arDecision,
   dynamic: arDynamic,
+  diagnosis: arDiagnosis,
   dispatch: arDispatch,
   districts: arDistricts,
   evidence: arEvidence,

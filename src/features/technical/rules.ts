@@ -39,3 +39,24 @@ export function pickSpec<T extends object>(line: T) {
     part?: string;
   };
 }
+
+import type { Diagnosis } from './api';
+
+export type DiagnosisAction = 'submit' | 'decide' | 'revise' | null;
+
+/** The one step a person can take on a version: the author submits a draft, a supervisor decides a submitted one, the author revises a returned one. */
+export function diagnosisAction(state: Diagnosis['state'], roles: string[]): DiagnosisAction {
+  const author = roles.includes('Technical') || roles.includes('Workshop');
+  if (state === 'draft') return roles.includes('Technical') ? 'submit' : null;
+  if (state === 'submitted') return roles.includes('Technical') || roles.includes('Ops') ? 'decide' : null;
+  if (state === 'returned') return author ? 'revise' : null;
+  return null;
+}
+
+/** Versions oldest first, so a returned one stays readable above the revision that replaced it (R-21). */
+export const versionsOf = <T extends { created_at: string }>(list: T[]) =>
+  [...list].sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+/** `components` is free JSON: a list of strings is read, anything else is shown as none. */
+export const componentsOf = (d: { components: unknown }): string[] =>
+  Array.isArray(d.components) ? d.components.filter((c): c is string => typeof c === 'string') : [];

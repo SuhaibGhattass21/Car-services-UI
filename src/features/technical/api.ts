@@ -76,3 +76,69 @@ export const useTransition = (w: Versioned) =>
       ),
     refresh,
   );
+
+export type Diagnosis = RecordOf<'diagnosis'>;
+export const diagKeys = { all: ['diagnoses'] as const };
+
+export const diagnosesQuery = (work: string) =>
+  queryOptions({
+    queryKey: [...diagKeys.all, 'work', work] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/diagnoses', { params: { query: { work, limit: 50 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
+/** What Operations reads: findings, components, the proposal and severity. Labour cost is left out by the server. */
+export const technicalReviewQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...diagKeys.all, id, 'review'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/diagnoses/{id}/technical-review', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
+export interface NewDiagnosis {
+  work: string;
+  workshop?: string;
+  form: string;
+  symptoms: string;
+  findings: string;
+  components: string[];
+  proposed: string;
+  labor: number;
+  severity: string;
+  eta: string;
+  notes?: string;
+}
+export const useCreateDiagnosis = () =>
+  useCommand(
+    (body: NewDiagnosis, headers) => unwrap(api.POST('/diagnoses', { params: { header: headers }, body })),
+    { refresh: [diagKeys.all] },
+  );
+
+type D = Pick<Diagnosis, 'id' | 'version'>;
+const dg = (d: D, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(d.version) });
+export const useSubmitDiagnosis = (d: D) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(api.POST('/diagnoses/{id}/submit', { params: { path: { id: d.id }, header: dg(d, headers) } })),
+    { refresh: [diagKeys.all, workKeys.all] },
+  );
+export const useDecideDiagnosis = (d: D) =>
+  useCommand(
+    (body: { decision: 'validate' | 'return' | 'reassign'; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/diagnoses/{id}/decide', { params: { path: { id: d.id }, header: dg(d, headers) }, body }),
+      ),
+    { refresh: [diagKeys.all, workKeys.all] },
+  );
+export const useReviseDiagnosis = (d: D) =>
+  useCommand(
+    (body: { form: string; findings: string; proposed: string; labor: number; reason: string }, headers) =>
+      unwrap(
+        api.POST('/diagnoses/{id}/revise', { params: { path: { id: d.id }, header: dg(d, headers) }, body }),
+      ),
+    { refresh: [diagKeys.all] },
+  );

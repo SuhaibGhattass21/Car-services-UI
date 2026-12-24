@@ -11,6 +11,7 @@ import { pickers } from './pickers';
 import { tasksMock } from './tasks';
 import { requestsMock } from './requests';
 import { schedulingMock } from './scheduling';
+import { technicalMock } from './technical';
 import { trackingMock } from './tracking';
 import { session } from './session';
 
@@ -30,4 +31,5 @@ export const handlers: RequestHandler[] = [
   ...schedulingMock,
   ...jobsMock,
   ...trackingMock,
+  ...technicalMock,
 ];

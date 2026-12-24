@@ -51,7 +51,7 @@ test('a clean file is hashed, sent, checked and added; the form is busy until th
   expect(await screen.findByText('front.jpg is ready')).toBeVisible();
   expect(screen.getByTestId('ids')).toHaveTextContent('1');
   expect(busy).toContain(true);
-  expect(busy.at(-1)).toBe(false);
+  await waitFor(() => expect(busy.at(-1)).toBe(false));
 });
 
 test('a rejected file says so, is not added, and frees the form', async () => {

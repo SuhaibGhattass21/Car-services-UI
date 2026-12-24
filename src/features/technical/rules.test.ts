@@ -40,3 +40,23 @@ test('a specification line keeps only the fields a workshop may see, never a pri
     Object.keys(line).some((k) => ['cost', 'selling', 'fee', 'total', 'discount', 'price'].includes(k)),
   ).toBe(false);
 });
+
+import { componentsOf, diagnosisAction, versionsOf } from './rules';
+
+test('each state of a diagnosis has one step, for the role that takes it', () => {
+  expect(diagnosisAction('draft', ['Technical'])).toBe('submit');
+  expect(diagnosisAction('draft', ['Workshop'])).toBeNull();
+  expect(diagnosisAction('submitted', ['Ops'])).toBe('decide');
+  expect(diagnosisAction('submitted', ['Workshop'])).toBeNull();
+  expect(diagnosisAction('returned', ['Workshop'])).toBe('revise');
+  expect(diagnosisAction('validated', ['Technical'])).toBeNull();
+  expect(diagnosisAction('reassigned', ['Technical'])).toBeNull();
+});
+
+test('versions are listed oldest first and components read as a list of strings', () => {
+  expect(
+    versionsOf([{ created_at: '2026-12-02' }, { created_at: '2026-12-01' }]).map((v) => v.created_at),
+  ).toEqual(['2026-12-01', '2026-12-02']);
+  expect(componentsOf({ components: ['pads', 3, 'disc'] })).toEqual(['pads', 'disc']);
+  expect(componentsOf({ components: { a: 1 } })).toEqual([]);
+});
