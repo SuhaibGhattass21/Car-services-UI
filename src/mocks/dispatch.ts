@@ -15,7 +15,39 @@ const square = (lon: number, lat: number) => ({
   ],
 });
 
+export const teamIds = { busy: uuid(9601), free: uuid(9602) };
+const team = (id: string, name: string, district: string, status: string) => ({
+  ...stamp,
+  id,
+  name,
+  district: uuid(district === 'EAST' ? 9501 : 9502),
+  skills: ['tow', 'battery'],
+  status,
+});
+const teams = [
+  team(teamIds.busy, 'East 1', 'EAST', 'busy'),
+  team(teamIds.free, 'West 1', 'WEST', 'available'),
+];
+const members = [
+  { ...stamp, id: uuid(9701), team: teamIds.busy, staff: uuid(200), starts: '2020-01-01T00:00:00Z' },
+  {
+    ...stamp,
+    id: uuid(9702),
+    team: teamIds.busy,
+    staff: uuid(201),
+    starts: '2020-01-01T00:00:00Z',
+    ends: '2020-06-01T00:00:00Z',
+  },
+];
+const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
+
 export const dispatchMock = [
+  http.get('*/api/v1/teams', () => HttpResponse.json({ items: teams, next_cursor: null })),
+  http.get('*/api/v1/team-members', () => HttpResponse.json({ items: members, next_cursor: null })),
+  http.post('*/api/v1/teams', () => receipt('team')),
+  http.post('*/api/v1/teams/:id/availability', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/teams/:id/district', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/teams/:id/members', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/districts', () =>
     HttpResponse.json({
       items: [

@@ -277,3 +277,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** the department's code and names to the hold answer (or `GET /departments` for everyone), the person's department to `GET /auth/me`, and the custody state (or a `stage` summary) on the job.
 
 **Answer:**
+
+## Q35 Teams: skills, conflicts and the status rule (task 5.2)
+
+- **Contract today:** `team.skills:j` has no shape; a clash on `POST /teams/{id}/members` and a refusal to go back to `available` are described only in prose.
+- **Portal assumption:** skills are a list of strings; a 422 lists blockers as `code:detail`, and for a member clash the detail is read as the other assignment's name and time (shown as "Clashes with …"); for a busy team set to available the blockers name the open work. Everything before the first colon is the code, everything after it is the detail (a time such as `09:00` may contain colons).
+- **Please give** the skill codes (and their names in both languages), the exact 422 entries for a clash and for open work, and whether `district` changes may be scheduled in the past.
+
+**Answer:**

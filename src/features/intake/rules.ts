@@ -45,8 +45,10 @@ export const isMine = (step: Step, roles: string[]) =>
 
 /** `code` or `code:department`, the form the server uses for blockers (backend-questions Q3). */
 export const blockerOf = (entry: string) => {
-  const [code = '', department] = entry.split(':');
-  return { code, department };
+  const at = entry.indexOf(':');
+  return at < 0
+    ? { code: entry, department: undefined }
+    : { code: entry.slice(0, at), department: entry.slice(at + 1) };
 };
 
 import { canMove } from '@/domain/states';

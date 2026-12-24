@@ -1,7 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import type { RecordOf } from '@/shared/api/types';
-import { useCommand } from '@/shared/api/use-command';
+import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { poll } from '@/shared/api/polling';
 
 export type District = RecordOf<'district'>;
 export const districtKeys = { all: ['districts'] as const };
@@ -17,4 +18,59 @@ export const useCreateDistrict = () =>
     (body: { code: string; name: string; boundary: Record<string, unknown>; active: boolean }, headers) =>
       unwrap(api.POST('/districts', { params: { header: headers }, body })),
     { refresh: [districtKeys.all] },
+  );
+
+export type Team = RecordOf<'team'>;
+export type TeamMember = RecordOf<'team_member'>;
+export const teamKeys = { all: ['teams'] as const };
+
+export const teamsQuery = () =>
+  queryOptions({
+    queryKey: [...teamKeys.all, 'list'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/teams', { params: { query: { limit: 200 } }, signal })),
+    refetchInterval: poll.record,
+  });
+export const teamMembersQuery = () =>
+  queryOptions({
+    queryKey: [...teamKeys.all, 'members'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/team-members', { params: { query: { limit: 500 } }, signal })),
+    refetchInterval: poll.record,
+  });
+
+const refresh = { refresh: [teamKeys.all] };
+type Versioned = Pick<Team, 'id' | 'version'>;
+const guard = (t: Versioned, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(t.version) });
+
+export const useCreateTeam = () =>
+  useCommand(
+    (body: { district: string; name: string; skills: string[] }, headers) =>
+      unwrap(api.POST('/teams', { params: { header: headers }, body })),
+    refresh,
+  );
+export const useSetAvailability = (t: Versioned) =>
+  useCommand(
+    (body: { status: Team['status']; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/teams/{id}/availability', {
+          params: { path: { id: t.id }, header: guard(t, headers) },
+          body,
+        }),
+      ),
+    refresh,
+  );
+export const useMoveDistrict = (t: Versioned) =>
+  useCommand(
+    (body: { district: string; starts: string }, headers) =>
+      unwrap(
+        api.POST('/teams/{id}/district', { params: { path: { id: t.id }, header: guard(t, headers) }, body }),
+      ),
+    refresh,
+  );
+export const useAddMember = (t: Versioned) =>
+  useCommand(
+    (body: { staff: string; starts: string; ends?: string }, headers) =>
+      unwrap(
+        api.POST('/teams/{id}/members', { params: { path: { id: t.id }, header: guard(t, headers) }, body }),
+      ),
+    refresh,
   );

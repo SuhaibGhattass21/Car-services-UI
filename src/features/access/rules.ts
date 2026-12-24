@@ -25,6 +25,4 @@ export function grantChange(current: string[], next: string[]) {
   };
 }
 
-/** A period (instants, end optional) is active only between its start and its end. Outside it the grant does nothing. */
-export const activeAt = (period: { starts: string; ends?: string | null }, now: number) =>
-  now >= Date.parse(period.starts) && (!period.ends || now < Date.parse(period.ends));
+export { activeAt } from '@/shared/lib/period';

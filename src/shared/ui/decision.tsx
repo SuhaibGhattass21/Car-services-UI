@@ -44,13 +44,17 @@ interface Props<V> {
   children?: ReactNode;
   /** False while the extra fields are incomplete. */
   ready?: boolean;
+  /** How one blocker of a 422 is worded, when the code alone would not say it (for example the other booking in a clash). */
+  blocker?: (b: { code: string; department?: string }) => ReactNode;
 }
 
 /** "field" or "code:department" (assumed; see docs/handoff/backend-questions.md Q3). */
 const blockers = (problem: ApiProblem) =>
   problem.fields.map((entry) => {
-    const [code = '', department] = entry.split(':');
-    return { code, department };
+    const at = entry.indexOf(':');
+    return at < 0
+      ? { code: entry, department: undefined }
+      : { code: entry.slice(0, at), department: entry.slice(at + 1) };
   });
 
 /**
@@ -72,6 +76,7 @@ export function Decision<V>({
   onDone,
   children,
   ready = true,
+  blocker,
 }: Props<V>) {
   const t = useTranslations('decision');
   const problemText = useProblemText();
@@ -185,8 +190,14 @@ export function Decision<V>({
           <ul className="grid gap-1">
             {blockers(error).map((b) => (
               <li key={b.code + b.department}>
-                {conditionText(b.code)} <span className="ltr-data">{`(${b.code})`}</span>
-                {b.department && <> · {t('ownedBy', { department: b.department })}</>}
+                {blocker ? (
+                  blocker(b)
+                ) : (
+                  <>
+                    {conditionText(b.code)} <span className="ltr-data">{`(${b.code})`}</span>
+                    {b.department && <> · {t('ownedBy', { department: b.department })}</>}
+                  </>
+                )}
               </li>
             ))}
           </ul>
