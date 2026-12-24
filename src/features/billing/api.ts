@@ -276,3 +276,70 @@ export const useVoidExpense = (e: E) =>
       unwrap(api.POST('/expenses/{id}/void', { params: { path: { id: e.id }, header: gx(e, h) }, body })),
     { refresh: [['expenses']] },
   );
+
+export type Settlement = RecordOf<'settlement'>;
+export const settlementsQuery = (state?: Settlement['state'], key?: string) =>
+  queryOptions({
+    queryKey: ['settlements', 'list', key ?? state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/settlements', { params: { query: { state, limit: 200 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const settlementQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['settlements', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/settlements/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+  });
+export const approvedExpensesQuery = (provider?: string) =>
+  queryOptions({
+    queryKey: ['expenses', 'approved', provider ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/expenses', { params: { query: { state: 'approved', provider, limit: 200 } }, signal }),
+      ),
+    retry: false,
+  });
+export const terms = (provider: string) =>
+  queryOptions({
+    queryKey: ['providers', provider, 'commercial'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/providers/{id}/commercial', { params: { path: { id: provider } }, signal })),
+    retry: false,
+  });
+
+export interface NewSettlement {
+  provider?: string;
+  payee: string;
+  amount: number;
+  method: string;
+  reference: string;
+  items?: { expense: string; amount: number }[];
+}
+export const useAddSettlement = () =>
+  useCommand(
+    (body: NewSettlement, headers) => unwrap(api.POST('/settlements', { params: { header: headers }, body })),
+    { refresh: [['settlements']] },
+  );
+type S = Pick<Settlement, 'id' | 'version'>;
+const gs = (s: S, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(s.version) });
+export const useApproveSettlement = (s: S) =>
+  useCommand(
+    (_: void, h) =>
+      unwrap(api.POST('/settlements/{id}/approve', { params: { path: { id: s.id }, header: gs(s, h) } })),
+    { refresh: [['settlements']] },
+  );
+export const usePaySettlement = (s: S) =>
+  useCommand(
+    (body: { proof: string; paid_at: string }, h) =>
+      unwrap(api.POST('/settlements/{id}/pay', { params: { path: { id: s.id }, header: gs(s, h) }, body })),
+    { refresh: [['settlements'], ['expenses']] },
+  );
+export const useReverseSettlement = (s: S) =>
+  useCommand(
+    (body: { exception_id: string; proof: string; reason: string }, h) =>
+      unwrap(
+        api.POST('/settlements/{id}/reverse', { params: { path: { id: s.id }, header: gs(s, h) }, body }),
+      ),
+    { refresh: [['settlements'], ['expenses']] },
+  );

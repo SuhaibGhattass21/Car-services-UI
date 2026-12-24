@@ -79,6 +79,8 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/finance/adjustments', as: ['Finance'] },
   { path: '/finance/cash', as: ['Finance'] },
   { path: '/finance/expenses', as: ['Finance'] },
+  { path: '/finance/settlements', as: ['Finance'] },
+  { path: '/finance/settlements/00000000-0000-4000-8000-000000047001', as: ['Finance'] },
   { path: '/finance/expenses/00000000-0000-4000-8000-000000046001', as: ['Finance'] },
   { path: '/finance/adjustments/00000000-0000-4000-8000-000000044001', as: ['Finance'] },
   { path: '/finance/invoices', as: ['Finance'] },

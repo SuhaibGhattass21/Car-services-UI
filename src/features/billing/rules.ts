@@ -114,3 +114,25 @@ export const mayDisputeExpense = (roles: string[], state: string) =>
 export const mayAddExpense = (roles: string[]) => roles.includes('Finance');
 /** A figure that can still change is provisional. */
 export const provisionalExpense = (state: string) => state === 'draft' || state === 'disputed';
+
+export const mayCreateSettlement = (roles: string[]) => roles.includes('Finance');
+export const mayApproveSettlement = (roles: string[], state: string) =>
+  roles.includes('FinanceManager') && state === 'pending';
+export const maySettlePay = (roles: string[], state: string) =>
+  roles.includes('Finance') && state === 'approved';
+export const mayReverse = (roles: string[], state: string) =>
+  roles.includes('FinanceManager') && state === 'paid';
+
+/** Settlements grouped by partner for reading. No sums: the server owns every total (R-01). */
+export function byPartner<S extends { provider?: string | null; payee: string }>(items: S[]) {
+  const m = new Map<string, S[]>();
+  for (const s of items)
+    m.set(s.provider ?? `payee:${s.payee}`, [...(m.get(s.provider ?? `payee:${s.payee}`) ?? []), s]);
+  return [...m].map(([key, rows]) => ({ key, name: rows[0]!.payee, rows }));
+}
+
+/** The matches to send: only expenses with a part amount typed. One expense may appear in many settlements. */
+export const matchesFrom = (parts: Record<string, number | null>) =>
+  Object.entries(parts)
+    .filter(([, v]) => v !== null && v > 0)
+    .map(([expense, amount]) => ({ expense, amount: amount as number }));

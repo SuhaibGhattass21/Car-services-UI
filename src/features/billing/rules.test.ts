@@ -166,3 +166,39 @@ test('who may act on an expense, by its state', () => {
   expect(provisionalExpense('draft')).toBe(true);
   expect(provisionalExpense('approved')).toBe(false);
 });
+
+import {
+  byPartner,
+  matchesFrom,
+  mayApproveSettlement,
+  mayCreateSettlement,
+  maySettlePay,
+  mayReverse,
+} from './rules';
+
+test('who may do what to a settlement, by its state', () => {
+  expect(mayCreateSettlement(['Finance'])).toBe(true);
+  expect(mayApproveSettlement(['FinanceManager'], 'pending')).toBe(true);
+  expect(mayApproveSettlement(['Finance'], 'pending')).toBe(false);
+  expect(maySettlePay(['Finance'], 'approved')).toBe(true);
+  expect(maySettlePay(['Finance'], 'pending')).toBe(false);
+  expect(mayReverse(['FinanceManager'], 'paid')).toBe(true);
+  expect(mayReverse(['FinanceManager'], 'approved')).toBe(false);
+});
+
+test('settlements are grouped by partner, with no totals', () => {
+  const g = byPartner([
+    { provider: 'p', payee: 'Delta' },
+    { provider: 'p', payee: 'Delta' },
+    { payee: 'Cash vendor' },
+  ]);
+  expect(g.map((x) => [x.name, x.rows.length])).toEqual([
+    ['Delta', 2],
+    ['Cash vendor', 1],
+  ]);
+});
+
+test('only expenses with a part amount are matched; the same expense can be matched again in another settlement', () => {
+  expect(matchesFrom({ a: 50_000, b: null, c: 0 })).toEqual([{ expense: 'a', amount: 50_000 }]);
+  expect(matchesFrom({ a: 70_000 })).toEqual([{ expense: 'a', amount: 70_000 }]);
+});

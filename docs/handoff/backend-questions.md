@@ -605,3 +605,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the family name of expense categories, the refusal for scope mistakes, a duplicate check Finance can call before saving, and a list read for the manager.
 
 **Answer:**
+
+## Q76 Partner payments: matches, totals and the reversal exception (task 12.4)
+
+- **Contract today:** `POST /settlements` takes `items:matches?` (expense and amount) but the `settlement` record returns no matches, so the page cannot show which expenses a payment covered or how much of an expense is still unpaid; there is no per-partner read of owed, paid, disputed or advance totals; reversal needs an applied exception whose creation is not described for Finance.
+- **Portal behaviour:** the create dialog lists the partner's approved expenses once each and sends the part typed against each; an expense can appear in several settlements and is counted as cost once because the expense itself is not duplicated. The partner section shows the settlements grouped by partner and how many parts were paid, and says that owed, paid, disputed and advance totals come from the server and are **not shown yet**: the portal will not add them up (R-01). Reversal asks for the exception id, the proof and a reason and shows the two empty approver seats.
+- **Please give** the matches on the settlement record, a per-partner summary read (`owed`, `paid`, `disputed`, `unallocated_advance`), and how the reversal exception is requested and who sees its seats.
+
+**Answer:**

@@ -154,7 +154,36 @@ const expenses = [
   expense(expenseIds.approved, { state: 'approved', payee: 'Alex Parts', document: 'A-1' }),
   expense(expenseIds.company, { job: undefined, payee: 'Cleaning Co', document: undefined, state: 'draft' }),
 ];
+export const settlementIds = { pending: uuid(47_001), approved: uuid(47_002), paid: uuid(47_003) };
+const settlement = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  provider: uuid(31_002),
+  payee: 'Alex Parts',
+  amount: 60_000,
+  method: 'bank',
+  reference: `S-${id.slice(-4)}`,
+  state: 'pending',
+  ...over,
+});
+const settlements = [
+  settlement(settlementIds.pending),
+  settlement(settlementIds.approved, { state: 'approved' }),
+  settlement(settlementIds.paid, { state: 'paid', paid_at: '2026-12-21T09:00:00Z' }),
+];
 export const billingMock = [
+  http.get('*/api/v1/settlements/:id', ({ params }) => {
+    const x = settlements.find((y) => y.id === params.id);
+    return x ? HttpResponse.json(x) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/settlements', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({ items: settlements.filter((x) => !st || x.state === st), next_cursor: null });
+  }),
+  http.post('*/api/v1/settlements/:id/approve', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/settlements/:id/pay', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/settlements/:id/reverse', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/settlements', () => receipt(uuid(47_900))),
   http.get('*/api/v1/expenses/:id', ({ params }) => {
     const e = expenses.find((x) => x.id === params.id);
     return e ? HttpResponse.json(e) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
