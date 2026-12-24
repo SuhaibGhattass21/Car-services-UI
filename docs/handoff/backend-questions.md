@@ -197,3 +197,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give:** a readiness operation or a `blockers` list on `GET /services/{id}`, the allowed `methods` codes, and confirm the family names `category` and `bundle`.
 
 **Answer:**
+
+## Q25 What `grants` means in `POST /roles/{id}/permissions` (task 3.5)
+
+- **Contract today:** `grants:ids` ("replace grant set atomically, revoke affected sessions") and grant rules are separate records created with `POST /grant-rules`. A module is not a field.
+- **Portal assumption:** `grants` is the list of **grant-rule ids** that should be active for the role; rules are created first through `POST /grant-rules`, then selected. The module is the first path segment of `operation` (for example `POST /tasks/{id}/claim` is `tasks`). Operations are typed as `METHOD /path`.
+- **Please confirm** that reading, and give the list of valid operation strings so the portal can offer them instead of free text (this is also G-03: how `permissions` are spelled in `/auth/me`).
+
+**Answer:**

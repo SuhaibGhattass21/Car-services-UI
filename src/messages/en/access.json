@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "title": "Departments and roles",
+    "departments": "Departments",
+    "roles": "Roles",
+    "grants": "Permissions",
+    "code": "Code",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "active": "Active",
+    "addDepartment": "Add department",
+    "addRole": "Add role",
+    "label": "Label",
+    "department": "Department",
+    "noDept": "No department",
+    "saved": "Saved",
+    "pickRole": "Choose a role to see its permissions.",
+    "noRules": "This role has no permission rules yet.",
+    "scope": "Scope",
+    "scopes": {
+      "own": "Own records",
+      "assigned": "Assigned to them",
+      "department": "Their department",
+      "related": "Related records",
+      "organization": "Whole organisation"
+    },
+    "operation": "Operation",
+    "addRule": "Add rule",
+    "ruleAdded": "Rule added",
+    "review": "Review changes",
+    "reviewTitle": "Change permissions of {role}?",
+    "added": "Added",
+    "removed": "Removed",
+    "none": "None",
+    "signedOut": "Everyone holding this role is signed out when this is saved and must sign in again.",
+    "reason": "Reason",
+    "apply": "Save permissions",
+    "applied": "Permissions saved",
+    "nothing": "Nothing has changed."
+  }
+}

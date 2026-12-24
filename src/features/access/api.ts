@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
+import type { RecordOf } from '@/shared/api/types';
 import { api, unwrap } from '@/shared/api/client';
-import { useCommand } from '@/shared/api/use-command';
+import { ifMatch, useCommand } from '@/shared/api/use-command';
 
 export const sessionKeys = { all: ['session'] as const };
 
@@ -82,4 +83,55 @@ export const useRevokeSession = (id: string) =>
     (_: void, headers) =>
       unwrap(api.POST('/auth/sessions/{id}/revoke', { params: { path: { id }, header: headers } })),
     { refresh: [['sessions']] },
+  );
+
+export type Department = RecordOf<'department'>;
+export type Role = RecordOf<'role'>;
+export type GrantRule = RecordOf<'grant_rule'>;
+
+export const accessKeys = { all: ['access-admin'] as const };
+const list = <T>(key: string, get: (signal: AbortSignal) => Promise<{ items: T[] }>) =>
+  queryOptions({ queryKey: [...accessKeys.all, key] as const, queryFn: ({ signal }) => get(signal) });
+
+export const departmentsQuery = () =>
+  list('departments', (signal) =>
+    unwrap(api.GET('/departments', { params: { query: { limit: 200 } }, signal })),
+  );
+export const rolesQuery = () =>
+  list('roles', (signal) => unwrap(api.GET('/roles', { params: { query: { limit: 500 } }, signal })));
+export const grantRulesQuery = (role: string) =>
+  queryOptions({
+    queryKey: [...accessKeys.all, 'grant-rules', role] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/grant-rules', { params: { query: { role, limit: 500 } }, signal })),
+  });
+
+export const useCreateDepartment = () =>
+  useCommand(
+    (body: { code: string; name_ar: string; name_en: string; active: boolean }, headers) =>
+      unwrap(api.POST('/departments', { params: { header: headers }, body })),
+    { refresh: [accessKeys.all] },
+  );
+export const useCreateRole = () =>
+  useCommand(
+    (body: { code: string; department?: string; label: string; active: boolean }, headers) =>
+      unwrap(api.POST('/roles', { params: { header: headers }, body })),
+    { refresh: [accessKeys.all] },
+  );
+export const useCreateGrantRule = () =>
+  useCommand(
+    (body: { role: string; operation: string; scope: GrantRule['scope']; active: boolean }, headers) =>
+      unwrap(api.POST('/grant-rules', { params: { header: headers }, body })),
+    { refresh: [accessKeys.all] },
+  );
+export const useSetGrants = (role: Pick<Role, 'id' | 'version'>) =>
+  useCommand(
+    (body: { grants: string[]; reason: string }, headers) =>
+      unwrap(
+        api.POST('/roles/{id}/permissions', {
+          params: { path: { id: role.id }, header: { ...headers, ...ifMatch(role.version) } },
+          body,
+        }),
+      ),
+    { refresh: [accessKeys.all, ['sessions']] },
   );
