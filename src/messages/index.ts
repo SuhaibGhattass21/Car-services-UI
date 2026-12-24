@@ -14,6 +14,7 @@ import arPortal from './ar/portal.json';
 import arProblems from './ar/problems.json';
 import arQueue from './ar/queue.json';
 import arRecord from './ar/record.json';
+import arTasks from './ar/tasks.json';
 import arStates from './ar/states.json';
 import enAccount from './en/account.json';
 import enAuth from './en/auth.json';
@@ -30,6 +31,7 @@ import enPortal from './en/portal.json';
 import enProblems from './en/problems.json';
 import enQueue from './en/queue.json';
 import enRecord from './en/record.json';
+import enTasks from './en/tasks.json';
 import enStates from './en/states.json';
 
 const en = {
@@ -49,6 +51,7 @@ const en = {
   queue: enQueue,
   record: enRecord,
   states: enStates,
+  tasks: enTasks,
 };
 const ar: typeof en = {
   account: arAccount,
@@ -67,6 +70,7 @@ const ar: typeof en = {
   queue: arQueue,
   record: arRecord,
   states: arStates,
+  tasks: arTasks,
 };
 
 export const messages = { ar, en };

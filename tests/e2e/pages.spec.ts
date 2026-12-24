@@ -4,7 +4,8 @@ import { asRole, expectHealthy, looks, setLook } from './helpers';
 /** Every route of the portal, once, with a role that may open it. A new page adds one line here. */
 const pages: { path: string; as: string[] }[] = [
   { path: '/identity', as: ['SA'] },
-  { path: '/', as: ['SA'] },
+  { path: '/work', as: ['SA'] },
+  { path: '/work/00000000-0000-4000-8000-000000005001', as: ['SA'] },
   { path: '/account', as: ['SA'] },
   { path: '/sign-in', as: ['none'] },
   { path: '/recover', as: ['none'] },

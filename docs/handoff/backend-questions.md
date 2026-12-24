@@ -140,3 +140,12 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm** the role strings, and whether Super Admin should open every screen (then the menu adds it everywhere).
 
 **Answer:**
+
+## Q18 "My" tasks, and why a task was returned (task 2.5)
+
+- **Contract today:** `GET /tasks` filters by `owner:@staff?` and `state`. The session carries `actor_id` (a principal), and a staff record has its own `id` and an `actor`. A returned task has no reason field.
+- **Portal assumption:** "Mine" and "Returned to me" are `GET /tasks?owner=<actor_id>&state=claimed|returned`, so `owner` is read as the principal id. "Available" is `state=queued`, scoped by the server to what the person's roles may claim. The reason is read from `task.reason` if the server sends it, otherwise the portal says the reason was not sent.
+- **Please give:** how a person's own staff id is known to the portal (add `staff_id` to `GET /auth/me`, or accept the principal id as `owner`), and add `reason` (or `return_reason`) to the task record when it is returned.
+- **Also:** the exact `target_type` strings. The portal maps the record names in the contract (`request`, `job`, `work_order`, `quotation`, `qc_report`, `handover`, `invoice`, `payment`, …) to pages in `domain/targets.ts`; any other value opens the plain task page.
+
+**Answer:**
