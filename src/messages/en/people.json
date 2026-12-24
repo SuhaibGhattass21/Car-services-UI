@@ -37,5 +37,41 @@
   "suspendedDone": "Person suspended",
   "noSalary": "Pay is not kept here.",
   "open": "Open",
-  "record": "Personnel record"
+  "record": "Personnel record",
+  "roster": {
+    "title": "Roster",
+    "help": "Who works when, one week at a glance.",
+    "day": "Week of",
+    "previous": "Previous week",
+    "next": "Next week",
+    "person": "Person",
+    "plan": "Plan a shift",
+    "planTitle": "Plan a shift",
+    "staff": "Person",
+    "starts": "From",
+    "ends": "Until",
+    "planned": "Shift planned",
+    "grid": "Week grid",
+    "leave": "Approved leave",
+    "leaveOver": "{name} is on approved leave then. A shift cannot be planned over it.",
+    "onLeave": "On leave",
+    "hours": "{n} hours",
+    "cancel": "Cancel the shift",
+    "cancelTitle": "Cancel this shift?",
+    "cancelHelp": "The work assigned to this person during the shift goes back to Operations to be assigned again.",
+    "reason": "Reason",
+    "cancelled": "Shift cancelled",
+    "goesBack": "Its work returns to the queue for reassignment.",
+    "night": "Night shift",
+    "noPeople": "No one to roster.",
+    "noShifts": "No shift this week.",
+    "leaveDenied": "Leave could not be read, so it is not drawn.",
+    "shift": "Shift",
+    "states": {
+      "planned": "Planned",
+      "active": "Active",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  }
 }

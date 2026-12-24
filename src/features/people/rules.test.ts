@@ -19,3 +19,71 @@ test('the period is open ended without an end date', () => {
   expect(periodOf({ start_date: '2026-01-01' })).toEqual({ from: '2026-01-01', to: null });
   expect(periodOf({ start_date: '2026-01-01', end_date: '2026-12-31' }).to).toBe('2026-12-31');
 });
+
+import {
+  approvedLeaveOver,
+  crossesMidnight,
+  lengthHours,
+  overlaps,
+  segment,
+  shiftWeek,
+  weekOf,
+} from './rules';
+
+test('a week starts on Saturday and holds seven days', () => {
+  expect(weekOf('2026-12-24')).toEqual([
+    '2026-12-19',
+    '2026-12-20',
+    '2026-12-21',
+    '2026-12-22',
+    '2026-12-23',
+    '2026-12-24',
+    '2026-12-25',
+  ]);
+  expect(weekOf('2026-12-19')[0]).toBe('2026-12-19');
+  expect(shiftWeek('2026-12-19', 1)).toBe('2026-12-26');
+});
+
+test('a night shift across the clock change keeps its length', () => {
+  // Egypt moves its clocks forward at the start of 24 April 2026: the wall clock jumps but the shift is still eight hours.
+  expect(lengthHours({ starts: '2026-04-23T20:00:00Z', ends: '2026-04-24T04:00:00Z' })).toBe(8);
+});
+
+test('a night shift is drawn across midnight: the end of one day and the start of the next', () => {
+  const day1 = { start: Date.parse('2026-12-21T22:00:00Z'), end: Date.parse('2026-12-22T22:00:00Z') };
+  const day2 = { start: Date.parse('2026-12-22T22:00:00Z'), end: Date.parse('2026-12-23T22:00:00Z') };
+  const shift = { starts: '2026-12-22T18:00:00Z', ends: '2026-12-23T02:00:00Z' };
+  const a = segment(shift, day1)!;
+  const b = segment(shift, day2)!;
+  expect(a.start + a.span).toBeCloseTo(100);
+  expect(b.start).toBe(0);
+  expect(a.span + b.span).toBeCloseTo((8 / 24) * 100);
+  expect(
+    crossesMidnight(shift, (i) => new Date(Date.parse(i) + 2 * 3_600_000).toISOString().slice(0, 10)),
+  ).toBe(true);
+});
+
+test('a day with 23 hours still adds up to the whole', () => {
+  const day = { start: Date.parse('2026-04-23T22:00:00Z'), end: Date.parse('2026-04-24T21:00:00Z') };
+  expect(segment({ starts: '2026-04-23T22:00:00Z', ends: '2026-04-24T21:00:00Z' }, day)).toEqual({
+    start: 0,
+    span: 100,
+  });
+});
+
+test('approved leave over a planned shift is found; pending or another person is not', () => {
+  const leave = [
+    { staff: 'a', starts: '2026-12-22T00:00:00Z', ends: '2026-12-24T00:00:00Z', state: 'approved' },
+    { staff: 'b', starts: '2026-12-22T00:00:00Z', ends: '2026-12-24T00:00:00Z', state: 'approved' },
+  ];
+  const range = { starts: '2026-12-23T08:00:00Z', ends: '2026-12-23T16:00:00Z' };
+  expect(approvedLeaveOver(leave, 'a', range)).toBeDefined();
+  expect(approvedLeaveOver(leave, 'c', range)).toBeUndefined();
+  expect(approvedLeaveOver([{ ...leave[0]!, state: 'pending' }], 'a', range)).toBeUndefined();
+  expect(
+    overlaps(
+      { starts: '2026-01-01T00:00:00Z', ends: '2026-01-02T00:00:00Z' },
+      { starts: '2026-01-02T00:00:00Z', ends: '2026-01-03T00:00:00Z' },
+    ),
+  ).toBe(false);
+});

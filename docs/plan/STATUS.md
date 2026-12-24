@@ -100,7 +100,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 ## 11 People
 
 - [x] 11.1 Personnel
-- [ ] 11.2 Roster
+- [x] 11.2 Roster
 - [ ] 11.3 Attendance review
 - [ ] 11.4 Leave
 - [ ] 11.5 Training and evaluation

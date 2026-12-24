@@ -541,3 +541,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** an employment filter and a per-person training and shift read (or confirm they stay on their own pages), and whether suspending also revokes the linked login's roles.
 
 **Answer:**
+
+## Q68 Roster: reading leave, the work that goes back, and the week (task 11.2)
+
+- **Contract today:** `GET /leave-requests` is listed for "Employee" only, yet HR and Manager must see approved leave to roster around it; `POST /shifts/{id}/cancel` "returns assigned work for reassignment" but its answer is a plain receipt, so the work cannot be listed; `GET /shifts` cannot filter by date.
+- **Portal behaviour:** the roster reads every shift and approved leave it may and draws one Saturday-to-Friday week; leave is hatched and a plan over it is refused in the form (a plain date overlap, hint only) and again by the server (assumed `on_leave`). If leave cannot be read, the page says so and does not draw it. A night shift is drawn as two bars either side of Cairo midnight and its length is the difference of the two instants, so the clock change does not shorten it. Cancelling says the person's work goes back to Operations; it cannot list that work.
+- **Please give** a leave read for HR and Manager, a date range filter on shifts, and the list of tasks returned by a cancel (in the receipt, or a read by shift).
+
+**Answer:**

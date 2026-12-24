@@ -450,3 +450,9 @@
     }
   }
 }
+
+/* 11. Approved leave on a roster: hatched, so it reads as "not available" without colour alone. */
+.hatched {
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line-strong) 6px 7px);
+  background-color: var(--sunken);
+}

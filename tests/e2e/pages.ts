@@ -23,6 +23,7 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/support/warranties', as: ['CS'] },
   { path: '/support/ratings', as: ['CS'] },
   { path: '/people', as: ['HR'] },
+  { path: '/people/roster', as: ['HR'] },
   { path: '/people/00000000-0000-4000-8000-000000000200', as: ['HR'] },
   { path: '/support/claims', as: ['CS'] },
   { path: '/support/claims/00000000-0000-4000-8000-000000038101', as: ['CS'] },

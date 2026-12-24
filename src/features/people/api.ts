@@ -55,3 +55,38 @@ export const useSuspend = (s: Pick<Staff, 'id' | 'version'>) =>
       ),
     { refresh: [peopleKeys.all, ['tasks']] },
   );
+
+export type Shift = RecordOf<'shift'>;
+export type Leave = RecordOf<'leave_request'>;
+export const shiftsQuery = () =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'shifts'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/shifts', { params: { query: { limit: 500 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const leaveQuery = () =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'leave'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/leave-requests', { params: { query: { state: 'approved', limit: 500 } }, signal })),
+    retry: false,
+  });
+export const useAddShift = () =>
+  useCommand(
+    (body: { staff: string; starts: string; ends: string }, headers) =>
+      unwrap(api.POST('/shifts', { params: { header: headers }, body })),
+    {
+      refresh: [peopleKeys.all],
+    },
+  );
+export const useCancelShift = (s: Pick<Shift, 'id' | 'version'>) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(
+        api.POST('/shifts/{id}/cancel', {
+          params: { path: { id: s.id }, header: { ...headers, ...ifMatch(s.version) } },
+          body,
+        }),
+      ),
+    { refresh: [peopleKeys.all, ['tasks']] },
+  );
