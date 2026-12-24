@@ -7,6 +7,7 @@ import { intake } from './intake';
 import { feesMock } from './fees';
 import { files } from './files';
 import { jobsMock } from './jobs';
+import { journeyMock } from './journey';
 import { pickers } from './pickers';
 import { tasksMock } from './tasks';
 import { qualityMock } from './quality';
@@ -19,6 +20,7 @@ import { session } from './session';
 
 // Each feature owns src/mocks/<feature>.ts and is spread in here.
 export const handlers: RequestHandler[] = [
+  ...journeyMock,
   ...session,
   ...files,
   ...pickers,

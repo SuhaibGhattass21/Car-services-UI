@@ -18,3 +18,9 @@ Each item is something the plan or the contract leaves open that only the owner 
 - **Decide:** keep it this way (recommended), or also keep the name, plate and address in the tab (this puts personal data in the browser's session history).
 
 **Answer:**
+
+## D3 Roadside journey gate: how much of the chain runs end to end (task 7.6)
+
+- **What runs in `tests/e2e/journeys/roadside.spec.ts`** (stateful mocks in `src/mocks/journey.ts`, switched on by the `mock-journey` cookie, English light and Arabic dark): a ready job is released, closing is refused with both blockers listed, Finance verifies the deposit, QC answers the checklist by keyboard and sends it, the QCManager passes it, Finance drafts, issues and allocates the invoice, and Operations closes the job. A second test covers two refusals: allocation before the deposit is verified, and a failed check that leads to a corrective order and still blocks closing.
+- **What does not run in this one test:** the front of the chain (call, classify, accept, first charge, dispatch, diagnosis, quote published and accepted) and the refusals "no local team" and "stale quote". Those screens are covered by their own component tests (tasks 4.1–6.4) and the data they need (a job, a completed work order, an accepted quote) is fixed in the journey mock instead of being produced by them.
+- **Decision for you:** extending the journey back to the emergency call needs the mock to carry the request through eight more screens (about a day of work, no product change). Say if you want it before release (task 13.5), or accept this scope.
