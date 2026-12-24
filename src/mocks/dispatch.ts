@@ -41,7 +41,58 @@ const members = [
 ];
 const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
 
+export const unitIds = { a: uuid(9801), b: uuid(9802) };
+const unit = (id: string, plate: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  plate,
+  kind: 'Flatbed tow',
+  capacity: '3 t',
+  odometer: 120_000,
+  status: 'available',
+  ...over,
+});
+const units = [unit(unitIds.a, 'ط ن ع 1111'), unit(unitIds.b, 'ب ج د 2222', { status: 'maintenance' })];
+const fleetEvents = [
+  {
+    ...stamp,
+    id: uuid(9811),
+    unit: unitIds.a,
+    kind: 'maintenance',
+    occurred: '2026-06-01T08:00:00Z',
+    meter: 121_500,
+    next_due: '2030-01-01T00:00:00Z',
+  },
+  {
+    ...stamp,
+    id: uuid(9812),
+    unit: unitIds.b,
+    kind: 'insurance',
+    occurred: '2026-02-01T08:00:00Z',
+    next_due: '2026-12-31T00:00:00Z',
+    notes: 'Annual renewal',
+  },
+];
+
 export const dispatchMock = [
+  http.get('*/api/v1/fleet-units', () => HttpResponse.json({ items: units, next_cursor: null })),
+  http.get('*/api/v1/fleet-units/:id', ({ params }) => {
+    const u = units.find((x) => x.id === params.id);
+    return u ? HttpResponse.json(u) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/fleet-events', ({ request }) => {
+    const unitId = new URL(request.url).searchParams.get('unit');
+    return HttpResponse.json({
+      items: fleetEvents.filter((e) => !unitId || e.unit === unitId),
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/fleet-units', () =>
+    HttpResponse.json({ id: uuid(9899), version: 1, correlation: crypto.randomUUID() }),
+  ),
+  http.post('*/api/v1/fleet-events', () =>
+    HttpResponse.json({ id: uuid(9898), version: 1, correlation: crypto.randomUUID() }),
+  ),
   http.get('*/api/v1/teams', () => HttpResponse.json({ items: teams, next_cursor: null })),
   http.get('*/api/v1/team-members', () => HttpResponse.json({ items: members, next_cursor: null })),
   http.post('*/api/v1/teams', () => receipt('team')),

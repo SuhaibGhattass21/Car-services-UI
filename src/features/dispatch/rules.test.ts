@@ -25,3 +25,36 @@ test('skills read as a list of strings or as none', () => {
   expect(skillsOf({ skills: { a: 1 } })).toEqual([]);
   expect(skillsOf({ skills: undefined })).toEqual([]);
 });
+
+import { lastOdometer, needsOdometerConfirmation, nextDue, sortByDue } from './rules';
+
+test('the next due date is the soonest of the latest per kind', () => {
+  const events = [
+    { kind: 'insurance' as const, occurred: '2026-01-01', next_due: '2027-01-01' },
+    { kind: 'insurance' as const, occurred: '2026-06-01', next_due: '2027-06-01' }, // the later insurance replaces the earlier one
+    { kind: 'maintenance' as const, occurred: '2026-05-01', next_due: '2026-12-01' },
+    { kind: 'fuel' as const, occurred: '2026-07-01' },
+  ];
+  expect(nextDue(events)).toEqual({ kind: 'maintenance', at: '2026-12-01' });
+  expect(nextDue([{ kind: 'fuel', occurred: '2026-07-01' }])).toBeNull();
+  expect(nextDue([])).toBeNull();
+});
+
+test('units with a due date sort first, soonest first, the rest by plate', () => {
+  const units = [
+    { plate: 'B', due: null },
+    { plate: 'A', due: null },
+    { plate: 'C', due: { kind: 'maintenance' as const, at: '2026-12-10' } },
+    { plate: 'D', due: { kind: 'insurance' as const, at: '2026-11-01' } },
+  ];
+  expect(sortByDue(units).map((u) => u.plate)).toEqual(['D', 'C', 'A', 'B']);
+});
+
+test('an odometer lower than the last known reading asks for confirmation', () => {
+  const last = lastOdometer({ odometer: 120_000 }, [{ meter: 121_500 }, { meter: undefined }]);
+  expect(last).toBe(121_500);
+  expect(needsOdometerConfirmation(121_000, last)).toBe(true);
+  expect(needsOdometerConfirmation(121_500, last)).toBe(false);
+  expect(needsOdometerConfirmation(130_000, last)).toBe(false);
+  expect(needsOdometerConfirmation(null, last)).toBe(false);
+});

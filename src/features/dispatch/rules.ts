@@ -28,3 +28,48 @@ export function groupByDistrict<T extends { id: string; district: string; name: 
 /** Skills are free JSON in the contract: a list of strings is read, anything else shows as none. */
 export const skillsOf = (team: Pick<Team, 'skills'>): string[] =>
   Array.isArray(team.skills) ? team.skills.filter((s): s is string => typeof s === 'string') : [];
+
+import type { FleetEvent, FleetUnit } from './api';
+
+export interface Due {
+  kind: FleetEvent['kind'];
+  at: string;
+}
+
+/**
+ * The next thing due for a unit: for each kind, the latest event that names a due date counts; the soonest of those wins.
+ * No event names a date: nothing is due, and the screen says so (R-22: no interval is invented).
+ */
+export function nextDue(events: Pick<FleetEvent, 'kind' | 'occurred' | 'next_due'>[]): Due | null {
+  const latest = new Map<string, Pick<FleetEvent, 'kind' | 'occurred' | 'next_due'>>();
+  for (const e of events) {
+    if (!e.next_due) continue;
+    const have = latest.get(e.kind);
+    if (!have || e.occurred > have.occurred) latest.set(e.kind, e);
+  }
+  const due = [...latest.values()]
+    .map((e) => ({ kind: e.kind, at: e.next_due! }))
+    .sort((a, b) => a.at.localeCompare(b.at));
+  return due[0] ?? null;
+}
+
+/** Units with something due first (soonest first), then the rest by plate. */
+export function sortByDue<U extends Pick<FleetUnit, 'plate'> & { due: Due | null }>(units: U[]) {
+  return [...units].sort((a, b) =>
+    a.due && b.due
+      ? a.due.at.localeCompare(b.due.at)
+      : a.due
+        ? -1
+        : b.due
+          ? 1
+          : a.plate.localeCompare(b.plate),
+  );
+}
+
+/** The highest odometer reading we know for a unit: its own, or any event's meter. */
+export const lastOdometer = (unit: Pick<FleetUnit, 'odometer'>, events: Pick<FleetEvent, 'meter'>[]) =>
+  Math.max(unit.odometer, ...events.map((e) => e.meter ?? 0));
+
+/** A reading below the last one is probably a typing slip, so it asks for a deliberate confirmation. */
+export const needsOdometerConfirmation = (meter: number | null, last: number) =>
+  meter !== null && meter < last;

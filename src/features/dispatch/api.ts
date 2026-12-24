@@ -74,3 +74,56 @@ export const useAddMember = (t: Versioned) =>
       ),
     refresh,
   );
+
+export type FleetUnit = RecordOf<'fleet_unit'>;
+export type FleetEvent = RecordOf<'fleet_event'>;
+export const fleetKeys = { all: ['fleet'] as const };
+
+export const unitsQuery = () =>
+  queryOptions({
+    queryKey: [...fleetKeys.all, 'units'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/fleet-units', { params: { query: { limit: 200 } }, signal })),
+  });
+export const unitQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...fleetKeys.all, 'unit', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/fleet-units/{id}', { params: { path: { id } }, signal })),
+  });
+export const eventsQuery = (unit?: string) =>
+  queryOptions({
+    queryKey: [...fleetKeys.all, 'events', unit ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/fleet-events', { params: { query: { unit, limit: 500 } }, signal })),
+  });
+
+export const useCreateUnit = () =>
+  useCommand(
+    (
+      body: {
+        plate: string;
+        kind: string;
+        capacity: string;
+        team?: string;
+        driver?: string;
+        odometer: number;
+      },
+      headers,
+    ) => unwrap(api.POST('/fleet-units', { params: { header: headers }, body })),
+    { refresh: [fleetKeys.all] },
+  );
+export const useRecordEvent = () =>
+  useCommand(
+    (
+      body: {
+        unit: string;
+        kind: FleetEvent['kind'];
+        occurred: string;
+        meter?: number;
+        liters?: number;
+        next_due?: string;
+        notes?: string;
+      },
+      headers,
+    ) => unwrap(api.POST('/fleet-events', { params: { header: headers }, body })),
+    { refresh: [fleetKeys.all] },
+  );

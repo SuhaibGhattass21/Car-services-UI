@@ -13,3 +13,6 @@ export function parseMoney(text: string): number | null {
   const m = text.replaceAll(/[\s,]/g, '').match(/^(\d+)(?:\.(\d{1,2}))?$/);
   return m ? Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0')) : null;
 }
+
+/** A whole number with grouping and Latin digits in both languages (odometer, counts). Not money. */
+export const formatInt = (n: number, locale: Locale) => new Intl.NumberFormat(tag[locale]).format(n);

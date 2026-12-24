@@ -11,6 +11,7 @@ import arDynamic from './ar/dynamic.json';
 import arDistricts from './ar/districts.json';
 import arEvidence from './ar/evidence.json';
 import arFees from './ar/fees.json';
+import arFleet from './ar/fleet.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
 import arIntake from './ar/intake.json';
@@ -41,6 +42,7 @@ import enDynamic from './en/dynamic.json';
 import enDistricts from './en/districts.json';
 import enEvidence from './en/evidence.json';
 import enFees from './en/fees.json';
+import enFleet from './en/fleet.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
 import enIntake from './en/intake.json';
@@ -73,6 +75,7 @@ const en = {
   districts: enDistricts,
   evidence: enEvidence,
   fees: enFees,
+  fleet: enFleet,
   form: enForm,
   identity: enIdentity,
   intake: enIntake,
@@ -105,6 +108,7 @@ const ar: typeof en = {
   districts: arDistricts,
   evidence: arEvidence,
   fees: arFees,
+  fleet: arFleet,
   form: arForm,
   identity: arIdentity,
   intake: arIntake,

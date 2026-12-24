@@ -285,3 +285,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the skill codes (and their names in both languages), the exact 422 entries for a clash and for open work, and whether `district` changes may be scheduled in the past.
 
 **Answer:**
+
+## Q36 Fleet: what is "due", and unit status (task 5.3)
+
+- **Contract today:** a fleet event carries an optional `next_due`; no intervals or thresholds are given (R-22). `fleet_unit.status` is set by the server.
+- **Portal behaviour:** the next due date of a unit is the soonest of the latest `next_due` per event kind; with none it says "Nothing due recorded". Dates are shown as ages, never judged late (OP-06). A meter reading below the unit's own odometer or any earlier event's meter asks for a deliberate confirmation. A unit's odometer is shown as the highest reading known.
+- **Please give** whether `fleet_unit.odometer` is updated by events (so the portal need not take the maximum), the allowed `kind` and `capacity` texts, and whether a unit's `status` can be changed from the portal.
+
+**Answer:**
