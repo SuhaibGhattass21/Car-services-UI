@@ -42,3 +42,10 @@ Each item is something the plan or the contract leaves open that only the owner 
 - **What the test does:** `tests/e2e/budget.spec.ts` holds every route to the ceiling it has now (265, 310, 380 and 560KB by class) and prints how far each one is from 220KB. It is a regression guard, not the card's number, because meeting 220KB needs a product decision, not a fix.
 - **Decision for you:** to reach 220KB on ordinary pages the portal would have to drop or replace one or more of: zod with react-hook-form (about 23KB), translations loaded per route instead of per page (about 15KB), or the Radix pieces on the shell (about 20KB). Say which, or accept the ceilings above.
 - Also measured and passing: a queue of 200 rows scrolls with no long task over 200ms; a visible queue asks once per 15 seconds and a hidden tab asks not at all.
+
+## D7 Security headers: what is allowed and why (task 13.3)
+
+- **Set by `src/proxy.ts` on every page:** a per-request nonce with `strict-dynamic` for scripts; `default-src 'self'`; `connect-src 'self'` (the API is the same origin) plus the one origin of `NEXT_PUBLIC_MAP_STYLE` for map tiles when it is set; `frame-ancestors 'none'` with `X-Frame-Options: DENY`; `Referrer-Policy: no-referrer`; `Permissions-Policy` that turns off camera, microphone, location and payment; `X-Content-Type-Options`, cross-origin opener and resource policies; HSTS in production.
+- **Accepted looseness:** `style-src-attr 'unsafe-inline'`, because bars, marks and the chart position themselves with inline `style` attributes. Scripts are never `unsafe-inline` and there is no `unsafe-eval` in production.
+- **Location is switched off for the portal.** The portal never reads the device's position; coordinates come only from the operations meant for them. Say if a screen ever needs the device location and this should change.
+- **The mock service worker file** `public/mockServiceWorker.js` is a generic worker that does nothing unless the app registers it; it is not in the production bundle (tested), but deployers may drop it from the image.

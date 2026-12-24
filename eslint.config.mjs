@@ -29,7 +29,7 @@ const classRule = (re, message) => [
 ];
 
 const config = [
-  { ignores: ['public/**', '.next/**', 'src/shared/api/schema.d.ts', 'next-env.d.ts'] },
+  { ignores: ['public/**', '.next/**', '.next-prod/**', 'src/shared/api/schema.d.ts', 'next-env.d.ts'] },
   ...next,
   ...ts,
   {
