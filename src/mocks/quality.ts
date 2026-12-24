@@ -22,12 +22,63 @@ export const criteria = [
 ];
 const receipt = (id: string) => HttpResponse.json({ id, version: 1, correlation: crypto.randomUUID() });
 
+const report = (id: string, work: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  work,
+  form: uuid(1),
+  method: 'physical',
+  reviewer: uuid(200),
+  findings: 'Brake pedal sinks',
+  critical: false,
+  result: 'draft',
+  ...over,
+});
+export const reportIds = {
+  draft: uuid(32_101),
+  critical: uuid(32_102),
+  failed: uuid(32_103),
+  conditional: uuid(32_104),
+};
+export const reportWork = {
+  draft: uuid(23_101),
+  critical: uuid(23_102),
+  failed: uuid(23_103),
+  conditional: uuid(23_104),
+};
+const byWork: Record<string, ReturnType<typeof report>> = {
+  [reportWork.draft]: report(reportIds.draft, reportWork.draft),
+  [reportWork.critical]: report(reportIds.critical, reportWork.critical, { critical: true }),
+  [reportWork.failed]: report(reportIds.failed, reportWork.failed, { result: 'fail' }),
+  [reportWork.conditional]: report(reportIds.conditional, reportWork.conditional, { result: 'conditional' }),
+};
 export const qualityMock = [
+  http.get('*/api/v1/release-exceptions', () =>
+    HttpResponse.json({
+      items: [
+        {
+          ...stamp,
+          id: uuid(34_001),
+          report: reportIds.conditional,
+          findings: 'Scuff',
+          owner: uuid(500),
+          state: 'accepted',
+        },
+      ],
+      next_cursor: null,
+    }),
+  ),
+  http.post('*/api/v1/qc-reports/:id/route', () =>
+    HttpResponse.json({ corrective_work: uuid(23_200), task: uuid(5_900) }),
+  ),
+  http.post('*/api/v1/qc-reports/:id/decide', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/qc-reports/:id/disclose', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/templates/:id/fields', ({ params }) =>
     HttpResponse.json({ items: params.id === qcTemplate ? criteria : [], next_cursor: null }),
   ),
   http.get('*/api/v1/qc-reports', ({ request }) => {
     const w = new URL(request.url).searchParams.get('work');
+    if (w && byWork[w]) return HttpResponse.json({ items: [byWork[w]], next_cursor: null });
     return HttpResponse.json({
       items: w
         ? []

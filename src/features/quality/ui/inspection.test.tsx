@@ -133,3 +133,66 @@ test('Technical and Operations read but never get the checklist', async () => {
   await screen.findByText('Replace front brake pads');
   expect(screen.queryByLabelText(/QC form template id/)).toBeNull();
 });
+
+import { reportWork } from '@/mocks/quality';
+
+test('the QCManager decides a draft check; deciding offers pass, fail and conditional', async () => {
+  app(<InspectionPage work={reportWork.draft} />, ['QCManager', 'QC']);
+  await userEvent.click(await screen.findByRole('button', { name: 'Decide' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(
+    within(dialog)
+      .getAllByRole('option')
+      .map((o) => o.textContent),
+  ).toEqual(['Pass', 'Fail', 'Conditional release']);
+  await userEvent.selectOptions(within(dialog).getByLabelText(/^Outcome/), 'fail');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Fail' }));
+  await waitFor(() => expect(sent.some((s) => s.path.endsWith('/decide'))).toBe(true));
+  expect(sent.find((s) => s.path.endsWith('/decide'))!.body).toEqual({ result: 'fail' });
+});
+
+test('with a critical finding conditional is not offered and the reason is written there', async () => {
+  app(<InspectionPage work={reportWork.critical} />, ['QCManager', 'QC']);
+  await userEvent.click(await screen.findByRole('button', { name: 'Decide' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(
+    within(dialog)
+      .getAllByRole('option')
+      .map((o) => o.textContent),
+  ).toEqual(['Pass', 'Fail']);
+  expect(within(dialog).getByText(/Conditional release is not offered/)).toBeVisible();
+});
+
+test('a failed check leads somewhere: the corrective order and the task, the same each time', async () => {
+  app(<InspectionPage work={reportWork.failed} />, ['QCManager', 'QC']);
+  await userEvent.click(await screen.findByRole('button', { name: 'Show what was created' }));
+  const first = (await screen.findAllByRole('link', { name: /00000000/ }))[0]!;
+  expect(screen.getByText('Corrective work order', { exact: false })).toBeVisible();
+  expect(first).toBeVisible();
+  expect(screen.getByText('Task for Operations', { exact: false })).toBeVisible();
+});
+
+test('a conditional release shows three seats: Technical, Operations and the customer', async () => {
+  app(<InspectionPage work={reportWork.conditional} />, ['QCManager', 'QC']);
+  const seats = (
+    await screen.findByRole('heading', { name: 'Who must agree to a conditional release' })
+  ).closest('section')!;
+  for (const s of ['Technical', 'Operations', 'The customer'])
+    expect(within(seats).getByText(s)).toBeVisible();
+  expect(within(seats).getAllByText('Waiting').length).toBeGreaterThanOrEqual(2);
+  expect(await within(seats).findAllByText('Agreed')).toHaveLength(1);
+});
+
+test('the next inspection is linked to the failed one', async () => {
+  app(<InspectionPage work={'00000000-0000-4000-8000-000000023104'} />, ['QC']);
+  expect(await screen.findByText('Follows a failed check')).toBeVisible();
+});
+
+test('only QC discloses, and not when a critical criterion failed', async () => {
+  const first = app(<InspectionPage work={reportWork.failed} />, ['QC']);
+  expect(await screen.findByRole('button', { name: 'Disclose a noncritical issue' })).toBeVisible();
+  first.unmount();
+  app(<InspectionPage work={reportWork.critical} />, ['QC']);
+  await screen.findByText('Work order', { selector: 'h2' }).catch(() => undefined);
+  expect(screen.queryByRole('button', { name: 'Disclose a noncritical issue' })).toBeNull();
+});

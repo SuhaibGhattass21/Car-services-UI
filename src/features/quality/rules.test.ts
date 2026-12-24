@@ -42,3 +42,29 @@ test('the checks sent carry only what was written', () => {
     { criterion: 'c', result: 'fail', critical: false, note: 'Loose' },
   ]);
 });
+
+import { conditionalSeats, resultsOffered } from './rules';
+
+test('conditional is not offered with a critical finding', () => {
+  expect(resultsOffered({ critical: true })).toEqual(['pass', 'fail']);
+  expect(resultsOffered({ critical: false })).toEqual(['pass', 'fail', 'conditional']);
+});
+
+test('the three seats of a conditional release start waiting and fill from votes and the customer’s answer', () => {
+  expect(conditionalSeats([], undefined, 'r1')).toEqual({
+    technical: 'waiting',
+    operations: 'waiting',
+    customer: 'waiting',
+  });
+  const votes = [
+    { capacity: 'technical', decision: 'approve' as const, target: 'r1' },
+    { capacity: 'operations', decision: 'reject' as const, target: 'r1' },
+    { capacity: 'technical', decision: 'reject' as const, target: 'other' },
+  ];
+  expect(conditionalSeats(votes, { state: 'accepted' }, 'r1')).toEqual({
+    technical: 'agreed',
+    operations: 'declined',
+    customer: 'agreed',
+  });
+  expect(conditionalSeats(votes, { state: 'pending' }, 'r1').customer).toBe('waiting');
+});

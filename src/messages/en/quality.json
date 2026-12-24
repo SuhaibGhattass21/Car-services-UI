@@ -8,21 +8,33 @@
   "check": "Check",
   "open": "Open",
   "result": "Result",
-  "results": { "draft": "Draft", "pass": "Passed", "fail": "Failed", "conditional": "Conditional" },
+  "results": {
+    "draft": "Draft",
+    "pass": "Passed",
+    "fail": "Failed",
+    "conditional": "Conditional"
+  },
   "critical": "Critical",
   "criticalBefore": "Critical: a failure here blocks release",
-  "answers": { "pass": "Pass", "fail": "Fail", "na": "Not applicable" },
+  "answers": {
+    "pass": "Pass",
+    "fail": "Fail",
+    "na": "Not applicable"
+  },
   "keys": "Press P for pass, F for fail, N for not applicable.",
   "note": "What is wrong",
   "noteNeeded": "Say what is wrong before this can be sent.",
-  "corrective": "What must be done",
+  "corrective": "Corrective work order",
   "photo": "Photo or document",
   "template": "QC form template id",
   "templateHelp": "The quality form of this service. It lists the criteria.",
   "load": "Load the checklist",
   "noCriteria": "This form has no criteria.",
   "method": "How it was checked",
-  "methods": { "physical": "In person", "remote": "Remotely" },
+  "methods": {
+    "physical": "In person",
+    "remote": "Remotely"
+  },
   "findings": "Overall findings",
   "summary": "Before you send",
   "summaryCounts": "{pass} passed, {fail} failed, {na} not applicable",
@@ -36,5 +48,38 @@
   "answered": "{done} of {total} answered",
   "work": "Work order",
   "scope": "Scope",
-  "back": "All checks"
+  "back": "All checks",
+  "decision": "Decision",
+  "decide": "Decide",
+  "decideTitle": "Decide this check",
+  "outcome": "Outcome",
+  "outcomes": {
+    "pass": "Pass",
+    "fail": "Fail",
+    "conditional": "Conditional release"
+  },
+  "noConditional": "Conditional release is not offered: a critical criterion failed, and that always blocks release.",
+  "decided": "Decision recorded",
+  "consequence": "What this led to",
+  "showConsequence": "Show what was created",
+  "taskFor": "Task for Operations",
+  "none": "A pass creates nothing further.",
+  "seats": "Who must agree to a conditional release",
+  "seat": {
+    "technical": "Technical",
+    "operations": "Operations",
+    "customer": "The customer"
+  },
+  "seatState": {
+    "waiting": "Waiting",
+    "agreed": "Agreed",
+    "declined": "Declined"
+  },
+  "disclose": "Disclose a noncritical issue",
+  "discloseHelp": "Documented for the owner, who decides in the app. It never lets a critical failure through.",
+  "discloseFindings": "What the owner should know",
+  "disclosed": "Issue disclosed",
+  "followsFailed": "Follows a failed check",
+  "thisReport": "This check",
+  "reportResult": "Result so far"
 }

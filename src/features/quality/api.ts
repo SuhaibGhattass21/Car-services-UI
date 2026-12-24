@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { useCommand } from '@/shared/api/use-command';
+import { ifMatch, useCommand } from '@/shared/api/use-command';
 
 export type QcReport = RecordOf<'qc_report'>;
 export type WorkOrder = RecordOf<'work_order'>;
@@ -94,4 +94,52 @@ export const useInspect = (work: string) =>
       );
     },
     { refresh: [qcKeys.all, ['work-orders']] },
+  );
+
+export type ReleaseException = RecordOf<'release_exception'>;
+
+export const releaseExceptionsQuery = (report: string) =>
+  queryOptions({
+    queryKey: [...qcKeys.all, 'release-exceptions', report] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/release-exceptions', { params: { query: { report, limit: 20 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
+/** The votes of the departments on one report. Read by Manager and Super Admin only; others see their seats as waiting. */
+export const reportVotesQuery = () =>
+  queryOptions({
+    queryKey: [...qcKeys.all, 'votes'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/approvals', { params: { query: { limit: 500 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
+type R = Pick<QcReport, 'id' | 'version'>;
+const guard = (r: R, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(r.version) });
+const refresh = { refresh: [qcKeys.all, ['work-orders'], ['tasks']] };
+
+export const useDecideReport = (r: R) =>
+  useCommand(
+    (body: { result: 'pass' | 'fail' | 'conditional' }, h) =>
+      unwrap(
+        api.POST('/qc-reports/{id}/decide', { params: { path: { id: r.id }, header: guard(r, h) }, body }),
+      ),
+    refresh,
+  );
+/** Replays or retrieves the consequence of a failed check: the corrective order and the task. It never makes a second one. */
+export const useRouteReport = (r: R) =>
+  useCommand(
+    (_: void, h) =>
+      unwrap(api.POST('/qc-reports/{id}/route', { params: { path: { id: r.id }, header: guard(r, h) } })),
+    refresh,
+  );
+export const useDisclose = (r: R) =>
+  useCommand(
+    (body: { findings: string }, h) =>
+      unwrap(
+        api.POST('/qc-reports/{id}/disclose', { params: { path: { id: r.id }, header: guard(r, h) }, body }),
+      ),
+    refresh,
   );

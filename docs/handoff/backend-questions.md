@@ -373,3 +373,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the QC template id on the work order (or a `GET /work-orders/{id}/qc-form`), whether the portal should create the form submission or the server does it from `items`, the refusal code for same-person review, and whether a physical check needs evidence.
 
 **Answer:**
+
+## Q47 Quality decision: what a decision creates, and who may read the report (task 7.2)
+
+- **Contract today:** `POST /qc-reports/{id}/decide` "creates the corrective order and the task once" and returns a receipt; `POST /qc-reports/{id}/route` returns `corrective_work` and `task`. G-08: QCManager cannot read `GET /qc-reports`. The votes of Technical and Operations on a conditional release have no operation of their own.
+- **Portal behaviour:** QCManager is assumed to hold the QC base role as well (G-08); a 403 shows the denied screen. After a decision the page offers "Show what was created", which calls `route` again: it only replays, so deciding twice shows the same corrective order. Conditional is not offered when the report is critical. The three seats of a conditional release read the customer's seat from the release exception and the Technical and Operations seats from approvals with capacity `technical` and `operations` (readable by Manager and SA only, so for others they show "Waiting"). QC may disclose a noncritical issue; the next inspection of a corrective order shows "Follows a failed check" from `work_order.failed_qc`.
+- **Please give** how Technical and Operations record their consent to a conditional release, a read of the report for QCManager, and whether `route` can be called before `decide`.
+
+**Answer:**

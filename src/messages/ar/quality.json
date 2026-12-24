@@ -8,21 +8,33 @@
   "check": "فحص",
   "open": "فتح",
   "result": "النتيجة",
-  "results": { "draft": "مسودة", "pass": "نجح", "fail": "فشل", "conditional": "مشروط" },
+  "results": {
+    "draft": "مسودة",
+    "pass": "نجح",
+    "fail": "فشل",
+    "conditional": "مشروط"
+  },
   "critical": "حرج",
   "criticalBefore": "حرج: فشله يمنع التسليم",
-  "answers": { "pass": "ناجح", "fail": "فاشل", "na": "لا ينطبق" },
+  "answers": {
+    "pass": "ناجح",
+    "fail": "فاشل",
+    "na": "لا ينطبق"
+  },
   "keys": "اضغط P للنجاح، F للفشل، N لا ينطبق.",
   "note": "ما الخطأ",
   "noteNeeded": "اذكر ما الخطأ قبل أن يمكن إرساله.",
-  "corrective": "ما الذي يجب عمله",
+  "corrective": "أمر الإصلاح التصحيحي",
   "photo": "صورة أو مستند",
   "template": "معرّف قالب نموذج الجودة",
   "templateHelp": "نموذج الجودة لهذه الخدمة. يسرد المعايير.",
   "load": "تحميل قائمة الفحص",
   "noCriteria": "هذا النموذج بلا معايير.",
   "method": "كيف تم الفحص",
-  "methods": { "physical": "حضوريًا", "remote": "عن بُعد" },
+  "methods": {
+    "physical": "حضوريًا",
+    "remote": "عن بُعد"
+  },
   "findings": "النتائج العامة",
   "summary": "قبل الإرسال",
   "summaryCounts": "{pass} ناجح، {fail} فاشل، {na} لا ينطبق",
@@ -36,5 +48,38 @@
   "answered": "تمت الإجابة على {done} من {total}",
   "work": "أمر الإصلاح",
   "scope": "النطاق",
-  "back": "كل الفحوص"
+  "back": "كل الفحوص",
+  "decision": "القرار",
+  "decide": "قرار",
+  "decideTitle": "القرار في هذا الفحص",
+  "outcome": "النتيجة",
+  "outcomes": {
+    "pass": "نجاح",
+    "fail": "فشل",
+    "conditional": "تسليم مشروط"
+  },
+  "noConditional": "التسليم المشروط غير متاح: فشل معيار حرج، وهذا يمنع التسليم دائمًا.",
+  "decided": "تم تسجيل القرار",
+  "consequence": "ما ترتّب عليه",
+  "showConsequence": "عرض ما أُنشئ",
+  "taskFor": "مهمة للعمليات",
+  "none": "النجاح لا ينشئ شيئًا آخر.",
+  "seats": "من يجب أن يوافق على التسليم المشروط",
+  "seat": {
+    "technical": "الفني",
+    "operations": "العمليات",
+    "customer": "العميل"
+  },
+  "seatState": {
+    "waiting": "بالانتظار",
+    "agreed": "وافق",
+    "declined": "رفض"
+  },
+  "disclose": "الإفصاح عن مشكلة غير حرجة",
+  "discloseHelp": "تُوثَّق للمالك الذي يقرر من التطبيق. ولا تُمرّر أبدًا فشلًا حرجًا.",
+  "discloseFindings": "ما يجب أن يعرفه المالك",
+  "disclosed": "تم الإفصاح عن المشكلة",
+  "followsFailed": "يلي فحصًا فاشلًا",
+  "thisReport": "هذا الفحص",
+  "reportResult": "النتيجة حتى الآن"
 }

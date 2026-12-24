@@ -39,3 +39,32 @@ export const toChecks = (rows: Row[]): Check[] =>
     ...(r.note.trim() ? { note: r.note.trim() } : {}),
     ...(r.corrective.trim() ? { corrective: r.corrective.trim() } : {}),
   }));
+
+import type { QcReport } from './api';
+
+/** Conditional release is not offered when a critical criterion failed: a safety-critical finding always blocks release (R-16). */
+export const resultsOffered = (report: Pick<QcReport, 'critical'>): ('pass' | 'fail' | 'conditional')[] =>
+  report.critical ? ['pass', 'fail'] : ['pass', 'fail', 'conditional'];
+
+/** The three seats of a conditional release: Technical, Operations and the customer. Each is waiting, agreed or declined. */
+export type Seat = 'waiting' | 'agreed' | 'declined';
+export function conditionalSeats(
+  votes: { capacity: string; decision: 'approve' | 'reject'; target: string }[],
+  exception: { state: 'pending' | 'accepted' | 'declined' } | undefined,
+  report: string,
+): { technical: Seat; operations: Seat; customer: Seat } {
+  const seat = (cap: string): Seat => {
+    const v = votes.find((x) => x.target === report && x.capacity === cap);
+    return !v ? 'waiting' : v.decision === 'approve' ? 'agreed' : 'declined';
+  };
+  return {
+    technical: seat('technical'),
+    operations: seat('operations'),
+    customer:
+      !exception || exception.state === 'pending'
+        ? 'waiting'
+        : exception.state === 'accepted'
+          ? 'agreed'
+          : 'declined',
+  };
+}

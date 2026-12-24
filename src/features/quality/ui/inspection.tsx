@@ -13,6 +13,7 @@ import { Select, TextArea, TextInput } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { ReportPanel } from './report-decision';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -213,8 +214,16 @@ export function InspectionPage({ work }: { work: string }) {
             </p>
           )}
           <Section title={t('work')}>
-            <Facts items={[{ label: t('scope'), value: w.scope }]} />
+            <Facts
+              items={[
+                { label: t('scope'), value: w.scope },
+                ...(w.failed_qc
+                  ? [{ label: t('followsFailed'), value: <Ref>{w.failed_qc.slice(0, 8)}</Ref> }]
+                  : []),
+              ]}
+            />
           </Section>
+          {done && <ReportPanel report={done} roles={roles} />}
           {!done && roles.includes('QC') && (
             <>
               {!rows && (

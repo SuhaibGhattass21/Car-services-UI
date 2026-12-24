@@ -62,6 +62,10 @@ export const workIds = {
   done: uuid(23_004),
 };
 const workOrders = [
+  wo(101, { id: uuid(23_101), ref: 'WO-0101', state: 'completed' }),
+  wo(102, { id: uuid(23_102), ref: 'WO-0102', state: 'completed' }),
+  wo(103, { id: uuid(23_103), ref: 'WO-0103', state: 'completed' }),
+  wo(104, { id: uuid(23_104), ref: 'WO-0104', state: 'completed', failed_qc: uuid(32_103) }),
   wo(1),
   wo(2, { state: 'authorized', workshop: uuid(800) }),
   wo(3, { state: 'in_progress', workshop: uuid(800) }),
