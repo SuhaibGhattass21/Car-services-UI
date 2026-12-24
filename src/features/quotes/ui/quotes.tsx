@@ -28,6 +28,7 @@ import {
 import { type LineDraft, hasServerTotals, lineComplete, mayReadFull } from '../rules';
 import { Decision } from '@/shared/ui/decision';
 import { workOrdersForJob } from './work-orders-for-job';
+import { Discount, Revisions } from './revisions';
 
 const states = [
   'draft',
@@ -135,6 +136,7 @@ export function QuotePage({ id }: { id: string }) {
   const allowed = mayReadFull(roles);
   const quote = useQuery({ ...quotationQuery(id), enabled: allowed });
   const lines = useQuery({ ...quoteLinesQuery(id), enabled: allowed });
+  if (!allowed && roles.includes('SA')) return <Discount id={id} />;
   if (!allowed)
     return (
       <p role="status" className="text-muted">
@@ -534,6 +536,7 @@ export function JobQuotes({ job }: { job: string }) {
   const list = useQuery({ ...quotationsQuery({ job }), enabled: finance });
   return (
     <div className="grid gap-6">
+      <Revisions job={job} />
       {(roles.includes('Technical') || roles.includes('Proc')) && <Inputs job={job} />}
       {finance && (
         <>

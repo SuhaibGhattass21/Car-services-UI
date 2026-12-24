@@ -43,3 +43,31 @@ export const lineComplete = (l: LineDraft) =>
   Number(l.qty) > 0 &&
   !!l.unit.trim() &&
   [l.cost, l.selling, l.discount, l.fee].every((x) => x !== null);
+
+import { diffValues } from '@/shared/lib/diff';
+import type { Revision } from './api';
+
+/** Newest first. A revision older than the newest that was not accepted is "replaced": grey, and it says so. */
+export const orderRevisions = (list: Revision[]) => [...list].sort((a, b) => b.revision - a.revision);
+export const isReplaced = (r: Revision, all: Revision[]) =>
+  r.state !== 'accepted' && r.revision < Math.max(...all.map((x) => x.revision));
+
+/** What differs between two revisions, from the fields a revision list carries (no cost, no margin: R-11). */
+export const revisionChanges = (a: Revision, b: Revision) =>
+  diffValues(
+    { kind: a.kind, state: a.state, expires: a.expires },
+    { kind: b.kind, state: b.state, expires: b.expires },
+  );
+
+export type RevisionAction = 'submit' | 'review' | 'publish' | 'invalidate' | 'expire';
+/** The steps a role may take on a revision in its state. The server checks everything again. */
+export function actionsFor(state: Revision['state'], roles: string[]): RevisionAction[] {
+  const has = (...r: string[]) => r.some((x) => roles.includes(x));
+  const out: RevisionAction[] = [];
+  if (state === 'draft' && has('Technical', 'Finance')) out.push('submit');
+  if (state === 'review' && has('Finance')) out.push('review');
+  if (state === 'approved' && has('Ops')) out.push('publish');
+  if (state === 'published' && has('Ops', 'Technical', 'Finance', 'Proc')) out.push('invalidate');
+  if (state === 'published' && has('Ops')) out.push('expire');
+  return out;
+}

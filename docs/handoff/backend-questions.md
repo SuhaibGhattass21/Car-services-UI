@@ -341,3 +341,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a customer-safe projection for lines (so the customer-facing table never even receives cost), `GET /work-orders` for Finance (or a job work summary), whether `lines` need a `part` id for part lines, and the policy `family` the quotation expects.
 
 **Answer:**
+
+## Q43 Quote review: versions for If-Match, the total Operations never sees, and who reads for the discount (task 6.4)
+
+- **Contract today:** `GET /jobs/{id}/quote-revisions` returns `id ref revision kind state expires` (no `version`), `GET /quotations/{id}/publication` has no total, and `POST /quotations/{id}/discount` is SA only while `GET /quotations/{id}` is Finance only. Actions use `If-Match`.
+- **Portal behaviour:** the version for `If-Match` is read with `GET /records/{id}/version` when a dialog opens and shown in it, so the person confirms the version they looked at; a 412 keeps the dialog, shows what changed, and requires a fresh review before another send (R-03). Operations' publish dialog shows revision, expiry and version, and says the total is not shown to Operations. Super Admin's discount is offered on `/quotes/{id}` without reading the quotation. "What changed between two revisions" compares only kind, state and expiry, because that is all the list carries. A revision older than the newest and not accepted is shown as "Replaced". The customer's answer shows when the state turns accepted, declined or expired (polled every 30 seconds).
+- **Please add** the quotation `version` and the revision's customer-facing `total` to the revision list, a way for SA to read what a discount applies to, and the line-level differences between two revisions in a Finance-safe form.
+
+**Answer:**

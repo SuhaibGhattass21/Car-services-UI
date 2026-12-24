@@ -45,8 +45,41 @@ const line = (n: number) => ({
   total: n === 1 ? 130_000 : 90_000,
 });
 export const loaded: string[] = [];
+const rev = (n: number, state: string, over: Record<string, unknown> = {}) => ({
+  id: uuid(27_100 + n),
+  ref: `Q-2026-01${n}`,
+  revision: n,
+  kind: 'repair',
+  state,
+  expires: '2026-12-30T10:00:00Z',
+  ...over,
+});
+export const revIds = {
+  draft: uuid(27_101),
+  review: uuid(27_102),
+  approved: uuid(27_103),
+  published: uuid(27_104),
+};
+const revisionSets: Record<string, ReturnType<typeof rev>[]> = {
+  [uuid(20_001)]: [
+    rev(1, 'invalidated'),
+    rev(2, 'approved'),
+    rev(3, 'published', { expires: '2027-01-05T10:00:00Z' }),
+  ],
+  [uuid(20_002)]: [rev(1, 'draft')],
+  [uuid(20_003)]: [rev(1, 'review')],
+};
 
 export const quotesMock = [
+  http.get('*/api/v1/jobs/:id/quote-revisions', ({ params }) =>
+    HttpResponse.json({ items: revisionSets[String(params.id)] ?? [], next_cursor: null }),
+  ),
+  http.get('*/api/v1/records/:id/version', () => HttpResponse.json({ version: 7 })),
+  ...['submit', 'review', 'discount', 'publish', 'invalidate', 'expire'].map((op) =>
+    http.post(`*/api/v1/quotations/:id/${op}`, ({ params }) =>
+      HttpResponse.json({ id: params.id, version: 8, correlation: crypto.randomUUID() }),
+    ),
+  ),
   http.get('*/api/v1/quotations', ({ request }) => {
     const q = new URL(request.url).searchParams;
     loaded.push('list');
