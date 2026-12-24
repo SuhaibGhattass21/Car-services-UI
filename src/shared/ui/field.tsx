@@ -4,7 +4,7 @@ import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, type ReactNode, useContext, useId } from 'react';
 
-const known = ['required', 'invalid', 'money', 'phone', 'date', 'dateTime'] as const;
+const known = ['required', 'invalid', 'money', 'phone', 'date', 'dateTime', 'mismatch'] as const;
 
 interface FieldWiring {
   id?: string;

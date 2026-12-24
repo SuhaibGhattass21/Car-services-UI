@@ -6,6 +6,9 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/identity', as: ['SA'] },
   { path: '/', as: ['SA'] },
   { path: '/sign-in', as: ['none'] },
+  { path: '/recover', as: ['none'] },
+  { path: '/activate#invitation=demo', as: ['none'] },
+  { path: '/reset#recovery=demo', as: ['none'] },
 ];
 
 for (const { path, as } of pages)

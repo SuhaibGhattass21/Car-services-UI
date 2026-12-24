@@ -115,3 +115,12 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm** that refresh needs no body, extends the same cookie, and say whether an idle session is refreshed or expires (idle timeout).
 
 **Answer:**
+
+## Q15 Password rules and the shape of used or expired links (task 2.3)
+
+- **Contract today:** `POST /auth/activate` and `/auth/reset` take a password; no rules (length, classes, history) are stated. A spent invitation or recovery token has no named failure.
+- **Portal behaviour:** it checks only that the two password fields match and are not empty (R-22: no invented rules). A 4xx other than 400 on activate or reset (for example 409 or 410) is shown as "This link cannot be used". A 400 is treated as a refused password and the form stays open.
+- **Please give:** the password rules as a policy the portal can read (or the problem codes that explain a refusal), and the exact status and code for a used, expired or unknown invitation and recovery token.
+- **Also:** `activate` returns `enrollment:t`. Please say whether it is a bare secret or an `otpauth://` address, and what it is when MFA is not required (empty or absent).
+
+**Answer:**

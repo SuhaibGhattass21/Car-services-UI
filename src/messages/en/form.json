@@ -5,7 +5,8 @@
     "money": "Enter an amount in pounds with at most two decimals.",
     "phone": "Enter a mobile number such as 010 1234 5678.",
     "date": "Pick a date.",
-    "dateTime": "Pick a date and time in Cairo time."
+    "dateTime": "Pick a date and time in Cairo time.",
+    "mismatch": "The two passwords do not match."
   },
   "optional": "Optional",
   "choose": "Choose…",

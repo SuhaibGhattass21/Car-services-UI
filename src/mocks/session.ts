@@ -39,4 +39,33 @@ export const session = [
       correlation: crypto.randomUUID(),
     }),
   ),
+  // Invitation or recovery "used" is a spent link; "plain" needs no second factor; anything else enrols one.
+  http.post('*/api/v1/auth/activate', async ({ request }) => {
+    const { invitation } = (await request.json()) as { invitation: string };
+    if (invitation === 'used') return problem(409, 'invitation_used');
+    if (invitation === 'plain') return HttpResponse.json({});
+    return HttpResponse.json({
+      enrollment: 'otpauth://totp/AutoServe:demo?secret=JBSWY3DPEHPK3PXP&issuer=AutoServe',
+    });
+  }),
+  http.post('*/api/v1/auth/activation-factor', async ({ request }) => {
+    const { code } = (await request.json()) as { code: string };
+    return code === '123456' ? HttpResponse.json({ activated: true }) : problem(401, 'invalid_code');
+  }),
+  http.post('*/api/v1/auth/recover', () =>
+    HttpResponse.json({
+      id: '00000000-0000-4000-8000-000000000001',
+      version: 1,
+      correlation: crypto.randomUUID(),
+    }),
+  ),
+  http.post('*/api/v1/auth/reset', async ({ request }) => {
+    const { recovery } = (await request.json()) as { recovery: string };
+    if (recovery === 'used') return problem(409, 'recovery_used');
+    return HttpResponse.json({
+      id: '00000000-0000-4000-8000-000000000001',
+      version: 1,
+      correlation: crypto.randomUUID(),
+    });
+  }),
 ];

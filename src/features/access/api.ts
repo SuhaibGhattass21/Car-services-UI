@@ -37,3 +37,31 @@ export const useEnrollMfa = () =>
       unwrap(api.POST('/auth/mfa/enroll', { params: { header: headers }, body })),
     { refresh: [sessionKeys.all] },
   );
+
+export const useActivate = () =>
+  useCommand(
+    (body: { invitation: string; password: string }, headers) =>
+      unwrap(api.POST('/auth/activate', { params: { header: headers }, body })),
+    { refresh: [] },
+  );
+
+export const useActivationFactor = () =>
+  useCommand(
+    (body: { enrollment: string; code: string }, headers) =>
+      unwrap(api.POST('/auth/activation-factor', { params: { header: headers }, body })),
+    { refresh: [] },
+  );
+
+export const useRecover = () =>
+  useCommand(
+    (body: { login: string }, headers) =>
+      unwrap(api.POST('/auth/recover', { params: { header: headers }, body })),
+    { refresh: [] },
+  );
+
+export const useReset = () =>
+  useCommand(
+    (body: { recovery: string; password: string }, headers) =>
+      unwrap(api.POST('/auth/reset', { params: { header: headers }, body })),
+    { refresh: [] },
+  );
