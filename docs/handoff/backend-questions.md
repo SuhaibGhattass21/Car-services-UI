@@ -205,3 +205,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm** that reading, and give the list of valid operation strings so the portal can offer them instead of free text (this is also G-03: how `permissions` are spelled in `/auth/me`).
 
 **Answer:**
+
+## Q26 Disabling a person, and what a delegation can do (task 3.6)
+
+- **Contract today:** `POST /identities/{id}/disable` takes an identity id; staff records carry `actor` (a principal). A delegation has `starts`/`ends` and a `reason`, nothing about its power.
+- **Portal assumption:** the identity id is the staff record's `actor`; when the person can only be named by a typed id (G-06) that id is sent as the identity id. A delegation is shown "Ordinary approvals only" (the card's wording); the server enforces that sensitive actions still need the real manager and Super Admin (R-05). A period is shown inactive outside `starts`..`ends` using the browser clock.
+- **Please confirm** the id used by `disable`, and that a delegate never fills a sensitive seat.
+
+**Answer:**

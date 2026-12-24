@@ -34,3 +34,13 @@ test('the change is exactly what was added and what was removed', () => {
   expect(grantChange(['a', 'b', 'c'], ['b', 'c', 'd'])).toEqual({ added: ['d'], removed: ['a'] });
   expect(grantChange(['a'], ['a'])).toEqual({ added: [], removed: [] });
 });
+
+import { activeAt } from './rules';
+
+test('a period is active only between its start and end', () => {
+  const p = { starts: '2026-12-01T00:00:00Z', ends: '2026-12-10T00:00:00Z' };
+  expect(activeAt(p, Date.parse('2026-11-30T23:59:59Z'))).toBe(false);
+  expect(activeAt(p, Date.parse('2026-12-05T00:00:00Z'))).toBe(true);
+  expect(activeAt(p, Date.parse('2026-12-10T00:00:00Z'))).toBe(false);
+  expect(activeAt({ starts: p.starts }, Date.parse('2030-01-01T00:00:00Z'))).toBe(true);
+});

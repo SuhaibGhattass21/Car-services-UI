@@ -135,3 +135,51 @@ export const useSetGrants = (role: Pick<Role, 'id' | 'version'>) =>
       ),
     { refresh: [accessKeys.all, ['sessions']] },
   );
+
+export type StaffRole = RecordOf<'staff_role'>;
+export type Delegation = RecordOf<'delegation'>;
+
+export const staffRolesQuery = () =>
+  queryOptions({
+    queryKey: [...accessKeys.all, 'staff-roles'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/staff-roles', { params: { query: { limit: 500 } }, signal })),
+  });
+export const delegationsQuery = () =>
+  queryOptions({
+    queryKey: [...accessKeys.all, 'delegations'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/delegations', { params: { query: { limit: 500 } }, signal })),
+  });
+
+export const useInvite = () =>
+  useCommand(
+    (body: { login: string; email: string; kind: 'staff' | 'contractor' }, headers) =>
+      unwrap(api.POST('/identities', { params: { header: headers }, body })),
+    { refresh: [accessKeys.all] },
+  );
+export const useDisableIdentity = (id: string) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(api.POST('/identities/{id}/disable', { params: { path: { id }, header: headers }, body })),
+    { refresh: [accessKeys.all, ['staff'], ['tasks']] },
+  );
+export const useGiveRole = () =>
+  useCommand(
+    (body: { staff: string; role: string; starts: string; ends?: string }, headers) =>
+      unwrap(api.POST('/staff-roles', { params: { header: headers }, body })),
+    { refresh: [accessKeys.all] },
+  );
+export const useDelegate = () =>
+  useCommand(
+    (
+      body: {
+        department: string;
+        manager: string;
+        delegate: string;
+        starts: string;
+        ends: string;
+        reason: string;
+      },
+      headers,
+    ) => unwrap(api.POST('/delegations', { params: { header: headers }, body })),
+    { refresh: [accessKeys.all] },
+  );

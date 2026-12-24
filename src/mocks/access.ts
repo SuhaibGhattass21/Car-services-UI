@@ -47,4 +47,41 @@ export const access = [
   ),
   http.post('*/api/v1/grant-rules', () => receipt('rule')),
   http.post('*/api/v1/roles/:id/permissions', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/identities', () => receipt('identity')),
+  http.post('*/api/v1/identities/:id/disable', ({ params }) => receipt(String(params.id))),
+  http.get('*/api/v1/staff-roles', () =>
+    HttpResponse.json({
+      items: [{ ...stamp, id: uuid(9301), staff: uuid(200), role: roleOps, starts: '2026-01-01T00:00:00Z' }],
+      next_cursor: null,
+    }),
+  ),
+  http.post('*/api/v1/staff-roles', () => receipt('staff-role')),
+  http.get('*/api/v1/delegations', () =>
+    HttpResponse.json({
+      items: [
+        {
+          ...stamp,
+          id: uuid(9401),
+          department: uuid(9001),
+          manager: uuid(200),
+          delegate: uuid(202),
+          starts: '2020-01-01T00:00:00Z',
+          ends: '2020-02-01T00:00:00Z',
+          reason: 'Annual leave',
+        },
+        {
+          ...stamp,
+          id: uuid(9402),
+          department: uuid(9001),
+          manager: uuid(200),
+          delegate: uuid(202),
+          starts: '2020-01-01T00:00:00Z',
+          ends: '2099-01-01T00:00:00Z',
+          reason: 'Long cover',
+        },
+      ],
+      next_cursor: null,
+    }),
+  ),
+  http.post('*/api/v1/delegations', () => receipt('delegation')),
 ];
