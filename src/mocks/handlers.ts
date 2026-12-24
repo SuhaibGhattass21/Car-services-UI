@@ -17,6 +17,7 @@ import { tasksMock } from './tasks';
 import { procurementMock } from './procurement';
 import { qualityMock } from './quality';
 import { quotesMock } from './quotes';
+import { reportsMock } from './reports';
 import { requestsMock } from './requests';
 import { schedulingMock } from './scheduling';
 import { technicalMock } from './technical';
@@ -48,6 +49,7 @@ export const handlers: RequestHandler[] = [
   ...customersMock,
   ...supportMock,
   ...peopleMock,
+  ...reportsMock,
   ...workshopMock,
   ...procurementMock,
 ];

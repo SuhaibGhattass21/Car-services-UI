@@ -613,3 +613,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the matches on the settlement record, a per-partner summary read (`owed`, `paid`, `disputed`, `unallocated_advance`), and how the reversal exception is requested and who sees its seats.
 
 **Answer:**
+
+## Q77 Reports: metric codes, denominators and which keys each role may read (task 12.5)
+
+- **Contract today:** `GET /reports/{report}` returns `metric` rows (`code`, `value?`, `signed_amount?`, `unit`, `group?`, `count?`) with no description of the codes, no denominator field (only `count`), no label for a period being open, and no list of allowed report keys per role (G-09: Executive reads reports and exports only).
+- **Portal behaviour:** the 13 report names are written in the portal; metric codes are shown as the server sends them until their words are supplied. A row with `count` of zero shows "No rate" and never a number; a figure for a period whose end date is today or later is labelled provisional. The Manager's evaluation and the measured output of the workforce report are split by `group` (`evaluation` against the rest). Money reports (finance, payables, profitability, accountant) are offered to Finance and the Executive; the others to the Manager and Finance (the server is the real gate). An Executive with no other role gets no link into the records. The chart and its table are the same list, and the "Other" series (the seventh onward) is the only figure the portal adds up.
+- **Please give** the list of metric codes with their English and Arabic names, the numerator and denominator when a metric is a rate (`count` is read as the denominator), the report keys per role, and an explicit `provisional` flag per metric.
+
+**Answer:**

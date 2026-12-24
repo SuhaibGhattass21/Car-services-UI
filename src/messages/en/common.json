@@ -8,5 +8,13 @@
   },
   "language": "العربية",
   "hazard": "Road hazard",
-  "tagline": "Driven by Trust."
+  "tagline": "Driven by Trust.",
+  "chart": {
+    "showTable": "Show as a table",
+    "showChart": "Show as a chart",
+    "table": "table",
+    "name": "Name",
+    "value": "Value",
+    "other": "Other"
+  }
 }

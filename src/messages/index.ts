@@ -43,6 +43,7 @@ import arWork from './ar/work.json';
 import arSupport from './ar/support.json';
 import arTasks from './ar/tasks.json';
 import arRevisions from './ar/revisions.json';
+import arReports from './ar/reports.json';
 import arRequests from './ar/requests.json';
 import arScheduling from './ar/scheduling.json';
 import arTow from './ar/tow.json';
@@ -91,6 +92,7 @@ import enWork from './en/work.json';
 import enSupport from './en/support.json';
 import enTasks from './en/tasks.json';
 import enRevisions from './en/revisions.json';
+import enReports from './en/reports.json';
 import enRequests from './en/requests.json';
 import enScheduling from './en/scheduling.json';
 import enTow from './en/tow.json';
@@ -132,6 +134,7 @@ const en = {
   procurement: enProcurement,
   quality: enQuality,
   queue: enQueue,
+  reports: enReports,
   requests: enRequests,
   revisions: enRevisions,
   scheduling: enScheduling,
@@ -182,6 +185,7 @@ const ar: typeof en = {
   procurement: arProcurement,
   quality: arQuality,
   queue: arQueue,
+  reports: arReports,
   requests: arRequests,
   revisions: arRevisions,
   scheduling: arScheduling,
