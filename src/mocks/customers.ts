@@ -42,7 +42,39 @@ const owners = [
     declaration: '2026-06-01T00:00:00Z',
   },
 ];
+export const interactionIds = { follow: uuid(36_001), team: uuid(36_002) };
+const interaction = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  customer: customerIds.karim,
+  agent: uuid(201),
+  channel: 'phone',
+  direction: 'inbound',
+  occurred: '2026-12-21T09:00:00Z',
+  summary: 'Asked about the quote',
+  outcome: 'Will call back',
+  visibility: 'related',
+  ...over,
+});
+let interactions = [
+  interaction(interactionIds.follow, { follow_up: '2026-12-26T10:00:00Z' }),
+  interaction(interactionIds.team, { summary: 'Customer was upset about waiting', visibility: 'team' }),
+];
 export const customersMock = [
+  http.get('*/api/v1/interactions', ({ request }) => {
+    const c = new URL(request.url).searchParams.get('customer');
+    return HttpResponse.json({
+      items: interactions.filter((i) => !c || i.customer === c),
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/interactions/:id/complete', ({ params }) => {
+    interactions = interactions.map((i) =>
+      i.id === params.id ? { ...i, completed: '2026-12-24T09:00:00Z' } : i,
+    );
+    return receipt(String(params.id));
+  }),
+  http.post('*/api/v1/interactions', () => receipt(uuid(36_900))),
   http.get('*/api/v1/vehicles/:id/technical', ({ params }) =>
     HttpResponse.json({
       id: params.id,

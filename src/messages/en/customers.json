@@ -92,5 +92,52 @@
     "sharedHelp": "Only the jobs ticked are shared with the new owner.",
     "transferred": "Ownership transferred",
     "open": "Open"
+  },
+  "contacts": {
+    "title": "Contact log",
+    "forCustomer": "Contacts of this customer",
+    "empty": "No contact recorded.",
+    "log": "Log a contact",
+    "logTitle": "Log a contact",
+    "logHint": "Press C anywhere to open this.",
+    "about": "About",
+    "channel": "Channel",
+    "channels": {
+      "phone": "Phone",
+      "app": "App",
+      "whatsapp": "WhatsApp"
+    },
+    "direction": "Direction",
+    "directions": {
+      "inbound": "They called us",
+      "outbound": "We called them"
+    },
+    "occurred": "When",
+    "summary": "What was said",
+    "outcome": "Outcome",
+    "followUp": "Follow up on",
+    "visibility": "Who sees it",
+    "visibilities": {
+      "team": "Team notes",
+      "related": "Related staff"
+    },
+    "teamOnly": "Only staff see this",
+    "logged": "Contact logged",
+    "followUps": "Follow-ups",
+    "followHelp": "Calls still to make, by day.",
+    "noFollow": "Nothing is waiting to be followed up.",
+    "complete": "Complete",
+    "completeTitle": "Complete this follow-up",
+    "completed": "Follow-up completed",
+    "agent": "Logged by",
+    "back": "Customer",
+    "aboutKinds": {
+      "customer": "this customer",
+      "request": "this request",
+      "job": "this job",
+      "none": "no record"
+    },
+    "open": "Open",
+    "team": "Team note"
   }
 }

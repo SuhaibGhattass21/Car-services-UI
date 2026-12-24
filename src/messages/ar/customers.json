@@ -92,5 +92,52 @@
     "sharedHelp": "الأوامر المحددة فقط تُشارَك مع المالك الجديد.",
     "transferred": "تم نقل الملكية",
     "open": "فتح"
+  },
+  "contacts": {
+    "title": "سجل التواصل",
+    "forCustomer": "اتصالات هذا العميل",
+    "empty": "لا يوجد اتصال مسجل.",
+    "log": "تسجيل اتصال",
+    "logTitle": "تسجيل اتصال",
+    "logHint": "اضغط C في أي مكان لفتح هذا.",
+    "about": "بخصوص",
+    "channel": "القناة",
+    "channels": {
+      "phone": "هاتف",
+      "app": "التطبيق",
+      "whatsapp": "واتساب"
+    },
+    "direction": "الاتجاه",
+    "directions": {
+      "inbound": "اتصلوا بنا",
+      "outbound": "اتصلنا بهم"
+    },
+    "occurred": "متى",
+    "summary": "ما قيل",
+    "outcome": "النتيجة",
+    "followUp": "المتابعة في",
+    "visibility": "من يراه",
+    "visibilities": {
+      "team": "ملاحظات الفريق",
+      "related": "الموظفون المعنيون"
+    },
+    "teamOnly": "الموظفون وحدهم يرون هذا",
+    "logged": "تم تسجيل الاتصال",
+    "followUps": "المتابعات",
+    "followHelp": "مكالمات لم تتم بعد، حسب اليوم.",
+    "noFollow": "لا شيء بانتظار المتابعة.",
+    "complete": "إتمام",
+    "completeTitle": "إتمام هذه المتابعة",
+    "completed": "تمت المتابعة",
+    "agent": "سجّله",
+    "back": "العميل",
+    "aboutKinds": {
+      "customer": "هذا العميل",
+      "request": "هذا الطلب",
+      "job": "هذا الأمر",
+      "none": "بلا سجل"
+    },
+    "open": "فتح",
+    "team": "ملاحظة فريق"
   }
 }

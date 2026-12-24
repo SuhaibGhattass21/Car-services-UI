@@ -153,3 +153,45 @@ export const useTransfer = (v: Pick<Vehicle, 'id' | 'version'>) =>
       ),
     { refresh: [customerKeys.all] },
   );
+
+export type Interaction = RecordOf<'interaction'>;
+export interface InteractionFilters {
+  customer?: string;
+  request?: string;
+  job?: string;
+}
+export const interactionsQuery = (f: InteractionFilters = {}) =>
+  queryOptions({
+    queryKey: [...customerKeys.all, 'interactions', f] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/interactions', { params: { query: { ...f, limit: 200 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export interface NewInteraction extends InteractionFilters {
+  channel: Interaction['channel'];
+  direction: Interaction['direction'];
+  occurred: string;
+  summary: string;
+  outcome: string;
+  follow_up?: string;
+  visibility: Interaction['visibility'];
+}
+export const useLogContact = () =>
+  useCommand(
+    (body: NewInteraction, headers) =>
+      unwrap(api.POST('/interactions', { params: { header: headers }, body })),
+    {
+      refresh: [customerKeys.all],
+    },
+  );
+export const useCompleteFollowUp = (i: Pick<Interaction, 'id' | 'version'>) =>
+  useCommand(
+    (body: { outcome: string }, headers) =>
+      unwrap(
+        api.POST('/interactions/{id}/complete', {
+          params: { path: { id: i.id }, header: { ...headers, ...ifMatch(i.version) } },
+          body,
+        }),
+      ),
+    { refresh: [customerKeys.all] },
+  );

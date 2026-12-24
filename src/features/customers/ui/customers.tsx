@@ -199,6 +199,7 @@ function Deactivate({ c, onClose }: { c: Customer; onClose: () => void }) {
 
 export function CustomerPage({ id }: { id: string }) {
   const t = useTranslations('customers');
+  const tc = useTranslations('customers.contacts');
   const locale = useLocale() as Locale;
   const roles = useSession().roles;
   const customer = useQuery(customerQuery(id));
@@ -236,6 +237,11 @@ export function CustomerPage({ id }: { id: string }) {
             />
           </Section>
           {mayReadContact(roles) && <Phone id={c.id} />}
+          {mayReadContact(roles) && (
+            <Link className="w-fit text-sm underline" href={`/customers/${c.id}/contacts` as Route}>
+              {tc('title')}
+            </Link>
+          )}
           <Section title={t('cars')}>
             <QueryView query={cars} empty={t('noCars')}>
               {(page) => (

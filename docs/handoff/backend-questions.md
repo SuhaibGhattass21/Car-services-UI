@@ -501,3 +501,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the duplicate answer's exact shape and where its review appears, a plate lookup (so CS can find a car by plate), and whether `shared_jobs` may include closed jobs.
 
 **Answer:**
+
+## Q63 Contact log: filters, the day of a follow-up and who sees a team note (task 10.3)
+
+- **Contract today:** `GET /interactions` filters by customer, request, job and agent only (no "follow-up due" or "not completed" filter, G-10); `visibility` is `team` or `related` with no definition of who "related" staff are; completing a follow-up is CS only.
+- **Portal behaviour:** the follow-up page reads every interaction it may and keeps the dated, not-completed ones, grouped by Cairo day; the C key (or the button) opens a quick entry from any page, knowing the customer, request or job from the page address. A `team` note is marked "Team note" and says "Only staff see this" (R-13). No phone number is ever part of an entry or shown in the log (R-23).
+- **Please give** filters `follow_up_before` and `completed=false`, the meaning of `related`, and whether a contact entry may be created for a request that has no customer yet (a guest phone).
+
+**Answer:**

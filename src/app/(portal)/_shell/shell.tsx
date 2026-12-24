@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { QuickContact } from '@/features/customers/ui/interactions';
 import { useSession } from '@/shared/session';
 import { Denied } from '@/shared/ui/page-state';
 import { mayOpen } from '../../nav';
@@ -28,6 +29,7 @@ export function Shell({ collapsed, children }: { collapsed: boolean; children: R
         <div id="content" className="mx-auto w-full max-w-7xl flex-1 p-6 print:max-w-none print:p-0">
           {mayOpen(path, session) ? children : <Denied />}
         </div>
+        <QuickContact />
       </div>
     </div>
   );

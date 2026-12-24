@@ -56,3 +56,35 @@ test('the history lists the newest ownership first', () => {
     ]).map((o) => o.id),
   ).toEqual(['b', 'a']);
 });
+
+import { contextOf, mayComplete, mayLogContact, opensEntry, pendingFollowUps } from './rules';
+
+test('the entry knows the record it was opened from', () => {
+  const id = '00000000-0000-4000-8000-000000000001';
+  expect(contextOf(`/customers/${id}`)).toEqual({ customer: id });
+  expect(contextOf(`/requests/${id}`)).toEqual({ request: id });
+  expect(contextOf(`/jobs/${id}/quotes`)).toEqual({ job: id });
+  expect(contextOf('/customers')).toEqual({});
+  expect(contextOf('/finance/payments')).toEqual({});
+});
+
+test('only dated follow-ups that are not completed are pending', () => {
+  expect(pendingFollowUps([{ follow_up: 'a' }, { follow_up: 'b', completed: 'x' }, {}]).length).toBe(1);
+});
+
+test('the key opens the entry only when nobody is typing', () => {
+  const key = { key: 'c', ctrlKey: false, metaKey: false, altKey: false };
+  expect(opensEntry(key, { tagName: 'DIV' }, false)).toBe(true);
+  expect(opensEntry(key, { tagName: 'INPUT' }, false)).toBe(false);
+  expect(opensEntry(key, { tagName: 'DIV', isContentEditable: true }, false)).toBe(false);
+  expect(opensEntry({ ...key, ctrlKey: true }, { tagName: 'DIV' }, false)).toBe(false);
+  expect(opensEntry(key, { tagName: 'DIV' }, true)).toBe(false);
+  expect(opensEntry({ ...key, key: 'x' }, { tagName: 'DIV' }, false)).toBe(false);
+});
+
+test('CS and Ops log a contact, only CS completes a follow-up', () => {
+  expect(mayLogContact(['Ops'])).toBe(true);
+  expect(mayLogContact(['Finance'])).toBe(false);
+  expect(mayComplete(['CS'])).toBe(true);
+  expect(mayComplete(['Ops'])).toBe(false);
+});
