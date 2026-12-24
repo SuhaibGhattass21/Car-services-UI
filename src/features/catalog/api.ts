@@ -249,3 +249,76 @@ export const useRetirePolicy = (p: Pick<Policy, 'id' | 'version'>) =>
       ),
     { refresh: [policyKeys.all] },
   );
+
+export type Service = RecordOf<'service'>;
+export type Eligibility = RecordOf<'eligibility'>;
+export type BundleItem = RecordOf<'bundle_item'>;
+export const serviceKeys = { all: ['services'] as const };
+
+export const servicesQuery = () =>
+  queryOptions({
+    queryKey: [...serviceKeys.all, 'list'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/services', { params: { query: { limit: 200 } }, signal })),
+  });
+export const serviceQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...serviceKeys.all, id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/services/{id}', { params: { path: { id } }, signal })),
+  });
+export const eligibilitiesQuery = (service: string) =>
+  queryOptions({
+    queryKey: ['eligibilities', service] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/eligibilities', { params: { query: { service, limit: 200 } }, signal })),
+  });
+export const bundleItemsQuery = (service: string) =>
+  queryOptions({
+    queryKey: ['bundle-items', service] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/bundle-items', { params: { query: { service, limit: 200 } }, signal })),
+  });
+
+export type ServiceInput = Omit<Service, 'id' | 'version' | 'created_at' | 'updated_at' | 'active'>;
+export const useCreateService = () =>
+  useCommand(
+    (body: ServiceInput, headers) =>
+      unwrap(api.POST('/services', { params: { header: headers }, body: body as never })),
+    {
+      refresh: [serviceKeys.all],
+    },
+  );
+export const useActivateService = (s: Pick<Service, 'id' | 'version'>) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(
+        api.POST('/services/{id}/activate', {
+          params: { path: { id: s.id }, header: { ...headers, ...ifMatch(s.version) } },
+        }),
+      ),
+    { refresh: [serviceKeys.all] },
+  );
+export const useRetireService = (s: Pick<Service, 'id' | 'version'>) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(
+        api.POST('/services/{id}/retire', {
+          params: { path: { id: s.id }, header: { ...headers, ...ifMatch(s.version) } },
+          body,
+        }),
+      ),
+    { refresh: [serviceKeys.all] },
+  );
+export const useAddEligibility = () =>
+  useCommand(
+    (
+      body: { service: string; make: string; model?: string; from_year?: number; to_year?: number },
+      headers,
+    ) => unwrap(api.POST('/eligibilities', { params: { header: headers }, body })),
+    { refresh: [['eligibilities']] },
+  );
+export const useAddBundleItem = () =>
+  useCommand(
+    (body: { bundle: string; service: string }, headers) =>
+      unwrap(api.POST('/bundle-items', { params: { header: headers }, body })),
+    { refresh: [['bundle-items']] },
+  );

@@ -105,3 +105,43 @@ export const pricingFields = [
   'eligible_components',
   'rounding_method',
 ] as const;
+
+export type Gap = 'workflow' | 'intake' | 'diagnosis' | 'qc' | 'pricing' | 'eligibility';
+export interface Readiness {
+  gap: Gap;
+  ok: boolean;
+}
+
+interface Links {
+  workflow?: string;
+  intake?: string;
+  diagnosis?: string;
+  qc?: string;
+  pricing?: string;
+}
+
+/**
+ * What still blocks activation, read from the states the server already holds: each linked template is published,
+ * the pricing policy is approved, and at least one vehicle is eligible. The server checks again at activation.
+ */
+export function readiness(
+  service: Links,
+  templates: { id: string; state: string }[],
+  policies: { id: string; state: string }[],
+  eligibilities: number,
+): Readiness[] {
+  const published = (id?: string) => !!id && templates.find((t) => t.id === id)?.state === 'published';
+  return [
+    { gap: 'workflow', ok: published(service.workflow) },
+    { gap: 'intake', ok: published(service.intake) },
+    // The diagnosis form is optional: no link means nothing to wait for.
+    { gap: 'diagnosis', ok: !service.diagnosis || published(service.diagnosis) },
+    { gap: 'qc', ok: published(service.qc) },
+    {
+      gap: 'pricing',
+      ok: !!service.pricing && policies.find((p) => p.id === service.pricing)?.state === 'approved',
+    },
+    { gap: 'eligibility', ok: eligibilities > 0 },
+  ];
+}
+export const isReady = (r: Readiness[]) => r.every((x) => x.ok);

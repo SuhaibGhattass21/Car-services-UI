@@ -78,3 +78,34 @@ test('a comparison lists every changed, added and removed value', () => {
   ]);
   expect(diffValues({ a: 1 }, { a: 1 })).toEqual([]);
 });
+
+import { isReady, readiness } from './rules';
+
+test('a service is ready only when every link is published or approved and a vehicle is eligible', () => {
+  const links = { workflow: 'w', intake: 'i', qc: 'q', pricing: 'p' };
+  const tpl = [
+    { id: 'w', state: 'published' },
+    { id: 'i', state: 'published' },
+    { id: 'q', state: 'draft' },
+  ];
+  const pol = [{ id: 'p', state: 'approved' }];
+  const before = readiness(links, tpl, pol, 0);
+  expect(before.filter((r) => !r.ok).map((r) => r.gap)).toEqual(['qc', 'eligibility']);
+  expect(isReady(before)).toBe(false);
+  expect(
+    isReady(
+      readiness(
+        links,
+        tpl.map((t) => ({ ...t, state: 'published' })),
+        pol,
+        2,
+      ),
+    ),
+  ).toBe(true);
+});
+
+test('the diagnosis form is optional, pricing is not', () => {
+  const r = readiness({ workflow: 'w', intake: 'w', qc: 'w' }, [{ id: 'w', state: 'published' }], [], 1);
+  expect(r.find((x) => x.gap === 'diagnosis')!.ok).toBe(true);
+  expect(r.find((x) => x.gap === 'pricing')!.ok).toBe(false);
+});

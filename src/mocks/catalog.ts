@@ -106,9 +106,61 @@ let policies = seedPolicies();
 export const resetPolicies = () => {
   policies = seedPolicies();
 };
+export const readyService = uuid(8301);
+export const unreadyService = uuid(8302);
+const svc = (id: string, over: object) => ({
+  ...stamp,
+  id,
+  code: 'tow-basic',
+  revision: 1,
+  category: uuid(131),
+  name_en: 'Basic tow',
+  name_ar: 'سحب أساسي',
+  description_en: 'd',
+  description_ar: 'و',
+  priority: 'emergency' as const,
+  methods: ['tow'],
+  price_mode: 'fixed' as const,
+  workflow: publishedTemplate,
+  intake: publishedTemplate,
+  qc: publishedTemplate,
+  pricing: uuid(8201),
+  active: false,
+  ...over,
+});
+const seedServices = () => [
+  svc(readyService, {}),
+  svc(unreadyService, { code: 'brakes', qc: draftTemplate, pricing: uuid(8202) }),
+];
+let services = seedServices();
+let eligibilities: { id: string; service: string; make: string }[] = [
+  { id: uuid(8401), service: readyService, make: uuid(101) },
+];
+export const resetServices = () => {
+  services = seedServices();
+  eligibilities = [{ id: uuid(8401), service: readyService, make: uuid(101) }];
+};
 let counter = 0;
 
 export const catalog = [
+  http.get('*/api/v1/services', () => HttpResponse.json({ items: services, next_cursor: null })),
+  http.get('*/api/v1/services/:id', ({ params }) => {
+    const x = services.find((y) => y.id === params.id);
+    return x ? HttpResponse.json(x) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.post('*/api/v1/services', () => receipt(uuid(9800 + ++counter))),
+  http.post('*/api/v1/services/:id/activate', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/services/:id/retire', ({ params }) => receipt(String(params.id))),
+  http.get('*/api/v1/eligibilities', ({ request }) => {
+    const sv = new URL(request.url).searchParams.get('service');
+    return HttpResponse.json({
+      items: eligibilities.filter((e) => !sv || e.service === sv).map((e) => ({ ...stamp, ...e })),
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/eligibilities', () => receipt('eligibility')),
+  http.get('*/api/v1/bundle-items', () => HttpResponse.json({ items: [], next_cursor: null })),
+  http.post('*/api/v1/bundle-items', () => receipt('bundle')),
   http.get('*/api/v1/policies', () => HttpResponse.json({ items: policies, next_cursor: null })),
   http.get('*/api/v1/policies/:id', ({ params }) => {
     const p = policies.find((x) => x.id === params.id);

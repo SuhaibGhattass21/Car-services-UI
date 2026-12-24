@@ -12,6 +12,8 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/settings/lists', as: ['SA'] },
   { path: '/settings/forms', as: ['SA'] },
   { path: '/settings/policies', as: ['SA'] },
+  { path: '/settings/services', as: ['SA'] },
+  { path: '/settings/services/00000000-0000-4000-8000-000000008301', as: ['SA'] },
   { path: '/settings/policies/00000000-0000-4000-8000-000000008202', as: ['SA'] },
   { path: '/settings/forms/00000000-0000-4000-8000-000000008001', as: ['SA'] },
   { path: '/approvals/exceptions', as: ['SA'] },

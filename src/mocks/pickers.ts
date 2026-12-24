@@ -18,6 +18,8 @@ export const lookups = [
   lookup(112, 'model', 'cerato', 'Cerato', 'سيراتو', 101),
   lookup(121, 'model', 'corolla', 'Corolla', 'كورولا', 102),
   lookup(131, 'color', 'white', 'White', 'أبيض'),
+  lookup(141, 'category', 'towing', 'Towing', 'سحب'),
+  lookup(151, 'bundle', 'winter', 'Winter pack', 'باقة الشتاء'),
 ];
 export const staff = ['Mona Hassan', 'Mona Hassan', 'Omar Fathy'].map((full_name, i) => ({
   ...base,

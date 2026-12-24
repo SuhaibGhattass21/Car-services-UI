@@ -189,3 +189,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the allowed `family` and `scope` values, the unit and range of `rate`, the allowed `rounding_method` and component codes, and the value shapes of every other family (SLA, deposit timeout, workload limits, cancellation charges, refund method, tax).
 
 **Answer:**
+
+## Q24 Service activation readiness and field shapes (task 3.4)
+
+- **Contract today:** activation "requires published forms, workflow, QC and effective pricing"; `methods:j` and `category` family are unnamed; no operation returns the readiness list.
+- **Portal behaviour:** the checklist is computed from the linked templates' `state` (published), the pricing policy's `state` (approved), and at least one eligibility; the server still decides and a 422 shows its blockers (Q3). `methods` is sent as a list of codes; the category list is the reference family `category`, bundles the family `bundle`. "Effective" pricing (`effective_at` in the past) is not checked in the browser.
+- **Please give:** a readiness operation or a `blockers` list on `GET /services/{id}`, the allowed `methods` codes, and confirm the family names `category` and `bundle`.
+
+**Answer:**
