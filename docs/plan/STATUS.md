@@ -33,7 +33,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 3.4 Service catalogue
 - [x] 3.5 Departments and roles
 - [x] 3.6 People access
-- [ ] 3.7 Districts
+- [x] 3.7 Districts
 
 ## 4 Intake
 

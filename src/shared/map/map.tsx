@@ -114,7 +114,7 @@ export function Map({ shapes, label }: { shapes: MapShape[]; label: string }) {
 
   return (
     <div className="relative h-96 overflow-hidden rounded-card border border-line bg-sunken">
-      <div ref={box} role="img" aria-label={label} className="size-full" />
+      <div ref={box} role="group" aria-label={label} className="size-full" />
       {failed && (
         <p role="status" className="absolute inset-0 grid place-items-center p-6 text-center text-muted">
           {t('unavailable')}
