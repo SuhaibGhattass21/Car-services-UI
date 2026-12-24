@@ -12,7 +12,7 @@ const look = {
   quiet: 'text-ink hover:bg-sunken active:bg-line',
   danger: 'bg-danger-bg text-danger-fg hover:outline-2 hover:outline-danger-fg',
 } as const;
-const box = { sm: 'h-9 px-3', md: 'h-11 px-5' } as const;
+const box = { sm: 'h-10 px-3', md: 'h-11 px-5' } as const;
 
 interface Props extends ComponentProps<'button'> {
   variant?: keyof typeof look;

@@ -103,7 +103,7 @@ function Slider({ before, after }: { before: string; after: string }) {
           setAt(Math.min(100, Math.max(0, at + step)));
         }}
         aria-label={t('slider')}
-        className="w-full"
+        className="h-6 w-full accent-brand"
       />
     </div>
   );

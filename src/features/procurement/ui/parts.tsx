@@ -211,6 +211,7 @@ function Offers({
                     <td className="p-2">
                       <input
                         type="radio"
+                        className="size-6 accent-brand"
                         name="offer"
                         aria-label={`${t('choose')}: ${o.provider.slice(0, 8)}`}
                         checked={chosen === o.id}

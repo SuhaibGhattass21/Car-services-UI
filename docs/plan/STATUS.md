@@ -118,7 +118,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 
 ## 13 Hardening and release
 
-- [ ] 13.1 Accessibility sweep
+- [x] 13.1 Accessibility sweep
 - [ ] 13.2 Speed and polling
 - [ ] 13.3 Security and visibility
 - [ ] 13.4 Real contract
