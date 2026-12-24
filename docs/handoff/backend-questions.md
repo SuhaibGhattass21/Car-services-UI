@@ -509,3 +509,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** filters `follow_up_before` and `completed=false`, the meaning of `related`, and whether a contact entry may be created for a request that has no customer yet (a guest phone).
 
 **Answer:**
+
+## Q64 Support cases: who can read, the callback window and the resolution (task 10.4)
+
+- **Contract today:** `GET /support-cases` is CS and Ops only, while the card also lists Manager and Finance (G-08: approvers have no list); the 14-day callback window is described in R-19 but no field says when it starts or ends; `close` needs "a resolved case and communication record" but nothing says how the communication record is made.
+- **Portal behaviour:** Manager and Finance reach the pages and get the denied state if the server refuses the read. The queue puts callbacks first, then oldest first, closed last. A callback shows the original job's closing date and the fixed 14 days as information only; the portal never decides eligibility and never grants anything: assessing a recurrence sends one command and creates no job, discount or dispatch. Closing is offered only for a resolved case with a resolution, and asks what the customer was told as the outcome. Incident cases carry the note "record what happened, never assign blame" (OP-01).
+- **Please give** a read for Manager and Finance, the window's start and end on the callback case, and how the communication record for closing is created (the contact log of 10.3 is not linked to a case).
+
+**Answer:**

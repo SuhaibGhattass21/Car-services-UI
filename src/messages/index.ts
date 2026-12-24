@@ -38,6 +38,7 @@ import arTeams from './ar/teams.json';
 import arWorkshop from './ar/workshop.json';
 import arUpdates from './ar/updates.json';
 import arWork from './ar/work.json';
+import arSupport from './ar/support.json';
 import arTasks from './ar/tasks.json';
 import arRevisions from './ar/revisions.json';
 import arRequests from './ar/requests.json';
@@ -83,6 +84,7 @@ import enTeams from './en/teams.json';
 import enWorkshop from './en/workshop.json';
 import enUpdates from './en/updates.json';
 import enWork from './en/work.json';
+import enSupport from './en/support.json';
 import enTasks from './en/tasks.json';
 import enRevisions from './en/revisions.json';
 import enRequests from './en/requests.json';
@@ -130,6 +132,7 @@ const en = {
   quotes: enQuotes,
   record: enRecord,
   states: enStates,
+  support: enSupport,
   tasks: enTasks,
   tow: enTow,
   updates: enUpdates,
@@ -177,6 +180,7 @@ const ar: typeof en = {
   quotes: arQuotes,
   record: arRecord,
   states: arStates,
+  support: arSupport,
   tasks: arTasks,
   tow: arTow,
   updates: arUpdates,

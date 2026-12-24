@@ -90,7 +90,7 @@ export function useJobActions(
       </Button>
     ) : undefined,
     actions: menu,
-    dialogs: which && <FinishDialog job={job} which={which} onClose={close} />,
+    dialogs: which && <FinishDialog key={which} job={job} which={which} onClose={close} />,
   };
 }
 
