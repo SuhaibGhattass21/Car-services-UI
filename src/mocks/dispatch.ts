@@ -74,7 +74,115 @@ const fleetEvents = [
   },
 ];
 
+export const boardIds = {
+  east: uuid(9501),
+  west: uuid(9502),
+  jobEast: uuid(20_101),
+  jobWest: uuid(20_102),
+  jobHazard: uuid(20_103),
+};
+const waitingJob = (id: string, ref: string, request: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  ref,
+  request,
+  vehicle: uuid(700),
+  coordinator: uuid(200),
+  state: 'confirmed',
+  ...over,
+});
+const waiting = [
+  waitingJob(boardIds.jobEast, 'JOB-2026-000201', uuid(10_101)),
+  waitingJob(boardIds.jobHazard, 'JOB-2026-000203', uuid(10_103), { created_at: '2026-12-21T09:14:00Z' }),
+  waitingJob(boardIds.jobWest, 'JOB-2026-000202', uuid(10_102)),
+];
+const confirmedRequests = [
+  {
+    ...stamp,
+    id: uuid(10_101),
+    ref: 'REQ-1',
+    contact_name: 'A',
+    vehicle: uuid(700),
+    channel: 'call_center',
+    priority: 'emergency',
+    hazard: false,
+    issue: 'x',
+    method: 'tow',
+    state: 'confirmed',
+    verification: 'manual',
+    district: boardIds.east,
+  },
+  {
+    ...stamp,
+    id: uuid(10_102),
+    ref: 'REQ-2',
+    contact_name: 'B',
+    vehicle: uuid(700),
+    channel: 'call_center',
+    priority: 'emergency',
+    hazard: false,
+    issue: 'x',
+    method: 'tow',
+    state: 'confirmed',
+    verification: 'manual',
+    district: boardIds.west,
+  },
+  {
+    ...stamp,
+    id: uuid(10_103),
+    ref: 'REQ-3',
+    contact_name: 'C',
+    vehicle: uuid(700),
+    channel: 'call_center',
+    priority: 'scheduled',
+    hazard: true,
+    issue: 'x',
+    method: 'tow',
+    state: 'confirmed',
+    verification: 'manual',
+    district: boardIds.east,
+  },
+];
+const attempts = [
+  {
+    ...stamp,
+    id: uuid(9901),
+    job: boardIds.jobEast,
+    team: teamIds.busy,
+    district: boardIds.east,
+    origin: 'Smouha',
+    readiness: {},
+    assigned: '2026-12-20T09:00:00Z',
+    state: 'failed',
+    reason: 'Truck broke down',
+  },
+];
+export const eligibleRequests: string[] = [];
+
 export const dispatchMock = [
+  http.get('*/api/v1/jobs', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    if (st !== 'confirmed') return; // other lists belong to the jobs mock
+    return HttpResponse.json({ items: waiting, next_cursor: null });
+  }),
+  http.get('*/api/v1/requests', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    if (st !== 'confirmed') return; // other lists belong to the requests mock
+    return HttpResponse.json({ items: confirmedRequests, next_cursor: null });
+  }),
+  http.get('*/api/v1/districts/:id/eligible', ({ params, request }) => {
+    eligibleRequests.push(`${String(params.id)}?${new URL(request.url).searchParams.get('job')}`);
+    return HttpResponse.json({
+      items:
+        params.id === boardIds.east
+          ? [{ id: teamIds.free, name: 'East 2', skills: ['tow'], status: 'available' }]
+          : [],
+      next_cursor: null,
+    });
+  }),
+  http.get('*/api/v1/dispatches', () => HttpResponse.json({ items: attempts, next_cursor: null })),
+  http.post('*/api/v1/jobs/:id/dispatch', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/delays', () => receipt('delay')),
   http.get('*/api/v1/fleet-units', () => HttpResponse.json({ items: units, next_cursor: null })),
   http.get('*/api/v1/fleet-units/:id', ({ params }) => {
     const u = units.find((x) => x.id === params.id);

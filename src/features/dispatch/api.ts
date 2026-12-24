@@ -127,3 +127,80 @@ export const useRecordEvent = () =>
     ) => unwrap(api.POST('/fleet-events', { params: { header: headers }, body })),
     { refresh: [fleetKeys.all] },
   );
+
+export type Dispatch = RecordOf<'dispatch'>;
+export type Delay = RecordOf<'delay'>;
+export type WaitingJob = RecordOf<'job'>;
+export type WaitingRequest = RecordOf<'request'>;
+export const dispatchKeys = { all: ['dispatches'] as const };
+
+/** Confirmed jobs: the ones still waiting for a team. Their district and hazard come from their request. */
+export const waitingJobsQuery = () =>
+  queryOptions({
+    queryKey: ['dispatch-board', 'jobs'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/jobs', { params: { query: { state: 'confirmed', limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const confirmedRequestsQuery = () =>
+  queryOptions({
+    queryKey: ['dispatch-board', 'requests'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/requests', { params: { query: { state: 'confirmed', limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const eligibleQuery = (district: string, job: string) =>
+  queryOptions({
+    queryKey: ['dispatch-board', 'eligible', district, job] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/districts/{id}/eligible', { params: { path: { id: district }, query: { job } }, signal }),
+      ),
+    refetchInterval: poll.queue,
+  });
+export const dispatchesQuery = () =>
+  queryOptions({
+    queryKey: [...dispatchKeys.all, 'list'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/dispatches', { params: { query: { limit: 100 } }, signal })),
+    refetchInterval: poll.live,
+  });
+
+export interface SendDispatch {
+  team: string;
+  engineer?: string;
+  technician?: string;
+  driver?: string;
+  unit?: string;
+  tow_provider?: string;
+  eta: string;
+  origin: string;
+  destination?: string;
+  route?: string;
+  readiness: Record<string, boolean>;
+}
+export const useSendDispatch = (job: Pick<WaitingJob, 'id' | 'version'>) =>
+  useCommand(
+    (body: SendDispatch, headers) =>
+      unwrap(
+        api.POST('/jobs/{id}/dispatch', {
+          params: { path: { id: job.id }, header: { ...headers, ...ifMatch(job.version) } },
+          body,
+        }),
+      ),
+    { refresh: [dispatchKeys.all, ['dispatch-board'], ['jobs'], teamKeys.all] },
+  );
+export const useRecordDelay = () =>
+  useCommand(
+    (
+      body: {
+        job: string;
+        dispatch?: string;
+        source: Delay['source'];
+        starts: string;
+        ends?: string;
+        reason: string;
+      },
+      headers,
+    ) => unwrap(api.POST('/delays', { params: { header: headers }, body })),
+    { refresh: [['dispatch-board']] },
+  );

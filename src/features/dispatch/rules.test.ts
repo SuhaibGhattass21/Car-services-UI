@@ -58,3 +58,44 @@ test('an odometer lower than the last known reading asks for confirmation', () =
   expect(needsOdometerConfirmation(130_000, last)).toBe(false);
   expect(needsOdometerConfirmation(null, last)).toBe(false);
 });
+
+import { allReady, attemptsOf, boardGroups } from './rules';
+
+test('jobs are grouped by district, hazard first inside each, then oldest first', () => {
+  const jobs = [
+    { id: 'a', created_at: '2026-12-02', d: 'east', hazard: false },
+    { id: 'b', created_at: '2026-12-03', d: 'east', hazard: true },
+    { id: 'c', created_at: '2026-12-01', d: 'east', hazard: false },
+    { id: 'd', created_at: '2026-12-01', d: undefined, hazard: true },
+    { id: 'e', created_at: '2026-12-01', d: 'west', hazard: false },
+  ];
+  const g = boardGroups(
+    jobs,
+    (j) => j.d,
+    (j) => j.hazard,
+    new Map([
+      ['east', 'East'],
+      ['west', 'West'],
+    ]),
+  );
+  expect(g.map((x) => [x.name, x.jobs.map((j) => j.id)])).toEqual([
+    ['East', ['b', 'c', 'a']],
+    ['West', ['e']],
+    [undefined, ['d']],
+  ]);
+});
+
+test('every attempt stays in the history, newest first', () => {
+  const all = [
+    { job: 'j', assigned: '2026-12-20T09:00', state: 'failed' },
+    { job: 'j', assigned: '2026-12-20T10:00', state: 'assigned' },
+    { job: 'k', assigned: '2026-12-20T11:00', state: 'assigned' },
+  ];
+  expect(attemptsOf(all, 'j').map((d) => d.state)).toEqual(['assigned', 'failed']);
+});
+
+test('dispatch needs every readiness item confirmed', () => {
+  expect(allReady({ crew: true, vehicle: true, equipment: true })).toBe(true);
+  expect(allReady({ crew: true, vehicle: true })).toBe(false);
+  expect(allReady({ crew: true, vehicle: false, equipment: true })).toBe(false);
+});

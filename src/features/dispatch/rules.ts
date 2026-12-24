@@ -73,3 +73,46 @@ export const lastOdometer = (unit: Pick<FleetUnit, 'odometer'>, events: Pick<Fle
 /** A reading below the last one is probably a typing slip, so it asks for a deliberate confirmation. */
 export const needsOdometerConfirmation = (meter: number | null, last: number) =>
   meter !== null && meter < last;
+
+/** Hazard jobs first (R-06: it is its own flag, listed first but never mixed with priority), then the oldest waiting. */
+export function boardOrder<J extends { id: string; created_at: string }>(
+  jobs: J[],
+  hazardOf: (job: J) => boolean,
+) {
+  return [...jobs].sort(
+    (a, b) => Number(hazardOf(b)) - Number(hazardOf(a)) || a.created_at.localeCompare(b.created_at),
+  );
+}
+
+/** Jobs grouped by district name order; a job whose district is unknown goes last under its own heading. */
+export function boardGroups<J extends { id: string; created_at: string }>(
+  jobs: J[],
+  districtOf: (job: J) => string | undefined,
+  hazardOf: (job: J) => boolean,
+  names: Map<string, string>,
+) {
+  const groups = new Map<string | undefined, J[]>();
+  for (const j of jobs) groups.set(districtOf(j), [...(groups.get(districtOf(j)) ?? []), j]);
+  return [...groups.entries()]
+    .map(([district, list]) => ({
+      district,
+      name: district ? names.get(district) : undefined,
+      jobs: boardOrder(list, hazardOf),
+    }))
+    .sort((a, b) =>
+      a.district && b.district
+        ? (a.name ?? a.district).localeCompare(b.name ?? b.district)
+        : a.district
+          ? -1
+          : b.district
+            ? 1
+            : 0,
+    );
+}
+
+/** The attempts of a job, newest first. A failed or cancelled one stays in the list. */
+export const attemptsOf = <D extends { job: string; assigned: string }>(all: D[], job: string) =>
+  all.filter((d) => d.job === job).sort((a, b) => b.assigned.localeCompare(a.assigned));
+
+export const readinessItems = ['crew', 'vehicle', 'equipment'] as const;
+export const allReady = (r: Record<string, boolean>) => readinessItems.every((k) => r[k] === true);

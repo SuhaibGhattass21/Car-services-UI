@@ -293,3 +293,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** whether `fleet_unit.odometer` is updated by events (so the portal need not take the maximum), the allowed `kind` and `capacity` texts, and whether a unit's `status` can be changed from the portal.
 
 **Answer:**
+
+## Q37 Dispatch board: district of a job, readiness, and the live attempt state (task 5.4)
+
+- **Contract today:** `GET /jobs` does not return the district; `GET /districts/{id}/eligible` needs it. `readiness:j` has no shape; `unit` is a fleet-unit id but `GET /fleet-units` is Fleet only.
+- **Portal assumption:** a job's district and hazard are read from its request (`GET /requests?state=confirmed`, joined by `job.request`); readiness is `{ crew, vehicle, equipment }` booleans, all three required before Send; the service vehicle is typed as an id (Ops cannot read the fleet list). Dispatch attempts are polled every 5 seconds, so "accepted" turns the connector solid within one poll.
+- **Please give** the district (and hazard) on the job record, the exact readiness keys, a fleet-unit pick list readable by Operations, and the 409 or 422 codes for "team no longer available" and "outside district".
+
+**Answer:**
