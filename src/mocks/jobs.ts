@@ -45,16 +45,27 @@ const holds = [
   hold(2, { department: 'Ops', reason: 'Waiting for the owner' }),
   hold(3, { cleared: '2026-12-20T12:00:00Z', reason: 'Old hold' }),
 ];
+const wo = (n: number, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id: uuid(23_000 + n),
+  ref: `WO-000${n}`,
+  job: jobIds.active,
+  item: uuid(11_001),
+  scope: 'Replace front brake pads',
+  state: 'pending',
+  ...over,
+});
+export const workIds = {
+  pending: uuid(23_001),
+  authorized: uuid(23_002),
+  running: uuid(23_003),
+  done: uuid(23_004),
+};
 const workOrders = [
-  {
-    ...stamp,
-    id: uuid(23_001),
-    ref: 'WO-0001',
-    job: jobIds.active,
-    item: uuid(11_001),
-    scope: 'Replace front brake pads',
-    state: 'in_progress',
-  },
+  wo(1),
+  wo(2, { state: 'authorized', workshop: uuid(800) }),
+  wo(3, { state: 'in_progress', workshop: uuid(800) }),
+  wo(4, { state: 'completed' }),
 ];
 
 export const jobsMock = [
@@ -78,9 +89,54 @@ export const jobsMock = [
     });
   }),
   http.get('*/api/v1/work-orders', ({ request }) => {
-    const j = new URL(request.url).searchParams.get('job');
-    return HttpResponse.json({ items: workOrders.filter((w) => !j || w.job === j), next_cursor: null });
+    const q = new URL(request.url).searchParams;
+    const j = q.get('job');
+    const st = q.get('state');
+    return HttpResponse.json({
+      items: workOrders.filter((w) => (!j || w.job === j) && (!st || w.state === st)),
+      next_cursor: null,
+    });
   }),
+  http.get('*/api/v1/work-orders/:id', ({ params }) => {
+    const w = workOrders.find((x) => x.id === params.id);
+    return w ? HttpResponse.json(w) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  // The real answer has no prices. The mock adds some on purpose: the page must still never show them.
+  http.get('*/api/v1/work-orders/:id/specification', () =>
+    HttpResponse.json({
+      items: [
+        {
+          id: uuid(24_100),
+          work: uuid(23_001),
+          description: 'Front brake pads',
+          qty: 1,
+          unit: 'set',
+          brand: 'Bosch',
+          condition: 'new',
+          cost: 70_000,
+          selling: 90_000,
+          total: 99_000,
+        },
+      ],
+      next_cursor: null,
+    }),
+  ),
+  http.post('*/api/v1/work-orders/:id/transition', async ({ params, request }) => {
+    const { event } = (await request.json()) as { event: string };
+    const w = workOrders.find((x) => x.id === params.id);
+    if (event === 'start' && w?.state === 'pending')
+      return HttpResponse.json(
+        { code: 'not_authorized', message: 'x', errors: ['authorization_missing:Operations'] },
+        { status: 422 },
+      );
+    return HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() });
+  }),
+  http.post('*/api/v1/work-orders/:id/assign', ({ params }) =>
+    HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() }),
+  ),
+  http.post('*/api/v1/jobs/:id/work-orders', ({ params }) =>
+    HttpResponse.json({ id: params.id, version: 1, correlation: crypto.randomUUID() }),
+  ),
   http.post('*/api/v1/jobs/:id/hold', ({ params }) =>
     HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() }),
   ),

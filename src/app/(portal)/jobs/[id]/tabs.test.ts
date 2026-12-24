@@ -10,8 +10,9 @@ test('each role sees its own tabs', () => {
   expect(ids(['Workshop'])).toEqual(['overview', 'work']);
 });
 
-test('only built tabs are shown today, and the overview is always there', () => {
-  expect(tabsFor(['Ops']).map((t) => t.id)).toEqual(['overview']);
+test('only built tabs are shown, and the overview is always there', () => {
+  expect(tabsFor(['Ops']).map((t) => t.id)).toEqual(['overview', 'work']);
+  expect(tabsFor(['Finance']).map((t) => t.id)).toEqual(['overview']);
   expect(jobTabs[0]!.roles).toBe('all');
 });
 

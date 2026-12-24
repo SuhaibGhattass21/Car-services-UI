@@ -317,3 +317,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a read of the report's recommendation and id for Operations (or the report id on the job), whether the tow decision itself creates the transport offer draft, and the quote-acceptance read the repair line needs.
 
 **Answer:**
+
+## Q40 Work orders: workshop history, who authorises, and evidence on completion (task 6.1)
+
+- **Contract today:** `POST /work-orders/{id}/assign` "records the prior workshop", but no read returns the earlier assignments, and the work order holds only the current `workshop`. `transition` takes `event authorize|start|complete|cancel`, `evidence:ids?` and `reason:t?`; which role may take which event is not stated.
+- **Portal behaviour:** Authorise is offered to Operations and Technical; Start and Complete to Workshop, Technical and Operations; Cancel to Operations and Technical. The server still refuses with what is missing (named as `code:department`, Q3). Evidence is optional in the form (the contract marks it optional) and sent as asset ids. The specification page keeps only `id work part description qty unit brand condition`; any other field the server sends is dropped, so a price can never reach the screen (R-11). Earlier workshops are **not** listed because nothing returns them.
+- **Please add** the assignment history to the work order (or `GET /work-orders/{id}/assignments`), the role per event, and whether `complete` requires evidence (and how many).
+
+**Answer:**

@@ -27,6 +27,7 @@ import arProblems from './ar/problems.json';
 import arQueue from './ar/queue.json';
 import arRecord from './ar/record.json';
 import arTeams from './ar/teams.json';
+import arWork from './ar/work.json';
 import arTasks from './ar/tasks.json';
 import arRequests from './ar/requests.json';
 import arScheduling from './ar/scheduling.json';
@@ -60,6 +61,7 @@ import enProblems from './en/problems.json';
 import enQueue from './en/queue.json';
 import enRecord from './en/record.json';
 import enTeams from './en/teams.json';
+import enWork from './en/work.json';
 import enTasks from './en/tasks.json';
 import enRequests from './en/requests.json';
 import enScheduling from './en/scheduling.json';
@@ -99,6 +101,7 @@ const en = {
   states: enStates,
   tasks: enTasks,
   tow: enTow,
+  work: enWork,
   teams: enTeams,
 };
 const ar: typeof en = {
@@ -134,6 +137,7 @@ const ar: typeof en = {
   states: arStates,
   tasks: arTasks,
   tow: arTow,
+  work: arWork,
   teams: arTeams,
 };
 

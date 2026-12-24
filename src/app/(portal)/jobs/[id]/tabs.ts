@@ -13,7 +13,7 @@ export interface JobTab {
 
 export const jobTabs: JobTab[] = [
   { id: 'overview', path: '', roles: 'all', built: true },
-  { id: 'work', path: '/work', roles: ['Ops', 'Technical', 'QC', 'Workshop'], built: false },
+  { id: 'work', path: '/work', roles: ['Ops', 'Technical', 'QC', 'Workshop'], built: true },
   { id: 'quotes', path: '/quotes', roles: ['Finance', 'Technical', 'Ops', 'Proc'], built: false },
   { id: 'parts', path: '/parts', roles: ['Proc', 'Technical', 'Ops'], built: false },
   { id: 'custody', path: '/custody', roles: ['Ops', 'CS'], built: false },
