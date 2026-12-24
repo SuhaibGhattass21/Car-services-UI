@@ -68,4 +68,34 @@ export const session = [
       correlation: crypto.randomUUID(),
     });
   }),
+  http.post('*/api/v1/auth/logout', () =>
+    HttpResponse.json({
+      id: '00000000-0000-4000-8000-000000000001',
+      version: 1,
+      correlation: crypto.randomUUID(),
+    }),
+  ),
+  http.get('*/api/v1/auth/sessions', () =>
+    HttpResponse.json({
+      items: [
+        {
+          id: '00000000-0000-4000-8000-0000000000a1',
+          device: 'Chrome on Windows',
+          created_at: '2026-12-20T08:00:00Z',
+          expires_at: '2026-12-21T08:00:00Z',
+          mfa_at: '2026-12-20T08:01:00Z',
+        },
+        {
+          id: '00000000-0000-4000-8000-0000000000a2',
+          device: 'Safari on iPhone',
+          created_at: '2026-12-18T10:00:00Z',
+          expires_at: '2026-12-25T10:00:00Z',
+        },
+      ],
+      next_cursor: null,
+    }),
+  ),
+  http.post('*/api/v1/auth/sessions/:id/revoke', ({ params }) =>
+    HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() }),
+  ),
 ];

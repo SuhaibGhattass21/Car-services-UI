@@ -65,3 +65,21 @@ export const useReset = () =>
       unwrap(api.POST('/auth/reset', { params: { header: headers }, body })),
     { refresh: [] },
   );
+
+export const useSignOut = () =>
+  useCommand((_: void, headers) => unwrap(api.POST('/auth/logout', { params: { header: headers } })), {
+    refresh: [],
+  });
+
+export const sessionsQuery = () =>
+  queryOptions({
+    queryKey: ['sessions', 'own'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/auth/sessions', { signal })),
+  });
+
+export const useRevokeSession = (id: string) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(api.POST('/auth/sessions/{id}/revoke', { params: { path: { id }, header: headers } })),
+    { refresh: [['sessions']] },
+  );

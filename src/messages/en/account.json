@@ -1,0 +1,11 @@
+{
+  "title": "Account",
+  "sessions": "Where you are signed in",
+  "help": "Your own sessions only. End one you do not recognise.",
+  "empty": "No other sessions.",
+  "thisDevice": "This device",
+  "started": "Started {time}",
+  "ends": "ends {time}",
+  "end": "End session",
+  "ended": "Session ended"
+}

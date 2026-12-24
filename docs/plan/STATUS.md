@@ -20,7 +20,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 2.1 Session and guard
 - [x] 2.2 Sign in
 - [x] 2.3 Activation and recovery
-- [ ] 2.4 Shell
+- [x] 2.4 Shell
 - [ ] 2.5 My work
 - [ ] 2.6 Team queue
 - [ ] 2.7 Approvals and exceptions

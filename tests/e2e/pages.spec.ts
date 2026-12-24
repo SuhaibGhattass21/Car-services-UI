@@ -5,6 +5,7 @@ import { asRole, expectHealthy, looks, setLook } from './helpers';
 const pages: { path: string; as: string[] }[] = [
   { path: '/identity', as: ['SA'] },
   { path: '/', as: ['SA'] },
+  { path: '/account', as: ['SA'] },
   { path: '/sign-in', as: ['none'] },
   { path: '/recover', as: ['none'] },
   { path: '/activate#invitation=demo', as: ['none'] },
@@ -49,4 +50,16 @@ test('after signing in the person lands where they were going', async ({ page, b
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('the shell fits at 1024px and the menu shows only the roles departments', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await setLook(page, baseURL!, { locale: 'en', theme: 'light' });
+  await asRole(page, baseURL!, 'Cashier');
+  await page.goto('/');
+  const menu = page.getByRole('navigation', { name: /Main menu|القائمة الرئيسية/ });
+  await expect(menu.getByRole('link')).toHaveCount(3);
+  await expectHealthy(page);
+  await page.getByRole('button', { name: /Collapse the menu/ }).click();
+  await expect(menu.getByRole('link').first()).toHaveAttribute('aria-label', /.+/);
 });

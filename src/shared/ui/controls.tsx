@@ -32,6 +32,7 @@ interface Wired {
   ref?: Ref<HTMLInputElement>;
   className?: string;
   placeholder?: string;
+  'aria-label'?: string;
 }
 
 export function TextInput({ className, ...rest }: ComponentProps<'input'>) {
@@ -310,13 +311,16 @@ export function Select({
   disabled,
   ref,
   className,
-}: Wired & { value: string; onChange: (value: string) => void; options: Option[] }) {
+  bare,
+  'aria-label': ariaLabel,
+}: Wired & { value: string; onChange: (value: string) => void; options: Option[]; bare?: boolean }) {
   const t = useTranslations('form');
   const wiring = useFieldWiring();
   return (
     <span className="relative block">
       <select
         {...wiring}
+        aria-label={ariaLabel}
         name={name}
         disabled={disabled}
         onBlur={onBlur}
@@ -325,7 +329,7 @@ export function Select({
         value={value}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
       >
-        <option value="">{placeholder ?? t('choose')}</option>
+        {!bare && <option value="">{placeholder ?? t('choose')}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

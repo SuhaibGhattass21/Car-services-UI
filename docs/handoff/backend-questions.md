@@ -124,3 +124,19 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Also:** `activate` returns `enrollment:t`. Please say whether it is a bare secret or an `otpauth://` address, and what it is when MFA is not required (empty or absent).
 
 **Answer:**
+
+## Q16 Which session is "this one" (task 2.4)
+
+- **Contract today:** `GET /auth/sessions` returns `id device created_at expires_at mfa_at` for the person's own sessions. Nothing marks the current one, and `GET /auth/me` does not return a session id.
+- **Portal behaviour:** it lists each session with an "End session" button. "End all others" is **not offered**, because the portal cannot tell which one to keep; ending the current session signs the person out.
+- **Please add** `current: boolean` to the session record (or the current session id to `/auth/me`), and say whether `revoked_at` sessions are filtered out of the list.
+
+**Answer:**
+
+## Q17 Role names the menu relies on (task 2.4)
+
+- **Contract today:** `GET /auth/me` returns `roles:a` (strings); the portal reads them as the names in the contract dictionary (`SA`, `Ops`, `CS`, …) and ignores `permissions` until G-03 is answered.
+- **Portal behaviour:** each menu item shows to the roles the task cards name. The server still refuses what a role may not do. Super Admin only sees items that name `SA`, because the cards do not say SA may open everything.
+- **Please confirm** the role strings, and whether Super Admin should open every screen (then the menu adds it everywhere).
+
+**Answer:**
