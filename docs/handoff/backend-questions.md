@@ -269,3 +269,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give:** the duplicate warning's exact shape, a way for CS to read a service's intake form (the template id on the public service reference, or `GET /requests/{id}/items` returning `form_template`), and capacity rules (what makes `capacity` `unavailable`).
 
 **Answer:**
+
+## Q34 Who owns a hold, and what a job's custody state is (task 5.1)
+
+- **Contract today:** `job_hold.department` is a department id; the portal cannot tell which department a signed-in person belongs to, and a job carries only `custody:@custody` (an id), not its state. `GET /jobs` filters by `request vehicle owner coordinator initial_offer custody state` only (G-10).
+- **Portal behaviour:** a hold's department is read as a role name when it is one (`Ops`, `Finance`, `QC`, `Technical`, `Proc`); then only that role is offered "Clear hold". When it is an id the portal cannot read, every role the contract allows to touch holds is offered the button and the server refuses a wrong clear, naming the owner (R-02). The track shows a custody stop when the job has a `custody` id (state unknown, so it shows the last certain stop). Work orders on the overview and in the track are read only by the roles that may call `GET /work-orders`.
+- **Please add** the department's code and names to the hold answer (or `GET /departments` for everyone), the person's department to `GET /auth/me`, and the custody state (or a `stage` summary) on the job.
+
+**Answer:**

@@ -46,7 +46,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 
 ## 5 Dispatch and live map
 
-- [ ] 5.1 Jobs
+- [x] 5.1 Jobs
 - [ ] 5.2 Teams
 - [ ] 5.3 Fleet
 - [ ] 5.4 Dispatch board

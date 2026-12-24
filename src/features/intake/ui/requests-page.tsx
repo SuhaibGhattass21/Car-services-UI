@@ -2,22 +2,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { vehiclesQuery } from '@/shared/pickers/api';
-import { Age, Plate, Ref } from '@/shared/ui/data';
+import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
+import { Age, Ref } from '@/shared/ui/data';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { HazardFlag, StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { type Request, requestsQuery } from '../api';
-
-/** Plates come from the vehicle list, which only some roles may read. Without it the vehicle shows as a reference. */
-export function usePlates() {
-  const vehicles = useQuery(vehiclesQuery());
-  return new Map((vehicles.data?.items ?? []).map((v) => [v.id, v.plate]));
-}
-
-export function VehicleCell({ id, plates }: { id: string; plates: Map<string, string> }) {
-  const plate = plates.get(id);
-  return plate ? <Plate>{plate}</Plate> : <Ref>{id.slice(0, 8)}</Ref>;
-}
 
 /** Priority and hazard are two columns: one never implies the other (R-06). */
 export function RequestsPage() {

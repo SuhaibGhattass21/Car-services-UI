@@ -42,3 +42,9 @@ test('an unknown state never moves the position forward', () => {
   expect(ids(stageOf({ job: 'something_new', custody: 'held' }))).toBe('received');
   expect(ids(stageOf({ job: 'something_new', custody: 'odd', workOrders: ['weird'] }))).toBe('confirmed');
 });
+
+test('a held job keeps its stop but its track stands still', () => {
+  const held = stageOf({ job: 'active', custody: 'held', workOrders: ['in_progress'], held: true });
+  expect([ids(held), held.moving]).toEqual(['repair', false]);
+  expect(stageOf({ job: 'active', held: false }).moving).toBe(true);
+});

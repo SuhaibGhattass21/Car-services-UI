@@ -100,20 +100,4 @@ export const requestsMock = [
       related: [uuid(16_001)],
     }),
   ),
-  http.get('*/api/v1/job-holds', () =>
-    HttpResponse.json({
-      items: [
-        {
-          ...stamp,
-          id: uuid(13_001),
-          request: uuid(10_004),
-          department: 'Finance',
-          reason: 'Deposit not verified',
-          next_action: 'Verify the transfer',
-          opened: '2026-12-20T10:00:00Z',
-        },
-      ],
-      next_cursor: null,
-    }),
-  ),
 ];

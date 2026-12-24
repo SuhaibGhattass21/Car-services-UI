@@ -22,7 +22,7 @@ import {
 } from '../api';
 import { blockerOf, isMine, riskQuestions, stepFor } from '../rules';
 import { ConfirmButton, useReview } from './review';
-import { usePlates, VehicleCell } from './requests-page';
+import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
 
 /** What the request waits for, who owns it, and what is in the way. Read from the state, the holds and the conversion check. */
 function Waiting({ id, state }: { id: string; state: string }) {

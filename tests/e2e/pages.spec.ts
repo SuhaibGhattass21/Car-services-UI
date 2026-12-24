@@ -17,6 +17,8 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/settings/districts', as: ['SA'] },
   { path: '/requests/emergency', as: ['CS'] },
   { path: '/requests', as: ['Ops'] },
+  { path: '/jobs', as: ['Ops'] },
+  { path: '/jobs/00000000-0000-4000-8000-000000020002', as: ['Ops'] },
   { path: '/requests/new', as: ['CS'] },
   { path: '/requests/appointments', as: ['Ops'] },
   { path: '/finance/payments', as: ['Finance'] },

@@ -10,6 +10,8 @@ export interface StageInput {
   workOrders?: (StateOf<'work_order'> | (string & {}))[];
   /** The caller knows a finished job was opened again (a correction work order, a failed QC). */
   reopened?: boolean;
+  /** An open hold stops the work: the position stays, the light does not run. */
+  held?: boolean;
 }
 
 export interface Stage {
@@ -29,7 +31,18 @@ const tow: StopId[] = ['confirmed', 'received', 'repair', 'ready', 'released', '
  * Turns a job, its work orders and its custody into the stops of the track. An unknown state never moves the
  * position forward: the track shows the last stop the other states make certain, and the first stop at worst.
  */
-export function stageOf({ job, custody, workOrders = [], reopened = false }: StageInput): Stage {
+export function stageOf({
+  job,
+  custody,
+  workOrders = [],
+  reopened = false,
+  held = false,
+}: StageInput): Stage {
+  const stage = stageWithoutHold({ job, custody, workOrders, reopened });
+  return held ? { ...stage, moving: false } : stage;
+}
+
+function stageWithoutHold({ job, custody, workOrders = [], reopened = false }: StageInput): Stage {
   const kind = custody ? 'tow' : 'roadside';
   const stops = kind === 'tow' ? tow : roadside;
   const index = (id: StopId) => stops.indexOf(id);
