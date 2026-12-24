@@ -10,6 +10,8 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/team', as: ['SA'] },
   { path: '/approvals', as: ['SA'] },
   { path: '/settings/lists', as: ['SA'] },
+  { path: '/settings/forms', as: ['SA'] },
+  { path: '/settings/forms/00000000-0000-4000-8000-000000008001', as: ['SA'] },
   { path: '/approvals/exceptions', as: ['SA'] },
   { path: '/sign-in', as: ['none'] },
   { path: '/recover', as: ['none'] },

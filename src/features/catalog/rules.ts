@@ -31,3 +31,48 @@ export function tree(options: Lookup[]): TreeNode[] {
       .flatMap((option) => [{ option, depth }, ...walk(option.id, depth + 1)]);
   return walk(undefined, 0);
 }
+
+export interface RuleStep {
+  code: string;
+  department?: string;
+  predecessors: string[];
+  approvals?: unknown;
+}
+
+/**
+ * Workflow rules are JSON: `{ "steps": [{ "code", "department", "predecessors": [], "approvals" }] }`.
+ * (The contract names these four parts; the exact shape is backend-questions Q22.) Returns the steps or what is wrong.
+ */
+export function parseRules(
+  text: string,
+):
+  | { ok: true; value: unknown; steps: RuleStep[] }
+  | { ok: false; error: 'json' | 'shape' | 'unknown_step' | 'duplicate' } {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { ok: false, error: 'json' };
+  }
+  const raw = (value as { steps?: unknown } | null)?.steps;
+  if (value === null || typeof value !== 'object') return { ok: false, error: 'shape' };
+  if (raw === undefined) return { ok: true, value, steps: [] };
+  if (!Array.isArray(raw)) return { ok: false, error: 'shape' };
+  const steps: RuleStep[] = [];
+  for (const s of raw as Record<string, unknown>[]) {
+    if (!s || typeof s.code !== 'string' || !s.code) return { ok: false, error: 'shape' };
+    const pre = s.predecessors ?? [];
+    if (!Array.isArray(pre) || pre.some((p) => typeof p !== 'string')) return { ok: false, error: 'shape' };
+    steps.push({
+      code: s.code,
+      department: typeof s.department === 'string' ? s.department : undefined,
+      predecessors: pre as string[],
+      approvals: s.approvals,
+    });
+  }
+  if (new Set(steps.map((s) => s.code)).size !== steps.length) return { ok: false, error: 'duplicate' };
+  const codes = new Set(steps.map((s) => s.code));
+  if (steps.some((s) => s.predecessors.some((p) => !codes.has(p))))
+    return { ok: false, error: 'unknown_step' };
+  return { ok: true, value, steps };
+}

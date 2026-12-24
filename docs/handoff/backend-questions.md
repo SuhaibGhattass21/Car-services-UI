@@ -173,3 +173,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** a `family` filter to `GET /lookups`, a way to list the family names, a usage count for an option (for merge and archive previews), and confirm that label edits go through the metadata operation (or give the right one).
 
 **Answer:**
+
+## Q22 Editing a draft form, question options, and the shape of workflow rules (task 3.2)
+
+- **Contract today:** a draft template and its questions can be created (`POST /templates`, `POST /questions`) and published, but there is no operation to change or remove a question or to reorder, and none to change `rules` after creation. `POST /questions` takes `options:a` (a list of codes) while the record says `options:j?`. `rules:j` says "steps with code, owning department, allowed predecessors, approval requirements" without a shape.
+- **Portal behaviour:** a draft takes new questions at the end only; a mistake means a new revision. Choice options are a list of codes, shown as codes (no labels exist for them). Rules are read as `{ "steps": [{ "code", "department", "predecessors": [], "approvals" }] }`. A new revision copies the template and questions through the same create operations and re-points each condition at the copy.
+- **Please add** update and delete for questions of a draft (or `PATCH` position), confirm that a new revision is made by creating a template with `revision + 1`, give the label source for choice options (`{ code, label_en, label_ar }` is what the portal reads), and give the exact rules shape.
+
+**Answer:**

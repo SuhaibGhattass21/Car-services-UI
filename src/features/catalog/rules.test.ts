@@ -41,3 +41,26 @@ test('children sit under their parent, deeper by one', () => {
     ['x', 0],
   ]);
 });
+
+import { parseRules } from './rules';
+
+test('workflow rules must be JSON with steps whose predecessors exist', () => {
+  expect(parseRules('{').ok).toBe(false);
+  expect(parseRules('[]')).toMatchObject({ ok: true, steps: [] });
+  expect(
+    parseRules('{"steps":[{"code":"a"},{"code":"b","predecessors":["a"],"department":"Ops"}]}'),
+  ).toMatchObject({
+    ok: true,
+    steps: [
+      { code: 'a', predecessors: [] },
+      { code: 'b', predecessors: ['a'], department: 'Ops' },
+    ],
+  });
+  expect(parseRules('{"steps":[{"code":"b","predecessors":["a"]}]}')).toEqual({
+    ok: false,
+    error: 'unknown_step',
+  });
+  expect(parseRules('{"steps":[{"code":"a"},{"code":"a"}]}')).toEqual({ ok: false, error: 'duplicate' });
+  expect(parseRules('{"steps":[{"x":1}]}')).toEqual({ ok: false, error: 'shape' });
+  expect(parseRules('3')).toEqual({ ok: false, error: 'shape' });
+});

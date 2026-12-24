@@ -101,3 +101,30 @@ test('a required shown question needs an answer, unknown or not applicable', () 
     missingRequired(list, { a: { status: 'answered', value: { value: 'go' } } }).map((x) => x.id),
   ).toEqual(['b']);
 });
+
+import { conditionIssue } from './questions';
+
+describe('a condition only points up', () => {
+  const all = [
+    { id: 'a', position: 1 },
+    { id: 'b', position: 2 },
+    { id: 'c', position: 3 },
+  ];
+  const with_ = (id: string, position: number, condition: unknown) => ({ id, position, condition });
+  test('an earlier question is fine, no condition is fine', () => {
+    expect(conditionIssue(with_('c', 3, { question: 'a', op: 'eq', value: 1 }), all)).toBeNull();
+    expect(conditionIssue(with_('c', 3, undefined), all)).toBeNull();
+  });
+  test('a later question, itself, a missing one or nonsense are refused', () => {
+    expect(conditionIssue(with_('a', 1, { question: 'c', op: 'eq', value: 1 }), all)).toBe('down');
+    expect(conditionIssue(with_('b', 2, { question: 'b', op: 'eq', value: 1 }), all)).toBe('self');
+    expect(conditionIssue(with_('b', 2, { question: 'zzz', op: 'eq', value: 1 }), all)).toBe('missing');
+    expect(conditionIssue(with_('b', 2, 'nope'), all)).toBe('unreadable');
+  });
+  test('two questions pointing at each other cannot both be valid, so no loop is possible', () => {
+    const issues = [with_('a', 1, { question: 'b' }), with_('b', 2, { question: 'a' })].map((q) =>
+      conditionIssue(q, all),
+    );
+    expect(issues.filter(Boolean)).toHaveLength(1);
+  });
+});

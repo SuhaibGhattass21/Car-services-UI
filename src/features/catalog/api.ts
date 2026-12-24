@@ -67,3 +67,131 @@ export const useArchive = (option: Pick<Lookup, 'id'>) =>
       ),
     { refresh: [lookupKeys.all, ['reference']] },
   );
+
+export type Template = RecordOf<'template'>;
+export type Question = RecordOf<'question'>;
+
+export const templateKeys = { all: ['templates'] as const };
+
+export const templatesQuery = (state?: Template['state'], key: string = state ?? '') =>
+  queryOptions({
+    queryKey: [...templateKeys.all, 'list', key] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/templates', { params: { query: { state, limit: 100 } }, signal })),
+  });
+
+export const templateQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...templateKeys.all, id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/templates/{id}', { params: { path: { id } }, signal })),
+  });
+
+export const questionsQuery = (template: string) =>
+  queryOptions({
+    queryKey: ['questions', template] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/questions', { params: { query: { template, limit: 500 } }, signal })),
+  });
+
+export const useCreateTemplate = () =>
+  useCommand(
+    (
+      body: { kind: Template['kind']; code: string; revision: number; rules: Record<string, unknown> },
+      headers,
+    ) => unwrap(api.POST('/templates', { params: { header: headers }, body })),
+    { refresh: [templateKeys.all] },
+  );
+
+export interface QuestionInput {
+  template: string;
+  code: string;
+  position: number;
+  label_en: string;
+  label_ar: string;
+  kind: Question['kind'];
+  required: boolean;
+  critical: boolean;
+  /** `options:a`: a list of codes. */
+  options?: string[];
+  condition?: Record<string, unknown>;
+}
+
+export const useAddQuestion = () =>
+  useCommand(
+    (body: QuestionInput, headers) => unwrap(api.POST('/questions', { params: { header: headers }, body })),
+    {
+      refresh: [['questions']],
+    },
+  );
+
+export const usePublish = (template: Pick<Template, 'id' | 'version'>) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(
+        api.POST('/templates/{id}/publish', {
+          params: { path: { id: template.id }, header: { ...headers, ...ifMatch(template.version) } },
+        }),
+      ),
+    { refresh: [templateKeys.all, ['questions']] },
+  );
+
+export const useRetire = (template: Pick<Template, 'id' | 'version'>) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(
+        api.POST('/templates/{id}/retire', {
+          params: { path: { id: template.id }, header: { ...headers, ...ifMatch(template.version) } },
+          body,
+        }),
+      ),
+    { refresh: [templateKeys.all] },
+  );
+
+/**
+ * A published revision is never edited. A new revision is a new draft with the next number, the same rules and
+ * copies of the questions; conditions are re-pointed at the copies. The old revision stays exactly as it was (R-21).
+ */
+export const useNewRevision = (from: Template, questions: Question[]) =>
+  useCommand(
+    async (_: void, headers) => {
+      const step = (n: number) => ({ 'Idempotency-Key': `${headers['Idempotency-Key']}-${n}` });
+      const made = await unwrap(
+        api.POST('/templates', {
+          params: { header: step(0) },
+          body: {
+            kind: from.kind,
+            code: from.code,
+            revision: from.revision + 1,
+            rules: (from.rules ?? {}) as Record<string, unknown>,
+          },
+        }),
+      );
+      const ids = new Map<string, string>();
+      const ordered = [...questions].sort((a, b) => a.position - b.position);
+      for (const [i, q] of ordered.entries()) {
+        const condition = q.condition as { question?: string } | undefined;
+        const r = await unwrap(
+          api.POST('/questions', {
+            params: { header: step(i + 1) },
+            body: {
+              template: made.id,
+              code: q.code,
+              position: q.position,
+              label_en: q.label_en,
+              label_ar: q.label_ar,
+              kind: q.kind,
+              required: q.required,
+              critical: q.critical,
+              options: Array.isArray(q.options) ? (q.options as string[]) : undefined,
+              condition: (condition?.question
+                ? { ...condition, question: ids.get(condition.question) ?? condition.question }
+                : q.condition) as Record<string, unknown> | undefined,
+            },
+          }),
+        );
+        ids.set(q.id, r.id);
+      }
+      return made;
+    },
+    { refresh: [templateKeys.all, ['questions']] },
+  );

@@ -94,3 +94,23 @@ export function toSent(questions: Question[], answers: Draft): Sent[] {
     ];
   });
 }
+
+export type ConditionIssue = 'unreadable' | 'missing' | 'self' | 'down';
+
+/**
+ * A condition may point only at an earlier question of the same template, so it can never point down, at itself,
+ * or form a loop. Returns what is wrong, or null when the condition is fine (or there is none).
+ */
+export function conditionIssue(
+  question: Pick<Question, 'id' | 'position' | 'condition'>,
+  all: Pick<Question, 'id' | 'position'>[],
+): ConditionIssue | null {
+  const c = question.condition;
+  if (c === undefined || c === null) return null;
+  const target = (c as { question?: unknown }).question;
+  if (typeof c !== 'object' || typeof target !== 'string') return 'unreadable';
+  if (target === question.id) return 'self';
+  const found = all.find((q) => q.id === target);
+  if (!found) return 'missing';
+  return found.position < question.position ? null : 'down';
+}

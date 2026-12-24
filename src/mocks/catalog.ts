@@ -15,7 +15,93 @@ export const resetCatalog = () => {
   options = full();
 };
 
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const stamp = { version: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' };
+export const draftTemplate = uuid(8001);
+export const publishedTemplate = uuid(8002);
+const seedTemplates = () => [
+  {
+    ...stamp,
+    id: draftTemplate,
+    kind: 'intake' as const,
+    code: 'intake-basic',
+    revision: 1,
+    rules: {},
+    state: 'draft' as const,
+  },
+  {
+    ...stamp,
+    id: publishedTemplate,
+    kind: 'workflow' as const,
+    code: 'roadside',
+    revision: 3,
+    rules: {
+      steps: [
+        { code: 'diagnose', department: 'Technical' },
+        { code: 'quote', department: 'Finance', predecessors: ['diagnose'] },
+      ],
+    },
+    state: 'published' as const,
+  },
+];
+const q = (n: number, template: string, position: number, over: object = {}) => ({
+  ...stamp,
+  id: uuid(8100 + n),
+  template,
+  code: `q${n}`,
+  position,
+  label_en: `Question ${n}`,
+  label_ar: `سؤال ${n}`,
+  kind: 'boolean' as const,
+  required: false,
+  critical: false,
+  ...over,
+});
+const seedQuestions = () => [
+  q(1, draftTemplate, 1),
+  q(2, draftTemplate, 2, {
+    kind: 'choice',
+    options: ['hood', 'exhaust'],
+    condition: { question: uuid(8101), op: 'eq', value: true },
+  }),
+  q(3, publishedTemplate, 1),
+  q(4, publishedTemplate, 2, { condition: { question: uuid(8103), op: 'eq', value: true } }),
+];
+let templates = seedTemplates();
+let questions = seedQuestions();
+export const resetTemplates = () => {
+  templates = seedTemplates();
+  questions = seedQuestions();
+};
+let counter = 0;
+
 export const catalog = [
+  http.get('*/api/v1/templates', ({ request }) => {
+    const state = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({
+      items: templates.filter((t) => !state || t.state === state),
+      next_cursor: null,
+    });
+  }),
+  http.get('*/api/v1/templates/:id', ({ params }) => {
+    const t = templates.find((x) => x.id === params.id);
+    return t ? HttpResponse.json(t) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/questions', ({ request }) => {
+    const tpl = new URL(request.url).searchParams.get('template');
+    return HttpResponse.json({
+      items: questions.filter((x) => !tpl || x.template === tpl),
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/templates', () => receipt(uuid(9000 + ++counter))),
+  http.post('*/api/v1/questions', () => receipt(uuid(9500 + ++counter))),
+  http.post('*/api/v1/templates/:id/publish', ({ params }) => {
+    const t = templates.find((x) => x.id === params.id);
+    if (t) Object.assign(t, { state: 'published', version: t.version + 1 });
+    return receipt(String(params.id));
+  }),
+  http.post('*/api/v1/templates/:id/retire', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/lookups', () => HttpResponse.json({ items: options, next_cursor: null })),
   http.post('*/api/v1/lookups', () => receipt('lookup')),
   http.patch('*/api/v1/records/:id/metadata', ({ params }) => receipt(String(params.id))),
