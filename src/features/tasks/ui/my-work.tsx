@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { dirOf } from '@/shared/i18n/config';
 import { useSession } from '@/shared/session';
@@ -31,26 +31,28 @@ function Queue({
       <h2 className="text-xl font-semibold">{title}</h2>
       <QueryView query={query} empty={empty}>
         {(page) => (
-          <ul className="grid gap-2">
-            <AnimatePresence initial={false}>
-              {page.items.map((task) => (
-                <motion.li
-                  key={task.id}
-                  layout="position"
-                  initial={{ opacity: 0, x: -shift }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: shift }}
-                  transition={{ duration: 0.22 }}
-                >
-                  <TaskRow
-                    task={task}
-                    showReason={returned}
-                    action={claimable ? <ClaimButton task={task} /> : undefined}
-                  />
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
+          <MotionConfig reducedMotion="user">
+            <ul className="grid gap-2">
+              <AnimatePresence initial={false}>
+                {page.items.map((task) => (
+                  <motion.li
+                    key={task.id}
+                    layout="position"
+                    initial={{ opacity: 0, x: -shift }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: shift }}
+                    transition={{ duration: 0.22 }}
+                  >
+                    <TaskRow
+                      task={task}
+                      showReason={returned}
+                      action={claimable ? <ClaimButton task={task} /> : undefined}
+                    />
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          </MotionConfig>
         )}
       </QueryView>
     </section>

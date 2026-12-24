@@ -84,6 +84,18 @@ const workOrders = [
 ];
 
 export const jobsMock = [
+  // `mock-rows=N` in a cookie asks for N generated jobs: the speed budget needs a long queue (task 13.2).
+  http.get('*/api/v1/jobs', ({ request, cookies }) => {
+    const n = Number(cookies['mock-rows'] ?? 0);
+    if (n > 0 && !new URL(request.url).searchParams.has('custody'))
+      return HttpResponse.json({
+        items: Array.from({ length: n }, (_, i) =>
+          job(300 + i, { id: uuid(60_000 + i), ref: `JOB-2026-${String(900_000 + i)}`, state: 'active' }),
+        ),
+        next_cursor: null,
+      });
+    return undefined;
+  }),
   http.get('*/api/v1/jobs', ({ request }) => {
     const q = new URL(request.url).searchParams;
     const state = q.get('state');

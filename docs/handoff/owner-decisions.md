@@ -35,3 +35,10 @@ Each item is something the plan or the contract leaves open that only the owner 
 
 - The contract forbids the portal to call `POST /auth/challenges`, yet registration needs its `challenge_id` and gap G-11 says the portal starts it. I built the form so that the agent types the challenge id and never the code; the portal does not call the challenge operations.
 - **Decision for you:** either allow the portal one call to start the challenge (the backend agent must confirm it is safe and rate-limited), or keep registration in the customer's own app and make this form a lookup only. Until you decide, registration here needs an id that the portal cannot produce.
+
+## D6 Script budget: 220KB is not met yet (task 13.2)
+
+- **Measured** (gzip, first-load scripts in the page's own HTML, the mock service worker left out): the lightest signed-in pages are about 240KB, most pages 245–265KB, Work, Approvals and the form and list settings up to about 300KB, Reports about 365KB (recharts) and the map pages about 510KB (maplibre). The sign-in page alone is 233KB: react-dom (70KB) and the Next runtime (44KB) are already half of the card's 220KB.
+- **What the test does:** `tests/e2e/budget.spec.ts` holds every route to the ceiling it has now (265, 310, 380 and 560KB by class) and prints how far each one is from 220KB. It is a regression guard, not the card's number, because meeting 220KB needs a product decision, not a fix.
+- **Decision for you:** to reach 220KB on ordinary pages the portal would have to drop or replace one or more of: zod with react-hook-form (about 23KB), translations loaded per route instead of per page (about 15KB), or the Radix pieces on the shell (about 20KB). Say which, or accept the ceilings above.
+- Also measured and passing: a queue of 200 rows scrolls with no long task over 200ms; a visible queue asks once per 15 seconds and a hidden tab asks not at all.
