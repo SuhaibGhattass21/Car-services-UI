@@ -38,3 +38,19 @@ export const claimStep = (c: {
 /** The terms as recorded, untouched. Empty or whitespace-only terms count as none. */
 export const termsOf = (w: { terms?: string | null } | undefined | null) =>
   w?.terms?.trim() ? w.terms : null;
+
+export const LOW_SCORE = 2;
+
+/**
+ * What the ratings say, counted apart: answered, waiting (invited and not answered), and the average of the answers.
+ * An average with no answers is not a number, and one with invitations still open is provisional (R-24).
+ */
+export function ratingSummary(surveys: { score?: number | null; responded?: string | null }[]) {
+  const answered = surveys.filter((s) => s.responded && typeof s.score === 'number');
+  const waiting = surveys.length - answered.length;
+  const average =
+    answered.length === 0 ? null : answered.reduce((n, s) => n + (s.score as number), 0) / answered.length;
+  return { answered: answered.length, waiting, average, provisional: waiting > 0 };
+}
+
+export const isLow = (s: { score?: number | null }) => typeof s.score === 'number' && s.score <= LOW_SCORE;

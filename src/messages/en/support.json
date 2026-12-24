@@ -118,5 +118,26 @@
     "ref": "Claim",
     "pick": "Choose",
     "noCase": "Choose the support case this claim belongs to."
+  },
+  "ratings": {
+    "title": "Ratings",
+    "help": "What customers said after a job.",
+    "answers": "Answers",
+    "waiting": "Invited, not answered",
+    "average": "Average score",
+    "noRate": "No rate yet: no answers",
+    "provisional": "Provisional: some invitations are still open",
+    "final": "Final",
+    "score": "Score",
+    "comment": "Comment",
+    "job": "Job",
+    "invited": "Invited",
+    "noComment": "No comment",
+    "unanswered": "Not answered yet",
+    "low": "Low score",
+    "openCase": "Open a case",
+    "empty": "No invitation sent yet.",
+    "table": "Ratings",
+    "outOf": "out of 5"
   }
 }

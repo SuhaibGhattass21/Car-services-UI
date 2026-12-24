@@ -95,7 +95,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 10.3 Contact log
 - [x] 10.4 Support cases
 - [x] 10.5 Warranty and claims
-- [ ] 10.6 Ratings
+- [x] 10.6 Ratings
 
 ## 11 People
 

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
 import { formatDate } from '@/shared/lib/time';
@@ -34,11 +35,16 @@ import { kinds, mayAssess, mayClose, mayOpen, mayResolve, queueOrder } from '../
 
 const states = ['open', 'review', 'resolved', 'closed'] as const;
 
-function Open({ onClose }: { onClose: () => void }) {
+function Open({ onClose, job }: { onClose: () => void; job?: string }) {
   const t = useTranslations('support');
   const toast = useToast();
   const open = useOpenCase();
-  const [v, setV] = useState({ kind: 'complaint' as SupportCase['kind'], summary: '', job: '', vehicle: '' });
+  const [v, setV] = useState({
+    kind: 'complaint' as SupportCase['kind'],
+    summary: '',
+    job: job ?? '',
+    vehicle: '',
+  });
   const [customer, setCustomer] = useState<string | null>(null);
   return (
     <Decision
@@ -99,7 +105,8 @@ export function SupportPage() {
     { key: 'state', label: t('state'), options: states.map((s) => ({ value: s, label: t(`states.${s}`) })) },
   ]);
   const query = useQuery(casesQuery(state.filters.state as SupportCase['state'] | undefined, state.key));
-  const [adding, setAdding] = useState(false);
+  const fromRating = useSearchParams().get('job') ?? undefined;
+  const [adding, setAdding] = useState(!!fromRating);
   const ordered = query.data
     ? { ...query, data: { ...query.data, items: queueOrder(query.data.items) } }
     : query;
@@ -134,7 +141,7 @@ export function SupportPage() {
         label={t('table')}
         empty={t('empty')}
       />
-      {adding && <Open onClose={() => setAdding(false)} />}
+      {adding && <Open job={fromRating} onClose={() => setAdding(false)} />}
     </div>
   );
 }

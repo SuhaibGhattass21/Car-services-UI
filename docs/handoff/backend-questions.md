@@ -525,3 +525,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a way for the Manager to read a claim they must decide, a `GET /warranties?job=` (or the lines of a job) so a job's terms can be shown without a typed id, and whether `decide` with `accept` creates the corrective job or only links one.
 
 **Answer:**
+
+## Q66 Ratings: the average is computed in the browser, and the case link (task 10.6)
+
+- **Contract today:** `GET /surveys` returns each invitation with an optional `score` and `responded`; there is no aggregate, no "answers" count and no filter by date or score.
+- **Portal behaviour:** the page counts answered and still-waiting invitations from the rows it reads and shows their average, labelled provisional while any invitation is open and with no figure when nothing is answered (R-24). This is a display of a rating, not money, but it is the only figure the portal works out itself, over the first 500 surveys. A score of 2 or less offers "Open a case", which goes to `/support?job=<id>` and opens the case form with that job filled.
+- **Please give** an aggregate read (`/surveys/summary` with answered, waiting, average and the period), so the portal can stop counting; and date and score filters.
+
+**Answer:**

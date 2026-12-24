@@ -148,3 +148,11 @@ export const useDecideClaim = (c: C) =>
       unwrap(api.POST('/claims/{id}/decide', { params: { path: { id: c.id }, header: guard(c, h) }, body })),
     { refresh: [supportKeys.all] },
   );
+
+export type Survey = RecordOf<'survey'>;
+export const surveysQuery = (key?: string) =>
+  queryOptions({
+    queryKey: [...supportKeys.all, 'surveys', key ?? ''] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/surveys', { params: { query: { limit: 500 } }, signal })),
+    refetchInterval: poll.queue,
+  });

@@ -48,3 +48,23 @@ test('who may record terms, open a claim and decide it', () => {
   expect(mayDecideClaim(['Manager'])).toBe(true);
   expect(mayDecideClaim(['CS'])).toBe(false);
 });
+
+import { isLow, ratingSummary } from './rules';
+
+test('unanswered invitations are counted apart from scores', () => {
+  const r = ratingSummary([{ score: 5, responded: 'x' }, { score: 3, responded: 'y' }, {}, {}]);
+  expect([r.answered, r.waiting, r.average, r.provisional]).toEqual([2, 2, 4, true]);
+});
+
+test('no answers means no average, and nothing waiting means it is final', () => {
+  expect(ratingSummary([{}, {}]).average).toBeNull();
+  expect(ratingSummary([]).average).toBeNull();
+  const done = ratingSummary([{ score: 4, responded: 'x' }]);
+  expect([done.average, done.provisional]).toEqual([4, false]);
+});
+
+test('a low score is two or less', () => {
+  expect(isLow({ score: 2 })).toBe(true);
+  expect(isLow({ score: 3 })).toBe(false);
+  expect(isLow({})).toBe(false);
+});

@@ -79,7 +79,21 @@ const warranty = {
   ends: '2027-12-01T00:00:00Z',
   exclusions: 'Tyres',
 };
+const survey = (n: number, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id: uuid(39_000 + n),
+  job: uuid(20_000 + n),
+  invited: '2026-12-15T09:00:00Z',
+  ...over,
+});
+export const surveyList = [
+  survey(1, { score: 5, comments: 'Quick and clear', responded: '2026-12-16T09:00:00Z' }),
+  survey(2, { score: 1, comments: 'Waited too long', responded: '2026-12-16T10:00:00Z' }),
+  survey(3),
+  survey(4),
+];
 export const supportMock = [
+  http.get('*/api/v1/surveys', () => HttpResponse.json({ items: surveyList, next_cursor: null })),
   http.get('*/api/v1/warranties/:id', () => HttpResponse.json(warranty)),
   http.get('*/api/v1/warranties', () => HttpResponse.json({ items: [warranty], next_cursor: null })),
   http.get('*/api/v1/claims/:id', ({ params }) => {
