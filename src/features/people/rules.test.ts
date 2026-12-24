@@ -127,3 +127,40 @@ test('a leave request touches the planned and active shifts of that person that 
   expect(mayDecide(['Manager'])).toBe(true);
   expect(mayDecide(['HR'])).toBe(false);
 });
+
+import {
+  canVerify,
+  expiryFirst,
+  groupBy,
+  isExpired,
+  mayEvaluate,
+  mayManageTraining,
+  provisionalPeriod,
+} from './rules';
+
+test('trainings are listed with the soonest expiry first, no-expiry last, expired ones kept', () => {
+  const rows = [{ id: 'c' }, { id: 'a', expires: '2026-01-01' }, { id: 'b', expires: '2027-01-01' }];
+  expect(expiryFirst(rows).map((r) => r.id)).toEqual(['a', 'b', 'c']);
+  expect(isExpired({ state: 'verified', expires: '2026-01-01' }, Date.parse('2026-06-01'))).toBe(true);
+  expect(isExpired({ state: 'expired' }, 0)).toBe(true);
+  expect(isExpired({ state: 'verified', expires: '2027-01-01' }, Date.parse('2026-06-01'))).toBe(false);
+});
+
+test('verification needs a completed training with proof', () => {
+  expect(canVerify({ state: 'completed', proof: 'p' })).toBe(true);
+  expect(canVerify({ state: 'completed' })).toBe(false);
+  expect(canVerify({ state: 'assigned', proof: 'p' })).toBe(false);
+  expect(mayManageTraining(['HR'])).toBe(true);
+  expect(mayEvaluate(['Manager'])).toBe(true);
+});
+
+test('grouping keeps each key once, and an open period is provisional', () => {
+  expect(
+    groupBy([{ s: 'a' }, { s: 'b' }, { s: 'a' }], (x) => x.s).map((g) => [g.key, g.items.length]),
+  ).toEqual([
+    ['a', 2],
+    ['b', 1],
+  ]);
+  expect(provisionalPeriod({ ends: '2026-12-31' }, '2026-12-24')).toBe(true);
+  expect(provisionalPeriod({ ends: '2026-12-01' }, '2026-12-24')).toBe(false);
+});

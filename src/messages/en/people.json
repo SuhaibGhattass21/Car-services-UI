@@ -137,5 +137,63 @@
     "approved": "Leave approved",
     "rejected": "Leave rejected",
     "shift": "{from} to {to}"
+  },
+  "training": {
+    "title": "Training and certificates",
+    "help": "Skills that are proven and still valid.",
+    "empty": "No training recorded.",
+    "byPerson": "By person",
+    "bySkill": "By skill",
+    "view": "Group by",
+    "person": "Person",
+    "skill": "Skill",
+    "category": "Kind",
+    "categories": {
+      "onboarding": "Onboarding",
+      "training": "Training",
+      "certificate": "Certificate",
+      "qualification": "Qualification"
+    },
+    "state": "State",
+    "states": {
+      "assigned": "Assigned",
+      "completed": "Completed",
+      "verified": "Verified",
+      "expired": "Expired"
+    },
+    "expires": "Expires",
+    "completed": "Completed",
+    "trainer": "Trainer",
+    "proof": "Proof",
+    "noProof": "No proof attached",
+    "add": "Add a record",
+    "addTitle": "Add a training record",
+    "added": "Record added",
+    "verify": "Verify",
+    "verifyTitle": "Verify this against its proof?",
+    "verifyHelp": "The proof and the expiry are checked. Without proof it is refused.",
+    "verified": "Training verified",
+    "needsProof": "Attach the proof before verifying.",
+    "expiredNote": "Expired. It stays in the history.",
+    "noExpiry": "No expiry",
+    "upload": "Proof file"
+  },
+  "evaluations": {
+    "title": "Evaluations",
+    "help": "The measured count is kept apart from the manager’s words.",
+    "empty": "No evaluation yet.",
+    "new": "Write an evaluation",
+    "newTitle": "Write an evaluation",
+    "person": "Person",
+    "starts": "Period from",
+    "ends": "Period until",
+    "comments": "The manager’s words",
+    "measured": "Measured tasks",
+    "measuredHelp": "Counted by the system from the period’s work.",
+    "provisional": "Provisional: the period is still open",
+    "final": "Final",
+    "written": "Evaluation saved",
+    "by": "By",
+    "words": "Manager’s words"
   }
 }

@@ -26,6 +26,8 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/people/roster', as: ['HR'] },
   { path: '/people/attendance', as: ['Manager'] },
   { path: '/people/leave', as: ['Manager'] },
+  { path: '/people/training', as: ['HR'] },
+  { path: '/people/evaluations', as: ['Manager'] },
   { path: '/people/00000000-0000-4000-8000-000000000200', as: ['HR'] },
   { path: '/support/claims', as: ['CS'] },
   { path: '/support/claims/00000000-0000-4000-8000-000000038101', as: ['CS'] },

@@ -103,7 +103,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 11.2 Roster
 - [x] 11.3 Attendance review
 - [x] 11.4 Leave
-- [ ] 11.5 Training and evaluation
+- [x] 11.5 Training and evaluation
 - [ ] 11.6 My time
 
 ## 12 Money out and reports

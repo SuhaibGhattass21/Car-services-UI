@@ -252,6 +252,8 @@ export const exceptions: { match: RegExp; roles: Role[] }[] = [
   { match: /^\/work-orders\/[^/]+\/feedback$/, roles: ['Workshop', 'Technical', 'OpsManager', 'Ops', 'SA'] },
   // Provider warranties are recorded by Technical as well as Customer Service (task 10.5).
   { match: /^\/support\/warranties$/, roles: ['CS', 'Technical'] },
+  // Evaluations are the Manager's; HR reads them (task 11.5).
+  { match: /^\/people\/evaluations$/, roles: ['Manager', 'HR'] },
 ];
 
 /** A path with no menu item (for example /account) is open to every signed-in person. */

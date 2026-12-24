@@ -86,7 +86,72 @@ const pendingLeave = () => [
     state: 'pending',
   },
 ];
+export const trainingIds = {
+  expired: '00000000-0000-4000-8000-000000044001',
+  noProof: '00000000-0000-4000-8000-000000044002',
+  ready: '00000000-0000-4000-8000-000000044003',
+};
+const trainings = [
+  {
+    ...stamp,
+    id: trainingIds.ready,
+    staff: listed[0]!.id,
+    category: 'certificate',
+    skill: 'Brake systems',
+    completed: '2026-06-01T00:00:00Z',
+    expires: '2028-06-01T00:00:00Z',
+    proof: '00000000-0000-4000-8000-000000044900',
+    state: 'completed',
+  },
+  {
+    ...stamp,
+    id: trainingIds.noProof,
+    staff: listed[1]!.id,
+    category: 'training',
+    skill: 'Dispatch basics',
+    completed: '2026-09-01T00:00:00Z',
+    state: 'completed',
+  },
+  {
+    ...stamp,
+    id: trainingIds.expired,
+    staff: listed[0]!.id,
+    category: 'certificate',
+    skill: 'First aid',
+    completed: '2023-01-01T00:00:00Z',
+    expires: '2025-01-01T00:00:00Z',
+    proof: '00000000-0000-4000-8000-000000044901',
+    state: 'expired',
+  },
+];
+const evaluations = () => [
+  {
+    ...stamp,
+    id: '00000000-0000-4000-8000-000000044101',
+    staff: listed[0]!.id,
+    reviewer: listed[1]!.id,
+    starts: '2026-10-01',
+    ends: '2026-10-31',
+    task_count: 42,
+    comments: 'Careful and fast.',
+  },
+  {
+    ...stamp,
+    id: '00000000-0000-4000-8000-000000044102',
+    staff: listed[1]!.id,
+    reviewer: listed[0]!.id,
+    starts: '2026-12-01',
+    ends: '2099-12-31',
+    task_count: 7,
+    comments: 'Good start.',
+  },
+];
 export const peopleMock = [
+  http.get('*/api/v1/trainings', () => HttpResponse.json({ items: trainings, next_cursor: null })),
+  http.post('*/api/v1/trainings/:id/verify', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/trainings', () => receipt('00000000-0000-4000-8000-000000044999')),
+  http.get('*/api/v1/evaluations', () => HttpResponse.json({ items: evaluations(), next_cursor: null })),
+  http.post('*/api/v1/evaluations', () => receipt('00000000-0000-4000-8000-000000044998')),
   http.get('*/api/v1/leave-requests/:id', ({ params }) => {
     const l = pendingLeave().find((x) => x.id === params.id);
     return l ? HttpResponse.json(l) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });

@@ -84,3 +84,25 @@ export const touchedShifts = <S extends { staff: string; starts: string; ends: s
   );
 
 export const mayDecide = (roles: string[]) => roles.includes('Manager');
+
+/** Expiry first: those that expire soonest (or already have) come first; ones with no expiry last. Expired stay in the list. */
+export function expiryFirst<T extends { expires?: string | null }>(items: T[]) {
+  return [...items].sort((a, b) => (a.expires ?? '9999').localeCompare(b.expires ?? '9999'));
+}
+export const isExpired = (t: { state: string; expires?: string | null }, now: number) =>
+  t.state === 'expired' || (!!t.expires && new Date(t.expires).getTime() < now);
+
+export const groupBy = <T>(items: T[], key: (t: T) => string) => {
+  const m = new Map<string, T[]>();
+  for (const i of items) m.set(key(i), [...(m.get(key(i)) ?? []), i]);
+  return [...m].map(([k, v]) => ({ key: k, items: v }));
+};
+
+/** A training can be verified only once completed and with proof attached; the server checks the proof itself. */
+export const canVerify = (t: { state: string; proof?: string | null }) =>
+  t.state === 'completed' && !!t.proof;
+export const mayManageTraining = (roles: string[]) => roles.includes('HR');
+export const mayEvaluate = (roles: string[]) => roles.includes('Manager');
+
+/** An evaluation whose period has not ended yet shows a figure that can still grow: provisional (R-24). */
+export const provisionalPeriod = (e: { ends: string }, today: string) => e.ends >= today;

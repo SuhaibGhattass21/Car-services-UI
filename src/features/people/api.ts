@@ -130,3 +130,48 @@ export const useDecideLeave = (l: Pick<Leave, 'id' | 'version'>) =>
       ),
     { refresh: [peopleKeys.all, ['tasks']] },
   );
+
+export type Training = RecordOf<'training'>;
+export type Evaluation = RecordOf<'evaluation'>;
+export const trainingsQuery = () =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'trainings'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/trainings', { params: { query: { limit: 500 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export interface NewTraining {
+  staff: string;
+  category: Training['category'];
+  skill: string;
+  trainer?: string;
+  completed?: string;
+  expires?: string;
+  proof?: string;
+}
+export const useAddTraining = () =>
+  useCommand(
+    (body: NewTraining, headers) => unwrap(api.POST('/trainings', { params: { header: headers }, body })),
+    { refresh: [peopleKeys.all] },
+  );
+export const useVerifyTraining = (t: Pick<Training, 'id' | 'version'>) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(
+        api.POST('/trainings/{id}/verify', {
+          params: { path: { id: t.id }, header: { ...headers, ...ifMatch(t.version) } },
+        }),
+      ),
+    { refresh: [peopleKeys.all] },
+  );
+export const evaluationsQuery = () =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'evaluations'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/evaluations', { params: { query: { limit: 300 } }, signal })),
+    retry: false,
+  });
+export const useWriteEvaluation = () =>
+  useCommand(
+    (body: { staff: string; starts: string; ends: string; comments: string }, headers) =>
+      unwrap(api.POST('/evaluations', { params: { header: headers }, body })),
+    { refresh: [peopleKeys.all] },
+  );

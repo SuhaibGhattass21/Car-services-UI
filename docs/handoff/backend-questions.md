@@ -565,3 +565,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a leave read for the Manager (their own team), and whether `decide` returns or creates the reassignment tasks, so the page can link to them.
 
 **Answer:**
+
+## Q71 Training and evaluations: proof, expiry and the measured count (task 11.5)
+
+- **Contract today:** `POST /trainings/{id}/verify` "checks proof and expiry" but the refusal codes are not named; expiry moves a training to `expired` by some rule the portal cannot see; `evaluation.task_count` is read-only ("measured throughput") and `POST /evaluations` takes only the period and comments. `GET /trainings` is HR only while the Manager is listed for the page.
+- **Portal behaviour:** training is grouped by person or by skill, soonest expiry first, expired records kept with the note "stays in the history". Verify is offered only for a completed record with proof and says why when it is not (the server also refuses). An evaluation shows the measured count and the manager's words in separate blocks, labelled provisional while its period is open (R-24); the portal never counts tasks. The Manager reads trainings only if the server allows it.
+- **Please give** the refusal codes for verification, a read of trainings for the Manager's own team, and the rule that moves a record to `expired` (a date, a job, or both).
+
+**Answer:**

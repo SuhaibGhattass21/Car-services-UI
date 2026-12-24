@@ -8,6 +8,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: 'line',
+  // Pages are served by one production server shared by every worker; give each assertion time to see its page.
+  expect: { timeout: 15_000 },
   use: { baseURL: `http://localhost:${port}`, trace: 'on-first-retry' },
   webServer: {
     command: `pnpm build && pnpm start -p ${port}`,
