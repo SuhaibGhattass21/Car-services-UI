@@ -7,6 +7,7 @@ import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
 import arPage from './ar/page.json';
 import arPickers from './ar/pickers.json';
+import arPortal from './ar/portal.json';
 import arProblems from './ar/problems.json';
 import arQueue from './ar/queue.json';
 import arRecord from './ar/record.json';
@@ -19,6 +20,7 @@ import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
 import enPage from './en/page.json';
 import enPickers from './en/pickers.json';
+import enPortal from './en/portal.json';
 import enProblems from './en/problems.json';
 import enQueue from './en/queue.json';
 import enRecord from './en/record.json';
@@ -33,6 +35,7 @@ const en = {
   identity: enIdentity,
   page: enPage,
   pickers: enPickers,
+  portal: enPortal,
   problems: enProblems,
   queue: enQueue,
   record: enRecord,
@@ -47,6 +50,7 @@ const ar: typeof en = {
   identity: arIdentity,
   page: arPage,
   pickers: arPickers,
+  portal: arPortal,
   problems: arProblems,
   queue: arQueue,
   record: arRecord,

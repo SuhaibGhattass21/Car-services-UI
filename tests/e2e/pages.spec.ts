@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 import { asRole, expectHealthy, looks, setLook } from './helpers';
 
 /** Every route of the portal, once, with a role that may open it. A new page adds one line here. */
-const pages: { path: string; as: string[] }[] = [{ path: '/identity', as: ['SA'] }];
+const pages: { path: string; as: string[] }[] = [
+  { path: '/identity', as: ['SA'] },
+  { path: '/', as: ['SA'] },
+];
 
 for (const { path, as } of pages)
   for (const look of looks)
@@ -25,4 +28,10 @@ test('the theme is light until the person chooses, and the logo follows it', asy
   await setLook(page, baseURL!, { locale: 'en', theme: 'system' });
   await page.reload();
   await expect(wordmark).toHaveCSS('fill', 'rgb(234, 242, 248)');
+});
+
+test('signed out goes to sign-in and remembers where it was going', async ({ page, baseURL }) => {
+  await asRole(page, baseURL!, 'none');
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/sign-in\?next=%2F$/);
 });
