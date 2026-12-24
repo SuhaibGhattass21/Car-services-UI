@@ -28,7 +28,109 @@ const all = [
   payment(3, { transaction_ref: 'ip-same ' }),
   payment(4, { state: 'verified', method: 'cash', transaction_ref: undefined, proof: undefined }),
 ];
+export const invoiceIds = { draft: uuid(41_001), issued: uuid(41_002), revised: uuid(41_003) };
+const invoice = (id: string, over: Record<string, unknown> = {}) => ({
+  issued: undefined as string | undefined,
+  ...stamp,
+  id,
+  ref: `INV-${id.slice(-4)}`,
+  revision: 1,
+  job: uuid(20_001),
+  currency: 'EGP',
+  discount: 0,
+  taxes: 0,
+  total: 150_000,
+  state: 'draft',
+  ...over,
+});
+const invoices = [
+  invoice(invoiceIds.draft),
+  invoice(invoiceIds.issued, { state: 'issued', issued: '2026-12-21T09:00:00Z' }),
+  invoice(invoiceIds.revised, {
+    state: 'issued',
+    revision: 2,
+    previous: invoiceIds.issued,
+    discount: 10_000,
+    total: 140_000,
+    issued: '2026-12-22T09:00:00Z',
+  }),
+];
+const invLine = (n: number, inv: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id: uuid(42_000 + n),
+  invoice: inv,
+  description: `Line ${n}`,
+  qty: 1,
+  price: 100_000,
+  discount: 0,
+  total: 100_000,
+  ...over,
+});
+const invLines = [
+  invLine(1, invoiceIds.issued, { quote_line: uuid(9_001), total: 100_000 }),
+  invLine(2, invoiceIds.issued, { component: uuid(9_002), description: 'Call-out', total: 50_000 }),
+  invLine(3, invoiceIds.revised, { quote_line: uuid(9_001), total: 90_000 }),
+  invLine(4, invoiceIds.revised, { component: uuid(9_002), description: 'Call-out', total: 50_000 }),
+];
+const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
 export const billingMock = [
+  http.get('*/api/v1/invoices/:id/summary', ({ params }) => {
+    const i = invoices.find((x) => x.id === params.id);
+    if (!i) return HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+    return HttpResponse.json({
+      id: i.id,
+      ref: i.ref,
+      job: i.job,
+      revision: i.revision,
+      issued: i.issued,
+      currency: 'EGP',
+      discount: i.discount,
+      taxes: i.taxes,
+      total: i.total,
+      state: i.state,
+      paid: 50_000,
+      outstanding: i.total - 50_000,
+      lines: invLines
+        .filter((l) => l.invoice === i.id)
+        .map(({ id, description, qty, price, discount, total }) => ({
+          id,
+          description,
+          qty,
+          price,
+          discount,
+          total,
+        })),
+    });
+  }),
+  http.get('*/api/v1/invoices/:id/receipt', ({ params }) =>
+    HttpResponse.json({
+      id: params.id,
+      ref: 'R',
+      revision: 1,
+      total: 150_000,
+      currency: 'EGP',
+      payments: [{ payment: uuid(17_004), method: 'cash', amount: 50_000, verified: '2026-12-21T10:00:00Z' }],
+    }),
+  ),
+  http.get('*/api/v1/invoices/:id', ({ params }) => {
+    const i = invoices.find((x) => x.id === params.id);
+    return i ? HttpResponse.json(i) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/invoices', ({ request }) => {
+    const q = new URL(request.url).searchParams;
+    return HttpResponse.json({
+      items: invoices.filter(
+        (i) => (!q.get('state') || i.state === q.get('state')) && (!q.get('job') || i.job === q.get('job')),
+      ),
+      next_cursor: null,
+    });
+  }),
+  http.get('*/api/v1/invoice-lines', ({ request }) => {
+    const inv = new URL(request.url).searchParams.get('invoice');
+    return HttpResponse.json({ items: invLines.filter((l) => !inv || l.invoice === inv), next_cursor: null });
+  }),
+  http.post('*/api/v1/jobs/:id/invoices', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/invoices/:id/issue', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/payments', ({ request }) => {
     const state = new URL(request.url).searchParams.get('state');
     return HttpResponse.json({ items: all.filter((p) => !state || p.state === state), next_cursor: null });

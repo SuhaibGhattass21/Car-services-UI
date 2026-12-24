@@ -32,7 +32,7 @@ export function Sidebar({ collapsed: initial }: { collapsed: boolean }) {
   return (
     <aside
       className={cn(
-        'sticky top-0 flex h-dvh shrink-0 flex-col bg-nav text-nav-ink transition-[width] duration-(--move) ease-brand',
+        'sticky top-0 flex h-dvh shrink-0 flex-col bg-nav text-nav-ink transition-[width] duration-(--move) ease-brand print:hidden',
         collapsed ? 'w-[72px]' : 'w-[248px]',
       )}
     >

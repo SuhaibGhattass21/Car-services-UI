@@ -43,3 +43,88 @@ export const useVerifyPayment = (p: Pick<Payment, 'id' | 'version'>) =>
       ),
     { refresh: [paymentKeys.all, ['requests']] },
   );
+
+export type Invoice = RecordOf<'invoice'>;
+export type InvoiceLine = RecordOf<'invoice_line'>;
+export const invoiceKeys = { all: ['invoices'] as const };
+
+export const invoicesQuery = (filters: { job?: string; state?: Invoice['state'] } = {}, key?: string) =>
+  queryOptions({
+    queryKey: [...invoiceKeys.all, 'list', key ?? JSON.stringify(filters)] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/invoices', { params: { query: { ...filters, limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const invoiceQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...invoiceKeys.all, id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/invoices/{id}', { params: { path: { id } }, signal })),
+  });
+export const invoiceLinesQuery = (invoice?: string) =>
+  queryOptions({
+    queryKey: [...invoiceKeys.all, 'lines', invoice ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/invoice-lines', { params: { query: { invoice, limit: 500 } }, signal })),
+  });
+/** Customer-safe: reference, revision, lines as billed, paid and outstanding as the server worked them out. */
+export const summaryQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...invoiceKeys.all, id, 'summary'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/invoices/{id}/summary', { params: { path: { id } }, signal })),
+  });
+export const receiptQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...invoiceKeys.all, id, 'receipt'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/invoices/{id}/receipt', { params: { path: { id } }, signal })),
+    retry: false,
+  });
+
+export const useCreateInvoice = (job: string) =>
+  useCommand(
+    (
+      body: { previous?: string; source_lines: string[]; fee_components: string[]; reason?: string },
+      headers,
+    ) => unwrap(api.POST('/jobs/{id}/invoices', { params: { path: { id: job }, header: headers }, body })),
+    { refresh: [invoiceKeys.all] },
+  );
+export const useIssueInvoice = (i: Pick<Invoice, 'id' | 'version'>) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(
+        api.POST('/invoices/{id}/issue', {
+          params: { path: { id: i.id }, header: { ...headers, ...ifMatch(i.version) } },
+        }),
+      ),
+    { refresh: [invoiceKeys.all, paymentKeys.all] },
+  );
+
+/** Charges a job may invoice: the lines of an accepted quotation and the components of an accepted offer. */
+export const chargeSourcesQuery = (job: string) =>
+  queryOptions({
+    queryKey: ['invoices', 'sources', job] as const,
+    queryFn: async ({ signal }) => {
+      const { request } = await unwrap(api.GET('/jobs/{id}', { params: { path: { id: job } }, signal }));
+      const quotes = await unwrap(
+        api.GET('/quotations', { params: { query: { job, state: 'accepted', limit: 20 } }, signal }),
+      );
+      const lines = (
+        await Promise.all(
+          quotes.items.map((q) =>
+            unwrap(api.GET('/quote-lines', { params: { query: { quote: q.id, limit: 200 } }, signal })),
+          ),
+        )
+      ).flatMap((p) => p.items);
+      const offers = await unwrap(
+        api.GET('/fee-offers', { params: { query: { request, state: 'accepted', limit: 20 } }, signal }),
+      );
+      const components = (
+        await Promise.all(
+          offers.items.map((o) =>
+            unwrap(api.GET('/fee-components', { params: { query: { offer: o.id, limit: 200 } }, signal })),
+          ),
+        )
+      ).flatMap((p) => p.items);
+      return { lines, components };
+    },
+    retry: false,
+  });

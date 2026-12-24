@@ -381,3 +381,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** how Technical and Operations record their consent to a conditional release, a read of the report for QCManager, and whether `route` can be called before `decide`.
 
 **Answer:**
+
+## Q48 Invoices: sources of charges, numbers, and the printed page (task 7.3)
+
+- **Contract today:** `POST /jobs/{id}/invoices` takes `source_lines` (quote lines) and `fee_components`; there is no read of "charges not yet invoiced", and the invoice's `total`, `discount` and `taxes` come only after saving. `GET /invoices/{id}/summary` is listed for Customer and Finance; `receipt` likewise.
+- **Portal behaviour:** the Money tab lists the lines of accepted quotations of the job and the components of accepted fee offers of its request, and disables any already on an invoice that is not `superseded` (read from `GET /invoice-lines`). The portal never computes a total: the draft's figures come back from the server. A correction sends `previous` with the old invoice's charges and a reason; the page shows the difference by comparing the two versions' stored figures. The print page uses `summary` and `receipt` only, so it carries no cost, margin or internal note.
+- **Please give** a read of un-invoiced approved charges per job (so the portal need not join quotes, offers and invoice lines), whether a correction may change the charge selection (today the portal re-sends the same), the `invoice.tax` rule, and whether `summary`'s `lines` include the discount per line.
+
+**Answer:**

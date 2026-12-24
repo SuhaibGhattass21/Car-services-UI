@@ -21,7 +21,7 @@ export function Topbar() {
   const signOut = useSignOut();
   const item = itemFor(path);
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas px-6 print:hidden">
       <p className="truncate text-lg font-semibold">{item ? t(`items.${item.id}`) : c('appName')}</p>
       <div className="flex items-center gap-2">
         <LanguageToggle />

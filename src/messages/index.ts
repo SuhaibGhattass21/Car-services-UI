@@ -18,6 +18,7 @@ import arFleet from './ar/fleet.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
 import arIntake from './ar/intake.json';
+import arInvoices from './ar/invoices.json';
 import arJobs from './ar/jobs.json';
 import arMap from './ar/map.json';
 import arNav from './ar/nav.json';
@@ -58,6 +59,7 @@ import enFleet from './en/fleet.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
 import enIntake from './en/intake.json';
+import enInvoices from './en/invoices.json';
 import enJobs from './en/jobs.json';
 import enMap from './en/map.json';
 import enNav from './en/nav.json';
@@ -100,6 +102,7 @@ const en = {
   form: enForm,
   identity: enIdentity,
   intake: enIntake,
+  invoices: enInvoices,
   jobs: enJobs,
   map: enMap,
   nav: enNav,
@@ -142,6 +145,7 @@ const ar: typeof en = {
   form: arForm,
   identity: arIdentity,
   intake: arIntake,
+  invoices: arInvoices,
   jobs: arJobs,
   map: arMap,
   nav: arNav,

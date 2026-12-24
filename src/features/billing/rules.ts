@@ -1,3 +1,4 @@
+import { diffValues } from '@/shared/lib/diff';
 import type { Payment } from './api';
 
 /** Other payments that quote the same transaction reference. Finance sees the warning and decides (R-18). */
@@ -19,3 +20,29 @@ export const paymentComplete = (p: {
   transaction_ref?: string;
   proof?: string;
 }) => p.method === 'cash' || (!!p.transaction_ref?.trim() && !!p.proof);
+
+/** Which charges are already on an invoice that still stands (not replaced). They cannot be picked again. */
+export function invoiced(
+  lines: { invoice: string; quote_line?: string; component?: string }[],
+  invoices: { id: string; state: string }[],
+) {
+  const live = new Set(invoices.filter((i) => i.state !== 'superseded').map((i) => i.id));
+  const taken = new Set<string>();
+  for (const l of lines)
+    if (live.has(l.invoice)) [l.quote_line, l.component].forEach((id) => id && taken.add(id));
+  return taken;
+}
+
+/** What differs between two versions of an invoice: totals and lines by description. Used to show a correction's effect. */
+export function invoiceDifference(
+  before: { discount: number; taxes: number; total: number; lines: { description: string; total: number }[] },
+  now: { discount: number; taxes: number; total: number; lines: { description: string; total: number }[] },
+) {
+  const flat = (x: typeof before) => ({
+    discount: x.discount,
+    taxes: x.taxes,
+    total: x.total,
+    ...Object.fromEntries(x.lines.map((l) => [`line:${l.description}`, l.total])),
+  });
+  return diffValues(flat(before), flat(now));
+}

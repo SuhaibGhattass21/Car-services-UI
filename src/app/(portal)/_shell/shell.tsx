@@ -18,14 +18,14 @@ export function Shell({ collapsed, children }: { collapsed: boolean; children: R
     <div className="flex min-h-dvh">
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-surface focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-surface focus:p-3 print:hidden"
       >
         {t('skip')}
       </a>
       <Sidebar collapsed={collapsed} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
-        <div id="content" className="mx-auto w-full max-w-7xl flex-1 p-6">
+        <div id="content" className="mx-auto w-full max-w-7xl flex-1 p-6 print:max-w-none print:p-0">
           {mayOpen(path, session) ? children : <Denied />}
         </div>
       </div>

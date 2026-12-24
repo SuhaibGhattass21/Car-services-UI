@@ -18,3 +18,44 @@ test('InstaPay needs a reference and proof, cash needs neither', () => {
   expect(paymentComplete({ method: 'instapay', proof: 'a1' })).toBe(false);
   expect(paymentComplete({ method: 'instapay', transaction_ref: 'x', proof: 'a1' })).toBe(true);
 });
+
+import { invoiceDifference, invoiced } from './rules';
+
+test('charges on an invoice that still stands cannot be picked again, a replaced invoice frees them', () => {
+  const lines = [
+    { invoice: 'i1', quote_line: 'q1' },
+    { invoice: 'i1', component: 'c1' },
+    { invoice: 'old', quote_line: 'q2' },
+  ];
+  const taken = invoiced(lines, [
+    { id: 'i1', state: 'issued' },
+    { id: 'old', state: 'superseded' },
+  ]);
+  expect([...taken].sort()).toEqual(['c1', 'q1']);
+});
+
+test('a correction shows what changed: totals and lines by description', () => {
+  const a = {
+    discount: 0,
+    taxes: 0,
+    total: 1500,
+    lines: [
+      { description: 'Pads', total: 1000 },
+      { description: 'Labour', total: 500 },
+    ],
+  };
+  const b = {
+    discount: 100,
+    taxes: 0,
+    total: 1300,
+    lines: [
+      { description: 'Pads', total: 800 },
+      { description: 'Labour', total: 500 },
+    ],
+  };
+  expect(invoiceDifference(a, b)).toEqual([
+    { path: 'discount', before: 0, now: 100 },
+    { path: 'line:Pads', before: 1000, now: 800 },
+    { path: 'total', before: 1500, now: 1300 },
+  ]);
+});

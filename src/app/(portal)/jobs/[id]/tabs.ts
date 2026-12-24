@@ -17,7 +17,7 @@ export const jobTabs: JobTab[] = [
   { id: 'quotes', path: '/quotes', roles: ['Finance', 'Technical', 'Ops', 'Proc'], built: true },
   { id: 'parts', path: '/parts', roles: ['Proc', 'Technical', 'Ops'], built: false },
   { id: 'custody', path: '/custody', roles: ['Ops', 'CS'], built: false },
-  { id: 'money', path: '/money', roles: ['Finance'], built: false },
+  { id: 'money', path: '/money', roles: ['Finance'], built: true },
 ];
 
 export const tabsFor = (roles: string[], opts: { includeUnbuilt?: boolean } = {}) =>
