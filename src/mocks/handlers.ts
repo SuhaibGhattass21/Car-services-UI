@@ -10,6 +10,7 @@ import { feesMock } from './fees';
 import { files } from './files';
 import { jobsMock } from './jobs';
 import { journeyMock } from './journey';
+import { peopleMock } from './people';
 import { pickers } from './pickers';
 import { supportMock } from './support';
 import { tasksMock } from './tasks';
@@ -46,6 +47,7 @@ export const handlers: RequestHandler[] = [
   ...custodyMock,
   ...customersMock,
   ...supportMock,
+  ...peopleMock,
   ...workshopMock,
   ...procurementMock,
 ];

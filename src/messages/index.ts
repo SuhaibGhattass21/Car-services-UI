@@ -26,6 +26,7 @@ import arMap from './ar/map.json';
 import arNav from './ar/nav.json';
 import arPage from './ar/page.json';
 import arPeopleAccess from './ar/people-access.json';
+import arPeople from './ar/people.json';
 import arPickers from './ar/pickers.json';
 import arPortal from './ar/portal.json';
 import arProblems from './ar/problems.json';
@@ -72,6 +73,7 @@ import enMap from './en/map.json';
 import enNav from './en/nav.json';
 import enPage from './en/page.json';
 import enPeopleAccess from './en/people-access.json';
+import enPeople from './en/people.json';
 import enPickers from './en/pickers.json';
 import enPortal from './en/portal.json';
 import enProblems from './en/problems.json';
@@ -120,6 +122,7 @@ const en = {
   nav: enNav,
   page: enPage,
   peopleAccess: enPeopleAccess,
+  people: enPeople,
   pickers: enPickers,
   portal: enPortal,
   problems: enProblems,
@@ -168,6 +171,7 @@ const ar: typeof en = {
   nav: arNav,
   page: arPage,
   peopleAccess: arPeopleAccess,
+  people: arPeople,
   pickers: arPickers,
   portal: arPortal,
   problems: arProblems,

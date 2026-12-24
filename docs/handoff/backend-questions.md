@@ -533,3 +533,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** an aggregate read (`/surveys/summary` with answered, waiting, average and the period), so the portal can stop counting; and date and score filters.
 
 **Answer:**
+
+## Q67 Personnel: training and shifts on the page, and the staff phone (task 11.1)
+
+- **Contract today:** the personnel page of the card lists "post, manager, period, training and shifts", but `/staff/**` carries none of the training or shift data (those belong to 11.2 roster and 11.5 training), and the staff record includes `phone`. `GET /staff` filters by department and manager only (no employment type).
+- **Portal behaviour:** the list is filtered by department by the server and by employment type on the client. The detail page shows the record (post, manager, period, phone) and says pay is not kept here; training and shifts will be linked from their own pages when those exist. No field for pay exists anywhere. The phone appears on the detail page only, never in the list, a URL or storage (R-23). Suspension says what follows (signed out, assignments cleared, claimed tasks requeued) and needs a reason.
+- **Please give** an employment filter and a per-person training and shift read (or confirm they stay on their own pages), and whether suspending also revokes the linked login's roles.
+
+**Answer:**
