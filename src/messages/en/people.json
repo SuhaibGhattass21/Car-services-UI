@@ -107,5 +107,35 @@
     "select": "Select {name}",
     "reviewDone": "Review done",
     "noShift": "No shift found"
+  },
+  "leave": {
+    "title": "Leave",
+    "help": "Each request beside the shifts it touches.",
+    "empty": "No request in this state.",
+    "state": "State",
+    "states": {
+      "pending": "Waiting for a decision",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "person": "Person",
+    "from": "From",
+    "until": "Until",
+    "category": "Kind",
+    "why": "Reason given",
+    "touches": "Planned shifts it touches",
+    "touchesNone": "It touches no planned shift.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveTitle": "Approve this leave?",
+    "rejectTitle": "Reject this leave?",
+    "reasonOptional": "Note",
+    "reasonRequired": "Reason for rejecting",
+    "reassign": "These shifts must be reassigned once the leave is approved:",
+    "reassignNone": "No planned work needs to be reassigned.",
+    "approved": "Leave approved",
+    "rejected": "Leave rejected",
+    "shift": "{from} to {to}"
   }
 }

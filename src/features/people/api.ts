@@ -111,3 +111,22 @@ export const useReview = () =>
       ),
     { refresh: [peopleKeys.all] },
   );
+
+export const leaveRequestsQuery = (state?: Leave['state']) =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'leave-requests', state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/leave-requests', { params: { query: { state, limit: 300 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const useDecideLeave = (l: Pick<Leave, 'id' | 'version'>) =>
+  useCommand(
+    (body: { decision: 'approve' | 'reject'; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/leave-requests/{id}/decide', {
+          params: { path: { id: l.id }, header: { ...headers, ...ifMatch(l.version) } },
+          body,
+        }),
+      ),
+    { refresh: [peopleKeys.all, ['tasks']] },
+  );

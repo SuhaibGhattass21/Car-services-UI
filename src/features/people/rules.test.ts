@@ -112,3 +112,18 @@ test('the tally names those that failed', () => {
   expect(t.approved).toEqual(['Mona']);
   expect(t.failed).toEqual([{ name: 'Omar', ok: false, why: 'Not your report' }]);
 });
+
+import { mayDecide, touchedShifts } from './rules';
+
+test('a leave request touches the planned and active shifts of that person that overlap it', () => {
+  const leave = { staff: 'a', starts: '2026-12-22T00:00:00Z', ends: '2026-12-23T00:00:00Z' };
+  const shifts = [
+    { staff: 'a', starts: '2026-12-22T08:00:00Z', ends: '2026-12-22T16:00:00Z', state: 'planned' },
+    { staff: 'a', starts: '2026-12-22T08:00:00Z', ends: '2026-12-22T16:00:00Z', state: 'cancelled' },
+    { staff: 'b', starts: '2026-12-22T08:00:00Z', ends: '2026-12-22T16:00:00Z', state: 'planned' },
+    { staff: 'a', starts: '2026-12-25T08:00:00Z', ends: '2026-12-25T16:00:00Z', state: 'planned' },
+  ];
+  expect(touchedShifts(shifts, leave)).toHaveLength(1);
+  expect(mayDecide(['Manager'])).toBe(true);
+  expect(mayDecide(['HR'])).toBe(false);
+});

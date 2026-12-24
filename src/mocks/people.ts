@@ -61,28 +61,60 @@ const attendance = () => {
     rec(attendanceIds.refused, s[0]!.id, 8.9, 17.1, 'submitted'),
   ];
 };
+export const leaveIds = {
+  touching: '00000000-0000-4000-8000-000000042201',
+  clear: '00000000-0000-4000-8000-000000042202',
+};
+const pendingLeave = () => [
+  {
+    ...stamp,
+    id: leaveIds.touching,
+    staff: listed[0]!.id,
+    starts: at(day(), 0),
+    ends: at(plus(1), 0),
+    category: 'annual',
+    reason: 'Family visit',
+    state: 'pending',
+  },
+  {
+    ...stamp,
+    id: leaveIds.clear,
+    staff: listed[1]!.id,
+    starts: at(plus(10), 0),
+    ends: at(plus(11), 0),
+    category: 'sick',
+    state: 'pending',
+  },
+];
 export const peopleMock = [
+  http.get('*/api/v1/leave-requests/:id', ({ params }) => {
+    const l = pendingLeave().find((x) => x.id === params.id);
+    return l ? HttpResponse.json(l) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.post('*/api/v1/leave-requests/:id/decide', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/attendance', ({ request }) => {
     const st = new URL(request.url).searchParams.get('state');
     return HttpResponse.json({ items: attendance().filter((a) => !st || a.state === st), next_cursor: null });
   }),
   http.post('*/api/v1/attendance/:id/review', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/shifts', () => HttpResponse.json({ items: shifts(), next_cursor: null })),
-  http.get('*/api/v1/leave-requests', () =>
-    HttpResponse.json({
-      items: [
-        {
-          ...stamp,
-          id: '00000000-0000-4000-8000-000000042101',
-          staff: leaveStaff,
-          starts: at(plus(1), 0),
-          ends: at(plus(2), 0),
-          category: 'annual',
-          state: 'approved',
-        },
-      ],
-      next_cursor: null,
-    }),
+  http.get('*/api/v1/leave-requests', ({ request }) =>
+    new URL(request.url).searchParams.get('state') === 'pending'
+      ? HttpResponse.json({ items: pendingLeave(), next_cursor: null })
+      : HttpResponse.json({
+          items: [
+            {
+              ...stamp,
+              id: '00000000-0000-4000-8000-000000042101',
+              staff: leaveStaff,
+              starts: at(plus(1), 0),
+              ends: at(plus(2), 0),
+              category: 'annual',
+              state: 'approved',
+            },
+          ],
+          next_cursor: null,
+        }),
   ),
   http.post('*/api/v1/shifts/:id/cancel', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/shifts', () => receipt('00000000-0000-4000-8000-000000042900')),

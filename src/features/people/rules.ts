@@ -73,3 +73,14 @@ export const mayReview = (roles: string[]) => roles.includes('Manager');
 export function tally(results: { name: string; ok: boolean; why?: string }[]) {
   return { approved: results.filter((r) => r.ok).map((r) => r.name), failed: results.filter((r) => !r.ok) };
 }
+
+/** The planned work a leave request touches: this person's shifts that overlap it and have not been cancelled or finished. */
+export const touchedShifts = <S extends { staff: string; starts: string; ends: string; state: string }>(
+  shifts: S[],
+  leave: { staff: string; starts: string; ends: string },
+) =>
+  shifts.filter(
+    (s) => s.staff === leave.staff && ['planned', 'active'].includes(s.state) && overlaps(s, leave),
+  );
+
+export const mayDecide = (roles: string[]) => roles.includes('Manager');

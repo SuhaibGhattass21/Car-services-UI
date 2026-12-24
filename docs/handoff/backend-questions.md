@@ -557,3 +557,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** whether `GET /attendance` is already limited to the Manager's team, whether "clean" has a tolerance the portal should apply, and the refusal code for a record that is not the Manager's.
 
 **Answer:**
+
+## Q70 Leave: who reads requests, and what reassignment is (task 11.4)
+
+- **Contract today:** `GET /leave-requests` and its record are listed for "Employee" only, though the Manager decides; `decide` "rechecks active assignments and notifies the manager" but returns only a receipt, so the page cannot tell which work moved.
+- **Portal behaviour:** the page lists requests by state (pending first) beside the planned and active shifts of that person that overlap the request (a date overlap read from `GET /shifts`). Approving shows those shifts as "must be reassigned" before the command; rejecting needs a reason. The page does not reassign anything itself.
+- **Please give** a leave read for the Manager (their own team), and whether `decide` returns or creates the reassignment tasks, so the page can link to them.
+
+**Answer:**
