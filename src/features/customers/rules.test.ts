@@ -33,3 +33,26 @@ test('an id is a uuid', () => {
   expect(isId('00000000-0000-4000-8000-000000000001')).toBe(true);
   expect(isId('abc')).toBe(false);
 });
+
+import { historyOf, mayRegisterVehicle, mayTransfer, mayWriteNotes, plateAsTyped } from './rules';
+
+test('CS registers a car, the Super Admin transfers it, Technical writes its notes', () => {
+  expect(mayRegisterVehicle(['CS'])).toBe(true);
+  expect(mayTransfer(['SA'])).toBe(true);
+  expect(mayTransfer(['CS'])).toBe(false);
+  expect(mayWriteNotes(['Technical'])).toBe(true);
+  expect(mayWriteNotes(['CS'])).toBe(false);
+});
+
+test('a plate keeps what was typed, with its spaces tidied', () => {
+  expect(plateAsTyped('  س  ط  ع   4821 ')).toBe('س ط ع 4821');
+});
+
+test('the history lists the newest ownership first', () => {
+  expect(
+    historyOf([
+      { starts: '2025-01-01', id: 'a' },
+      { starts: '2026-06-01', id: 'b' },
+    ]).map((o) => o.id),
+  ).toEqual(['b', 'a']);
+});

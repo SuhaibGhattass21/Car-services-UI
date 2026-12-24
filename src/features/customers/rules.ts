@@ -14,3 +14,15 @@ export const openJobs = <J extends { state: string }>(items: J[]) =>
 /** Only the ownerships that have not ended. */
 export const currentCars = <O extends { ends?: string | null }>(items: O[], now: number) =>
   items.filter((o) => !o.ends || new Date(o.ends).getTime() > now);
+
+export const mayRegisterVehicle = (roles: string[]) => roles.includes('CS');
+export const mayTransfer = (roles: string[]) => roles.includes('SA');
+export const mayWriteNotes = (roles: string[]) => roles.includes('Technical');
+export const mayReadOwners = (roles: string[]) => roles.includes('CS') || roles.includes('SA');
+
+/** A plate as the person typed it, with the digits made Latin and spaces collapsed. The server normalises it for real. */
+export const plateAsTyped = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+/** The ownership history, newest first. The one without an end date is the present owner and is marked by the page. */
+export const historyOf = <O extends { starts: string }>(items: O[]) =>
+  [...items].sort((a, b) => b.starts.localeCompare(a.starts));

@@ -71,3 +71,85 @@ export const useDeactivate = (c: Pick<Customer, 'id' | 'version'>) =>
       ),
     { refresh: [customerKeys.all] },
   );
+
+export type Vehicle = RecordOf<'vehicle'>;
+export type Ownership = RecordOf<'ownership'>;
+export interface VehicleFilters {
+  make?: string;
+  model?: string;
+  color?: string;
+}
+export const vehiclesQuery = (f: VehicleFilters = {}) =>
+  queryOptions({
+    queryKey: [...customerKeys.all, 'vehicles', f] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/vehicles', { params: { query: { ...f, limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const vehicleQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...customerKeys.all, 'vehicle', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/vehicles/{id}', { params: { path: { id } }, signal })),
+  });
+/** Notes and VIN of a car: their own request, for assigned technical staff only. */
+export const technicalQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...customerKeys.all, 'vehicle', id, 'technical'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/vehicles/{id}/technical', { params: { path: { id } }, signal })),
+    retry: false,
+  });
+export const vehicleOwnershipsQuery = (vehicle: string) =>
+  queryOptions({
+    queryKey: [...customerKeys.all, 'vehicle', vehicle, 'ownerships'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/ownerships', { params: { query: { vehicle, limit: 100 } }, signal })),
+    retry: false,
+  });
+export const vehicleJobsQuery = (vehicle: string) =>
+  queryOptions({
+    queryKey: [...customerKeys.all, 'vehicle', vehicle, 'jobs'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/jobs', { params: { query: { vehicle, limit: 100 } }, signal })),
+    retry: false,
+  });
+
+export interface NewVehicle {
+  make: string;
+  model: string;
+  model_year: number;
+  plate: string;
+  color?: string;
+  vin?: string;
+  mileage?: number;
+  declaration: boolean;
+  customer_id?: string;
+}
+export const useRegisterVehicle = () =>
+  useCommand(
+    (body: NewVehicle, headers) => unwrap(api.POST('/vehicles', { params: { header: headers }, body })),
+    {
+      refresh: [customerKeys.all],
+    },
+  );
+export const useWriteNotes = (v: Pick<Vehicle, 'id' | 'version'>) =>
+  useCommand(
+    (body: { notes?: string; mileage?: number }, headers) =>
+      unwrap(
+        api.PATCH('/vehicles/{id}', {
+          params: { path: { id: v.id }, header: { ...headers, ...ifMatch(v.version) } },
+          body,
+        }),
+      ),
+    { refresh: [customerKeys.all] },
+  );
+export const useTransfer = (v: Pick<Vehicle, 'id' | 'version'>) =>
+  useCommand(
+    (body: { new_customer: string; consent: string; shared_jobs: string[]; effective_at: string }, headers) =>
+      unwrap(
+        api.POST('/vehicles/{id}/transfer', {
+          params: { path: { id: v.id }, header: { ...headers, ...ifMatch(v.version) } },
+          body,
+        }),
+      ),
+    { refresh: [customerKeys.all] },
+  );

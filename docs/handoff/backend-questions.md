@@ -493,3 +493,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the supported way for an agent to start a registration challenge (an operation the portal may call, or the confirmation that the id is produced elsewhere), a read of reviews for the deactivation case, and the last contacts of a customer (the contact log is task 10.3; this page links nothing to it yet).
 
 **Answer:**
+
+## Q62 Vehicles: duplicate plates, model labels and the transfer's shared jobs (task 10.2)
+
+- **Contract today:** `POST /vehicles` "returns duplicate without revealing owner" but not how (a 409 problem, or a receipt with a flag); no operation lists the ownership reviews it opens; `GET /vehicles` filters by make, model, colour only (G-10: no plate search); `POST /vehicles/{id}/transfer` needs `consent` as an asset and `shared_jobs`; `PATCH /vehicles/{id}` is Customer/Technical only.
+- **Portal behaviour:** a duplicate is read as a 409 with code `plate_exists` and shown as "already registered, an ownership review has been opened, the present owner is not shown" (nothing else is read). The list names only the make (the model needs its make as parent). Transfer asks for the new owner, the previous owner's consent file, the effective time and which of the car's jobs move with it; earlier jobs keep their `owner`, which the page prints as the owner at the time. Technical notes and VIN load only from `/vehicles/{id}/technical` on request, for Technical.
+- **Please give** the duplicate answer's exact shape and where its review appears, a plate lookup (so CS can find a car by plate), and whether `shared_jobs` may include closed jobs.
+
+**Answer:**
