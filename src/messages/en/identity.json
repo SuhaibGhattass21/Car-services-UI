@@ -127,5 +127,35 @@
     "video": "Engine sound",
     "pdf": "Tow receipt"
   },
-  "evidenceTitle": "Evidence"
+  "evidenceTitle": "Evidence",
+  "formsDemo": {
+    "submit": "Save form",
+    "readBack": "As answered",
+    "none": "Fill in the form to see it read back.",
+    "smoke": {
+      "en": "Is there smoke?",
+      "ar": "هل يوجد دخان؟"
+    },
+    "where": {
+      "en": "Where does it come from?",
+      "ar": "من أين يخرج؟"
+    },
+    "hood": {
+      "en": "Under the hood",
+      "ar": "من الكبوت"
+    },
+    "exhaust": {
+      "en": "Exhaust",
+      "ar": "العادم"
+    },
+    "km": {
+      "en": "Odometer (km)",
+      "ar": "عداد المسافة (كم)"
+    },
+    "brakes": {
+      "en": "Do the brakes hold?",
+      "ar": "هل الفرامل تعمل؟"
+    }
+  },
+  "formsTitle": "Dynamic form"
 }

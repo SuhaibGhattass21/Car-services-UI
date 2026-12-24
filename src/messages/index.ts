@@ -1,6 +1,7 @@
 // One JSON file per feature and locale. Add the import and the key in both objects.
 import arCommon from './ar/common.json';
 import arDecision from './ar/decision.json';
+import arDynamic from './ar/dynamic.json';
 import arEvidence from './ar/evidence.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
@@ -11,6 +12,7 @@ import arRecord from './ar/record.json';
 import arStates from './ar/states.json';
 import enCommon from './en/common.json';
 import enDecision from './en/decision.json';
+import enDynamic from './en/dynamic.json';
 import enEvidence from './en/evidence.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
@@ -23,6 +25,7 @@ import enStates from './en/states.json';
 const en = {
   common: enCommon,
   decision: enDecision,
+  dynamic: enDynamic,
   evidence: enEvidence,
   form: enForm,
   identity: enIdentity,
@@ -35,6 +38,7 @@ const en = {
 const ar: typeof en = {
   common: arCommon,
   decision: arDecision,
+  dynamic: arDynamic,
   evidence: arEvidence,
   form: arForm,
   identity: arIdentity,

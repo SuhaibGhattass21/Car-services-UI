@@ -127,5 +127,35 @@
     "video": "صوت المحرك",
     "pdf": "إيصال السحب"
   },
-  "evidenceTitle": "الأدلة"
+  "evidenceTitle": "الأدلة",
+  "formsDemo": {
+    "submit": "حفظ النموذج",
+    "readBack": "كما تمت الإجابة",
+    "none": "املأ النموذج لتراه مقروءًا هنا.",
+    "smoke": {
+      "en": "Is there smoke?",
+      "ar": "هل يوجد دخان؟"
+    },
+    "where": {
+      "en": "Where does it come from?",
+      "ar": "من أين يخرج؟"
+    },
+    "hood": {
+      "en": "Under the hood",
+      "ar": "من الكبوت"
+    },
+    "exhaust": {
+      "en": "Exhaust",
+      "ar": "العادم"
+    },
+    "km": {
+      "en": "Odometer (km)",
+      "ar": "عداد المسافة (كم)"
+    },
+    "brakes": {
+      "en": "Do the brakes hold?",
+      "ar": "هل الفرامل تعمل؟"
+    }
+  },
+  "formsTitle": "النموذج الديناميكي"
 }

@@ -59,3 +59,27 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please say** which operation returns the allowed types and size for a given `purpose`, and how often the portal may poll `GET /files/{id}/status` (it uses every 1.5 seconds until `clean` or `rejected`) and for how long.
 
 **Answer:**
+
+## Q8 Shape of `question.options` and of numeric answers (task 1.9)
+
+- **Contract today:** `options:j?` with no shape; `answer.value` is `{value}` for text, number, boolean, date.
+- **Portal assumption:** `options` is a list of `{ code, label_en, label_ar }` (a plain string is also read as code and label). A `number` answer is a JSON number. A `boolean` is `true` or `false`. A `date` is `YYYY-MM-DD`.
+- **Please confirm or give** the exact shapes, and whether `number` may carry a decimal string for precision.
+
+**Answer:**
+
+## Q9 Condition operators and the `note` on an answer (task 1.9)
+
+- **Contract today:** gap G-14 lists no operators; `answers[]` allows `note:t?`.
+- **Portal behaviour:** supports `eq`, `ne`, `in`; any other operator shows the question. A condition on a question with no answer yet hides the question until it is answered. The form does not offer a `note` yet.
+- **Please give** the full list of operators the templates use, and say whether a `note` is expected for `unknown` and `na` answers.
+
+**Answer:**
+
+## Q10 Media type of a photo answer (task 1.9)
+
+- **Contract today:** a photo answer is `{asset_ids}` only.
+- **Portal behaviour:** reading answers back needs each asset's media type to choose between an image, a video or a document. Nothing in the answer says which.
+- **Please add** the media type to what `GET /answers` returns, or tell us which call returns it for a list of asset ids.
+
+**Answer:**

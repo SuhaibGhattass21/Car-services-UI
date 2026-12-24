@@ -1,0 +1,13 @@
+{
+  "unknown": "Unknown",
+  "na": "Not applicable",
+  "critical": "Critical",
+  "yes": "Yes",
+  "no": "No",
+  "lat": "Latitude",
+  "lon": "Longitude",
+  "address": "Address",
+  "photos": "{count, plural, one {# photo} other {# photos}}",
+  "notAnswered": "No answer",
+  "revision": "Questions as they were when this was answered"
+}
