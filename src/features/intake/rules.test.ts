@@ -57,3 +57,28 @@ test('a request can be cancelled only before it is confirmed', () => {
   for (const s of ['submitted', 'review', 'fees', 'held']) expect(canCancelRequest(s)).toBe(true);
   for (const s of ['confirmed', 'declined', 'cancelled']) expect(canCancelRequest(s)).toBe(false);
 });
+
+import { cairoSlot, dayList } from './rules';
+
+test('a visit is listed under its Cairo day and hour, across the clock change', () => {
+  // Egypt moves its clocks forward at midnight on 2026-04-24: 22:30Z on the 23rd is 01:30 on the 24th (+03:00).
+  expect(cairoSlot('2026-04-23T22:30:00Z')).toEqual({ day: '2026-04-24', hour: 1, time: '01:30' });
+  // The evening before the change it is still +02:00.
+  expect(cairoSlot('2026-04-23T21:30:00Z')).toEqual({ day: '2026-04-23', hour: 23, time: '23:30' });
+  // In winter 10:30Z is 12:30 Cairo.
+  expect(cairoSlot('2026-12-20T10:30:00Z')).toEqual({ day: '2026-12-20', hour: 12, time: '12:30' });
+});
+
+test('the day list groups by hour and uses the confirmed time when there is one', () => {
+  const visits = [
+    { id: 'a', requested: '2026-12-20T08:10:00Z', confirmed: '2026-12-20T09:40:00Z' },
+    { id: 'b', requested: '2026-12-20T07:55:00Z' },
+    { id: 'c', requested: '2026-12-20T07:05:00Z' },
+    { id: 'd', requested: '2026-12-21T07:05:00Z' },
+  ];
+  const list = dayList(visits, '2026-12-20');
+  expect(list.map((h) => [h.hour, h.items.map((v) => v.id)])).toEqual([
+    [9, ['c', 'b']],
+    [11, ['a']],
+  ]);
+});

@@ -72,3 +72,32 @@ export function reviewAction(
 
 /** Cancel exists only while the request can still move to cancelled: before dispatch or pickup. */
 export const canCancelRequest = (state: string) => canMove('request', state as 'submitted', 'cancelled');
+
+import { utcToCairo } from '@/shared/lib/time';
+
+/** The visit's own time: confirmed if there is one, otherwise what was asked for. */
+export const visitTime = (a: { confirmed?: string | null; requested: string }) => a.confirmed ?? a.requested;
+
+/** Cairo day and hour of an instant, so the day list stays right across the clock change (Egypt moves its clocks). */
+export function cairoSlot(iso: string) {
+  const local = utcToCairo(iso); // YYYY-MM-DDTHH:mm
+  return { day: local.slice(0, 10), hour: Number(local.slice(11, 13)), time: local.slice(11, 16) };
+}
+
+/** Visits of one day, grouped by hour, earliest first. */
+export function dayList<A extends { confirmed?: string | null; requested: string }>(
+  visits: A[],
+  day: string,
+) {
+  const hours = new Map<number, A[]>();
+  for (const v of visits) {
+    const s = cairoSlot(visitTime(v));
+    if (s.day === day) hours.set(s.hour, [...(hours.get(s.hour) ?? []), v]);
+  }
+  return [...hours.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([hour, items]) => ({
+      hour,
+      items: items.sort((x, y) => visitTime(x).localeCompare(visitTime(y))),
+    }));
+}

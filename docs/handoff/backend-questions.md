@@ -261,3 +261,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give:** a way for a Cashier to find the request (a public reference lookup, or a payment-by-reference form), the proof's media type on the payment, a server-side duplicate flag on the payment (so the warning does not depend on the page loaded), and what `POST /requests/{id}/confirm` returns (the job id) so the portal can open the job directly.
 
 **Answer:**
+
+## Q33 Scheduled requests: duplicate warning, service forms, and what `related` holds (task 4.6)
+
+- **Contract today:** `POST /requests` "warns on suspected duplicate" without saying how. There is no `answers` input on it, and a service's intake form can only be found through `GET /services` or `GET /templates`, both SA only (G-07). `Receipt` has an optional `related` list.
+- **Portal assumption:** a request is always created; ids in the receipt's `related` are shown as "A similar request may already exist" with links, and do not block. Service forms are **not wired**: `DynamicForm` is ready (task 1.9) but nothing tells CS which template belongs to a chosen service. Times are chosen and shown in Cairo time and sent as UTC.
+- **Please give:** the duplicate warning's exact shape, a way for CS to read a service's intake form (the template id on the public service reference, or `GET /requests/{id}/items` returning `form_template`), and capacity rules (what makes `capacity` `unavailable`).
+
+**Answer:**

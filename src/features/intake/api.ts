@@ -220,3 +220,88 @@ export const useConfirm = (r: Versioned) =>
       unwrap(api.POST('/requests/{id}/confirm', { params: { ...on(r), header: guard(r, headers) } })),
     { refresh: [requestKeys.all, ['jobs']] },
   );
+
+export type Appointment = RecordOf<'appointment'>;
+export const appointmentKeys = { all: ['appointments'] as const };
+
+export const appointmentsQuery = () =>
+  queryOptions({
+    queryKey: [...appointmentKeys.all, 'list'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/appointments', { params: { query: { limit: 500 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+
+export interface NewRequest {
+  customer?: string;
+  vehicle: string;
+  service_ids: string[];
+  issue: string;
+  priority: 'emergency' | 'scheduled';
+  method: 'roadside' | 'onsite' | 'pickup' | 'dropoff' | 'tow' | 'undecided';
+  address?: string;
+  lat?: number;
+  lon?: number;
+  preferred_at?: string;
+}
+export const useCreateRequest = () =>
+  useCommand(
+    (body: NewRequest, headers) =>
+      unwrap(api.POST('/requests', { params: { header: headers }, body: body as never })),
+    {
+      refresh: [requestKeys.all],
+    },
+  );
+
+export const useBookVisit = () =>
+  useCommand(
+    (
+      input: {
+        request: string;
+        method: 'pickup' | 'dropoff' | 'onsite';
+        requested: string;
+        location: string;
+      },
+      headers,
+    ) => {
+      const { request, ...body } = input;
+      return unwrap(
+        api.POST('/requests/{id}/appointments', { params: { path: { id: request }, header: headers }, body }),
+      );
+    },
+    { refresh: [appointmentKeys.all] },
+  );
+
+type Visit = Pick<Appointment, 'id' | 'version'>;
+const visitHeaders = (a: Visit, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(a.version) });
+export const useConfirmVisit = (a: Visit) =>
+  useCommand(
+    (body: { confirmed: string; assigned?: string }, headers) =>
+      unwrap(
+        api.POST('/appointments/{id}/confirm', {
+          params: { path: { id: a.id }, header: visitHeaders(a, headers) },
+          body,
+        }),
+      ),
+    { refresh: [appointmentKeys.all] },
+  );
+export const useRescheduleVisit = (a: Visit) =>
+  useCommand(
+    (body: { requested: string; reason: string }, headers) =>
+      unwrap(
+        api.POST('/appointments/{id}/reschedule', {
+          params: { path: { id: a.id }, header: visitHeaders(a, headers) },
+          body,
+        }),
+      ),
+    { refresh: [appointmentKeys.all] },
+  );
+export const useCompleteVisit = (a: Visit) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(
+        api.POST('/appointments/{id}/complete', {
+          params: { path: { id: a.id }, header: visitHeaders(a, headers) },
+        }),
+      ),
+    { refresh: [appointmentKeys.all] },
+  );
