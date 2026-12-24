@@ -229,3 +229,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm** the family names, whether `preference` and the six answers may be omitted, what `verify-contact` returns, and whether a duplicate plate or phone is reported (and how) so the agent can be told.
 
 **Answer:**
+
+## Q29 Reading a request: plate, services, history (task 4.2)
+
+- **Contract today:** `Record_request` holds `vehicle` as an id only; plates come from `GET /vehicles`, which is CS and Technical only. Request items hold `service` ids (services are SA only, G-07). No operation lists a request's history.
+- **Portal behaviour:** the queue shows the plate when the role can read vehicles and otherwise the first 8 characters of the vehicle id; services show the item's `detail` or the service id as a reference. History is built from what the request, its triage and its holds already say (received, contact verified, hold opened and cleared). "Waiting for" comes from the state: submitted and review wait for Operations, fees for the customer, held for Finance (deposit), confirmed has a job.
+- **Please add** the plate (and make and model names) to the request answer for every role that may read requests, the service name to request items, a transition history for a request, and confirm the owners of each state above.
+
+**Answer:**

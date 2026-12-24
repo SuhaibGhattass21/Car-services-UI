@@ -22,6 +22,7 @@ import arProblems from './ar/problems.json';
 import arQueue from './ar/queue.json';
 import arRecord from './ar/record.json';
 import arTasks from './ar/tasks.json';
+import arRequests from './ar/requests.json';
 import arStates from './ar/states.json';
 import enAccess from './en/access.json';
 import enAccount from './en/account.json';
@@ -46,6 +47,7 @@ import enProblems from './en/problems.json';
 import enQueue from './en/queue.json';
 import enRecord from './en/record.json';
 import enTasks from './en/tasks.json';
+import enRequests from './en/requests.json';
 import enStates from './en/states.json';
 
 const en = {
@@ -70,6 +72,7 @@ const en = {
   portal: enPortal,
   problems: enProblems,
   queue: enQueue,
+  requests: enRequests,
   record: enRecord,
   states: enStates,
   tasks: enTasks,
@@ -96,6 +99,7 @@ const ar: typeof en = {
   portal: arPortal,
   problems: arProblems,
   queue: arQueue,
+  requests: arRequests,
   record: arRecord,
   states: arStates,
   tasks: arTasks,
