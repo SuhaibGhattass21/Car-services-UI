@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "required": "This field is required.",
+    "invalid": "This value is not valid.",
+    "money": "Enter an amount in pounds with at most two decimals.",
+    "phone": "Enter a mobile number such as 010 1234 5678.",
+    "date": "Pick a date.",
+    "dateTime": "Pick a date and time in Cairo time."
+  },
+  "optional": "Optional",
+  "choose": "Choose…",
+  "combobox": {
+    "empty": "Nothing matches. Check the spelling.",
+    "more": "Showing the first {count}. Keep typing to narrow the list."
+  },
+  "cairoTime": "Cairo time"
+}

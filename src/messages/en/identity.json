@@ -34,5 +34,41 @@
   "track": "Job track",
   "position": "Live position",
   "loader": "Loader",
-  "logo": "Logo"
+  "logo": "Logo",
+  "forms": "Form controls",
+  "form": {
+    "plate": "Plate",
+    "plateHint": "As written on the car.",
+    "phone": "Phone",
+    "money": "Amount",
+    "moneyHint": "In pounds. Two decimals at most.",
+    "qty": "Quantity",
+    "district": "District",
+    "districtHelp": "Type to search.",
+    "kind": "District (list)",
+    "pay": "Payment",
+    "cash": "Cash",
+    "card": "Card",
+    "transfer": "Transfer",
+    "day": "Date",
+    "at": "Appointment",
+    "atHint": "Cairo time.",
+    "note": "Note",
+    "confirm": "Confirmation",
+    "agree": "The owner agreed",
+    "notify": "Updates",
+    "alerts": "Send customer updates",
+    "districts": {
+      "smouha": "Smouha",
+      "miami": "Miami",
+      "agami": "Agami",
+      "montaza": "Montaza"
+    },
+    "districtHint": {
+      "smouha": "Alexandria East",
+      "miami": "Alexandria East",
+      "agami": "Alexandria West",
+      "montaza": "Alexandria East"
+    }
+  }
 }

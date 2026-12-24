@@ -19,3 +19,38 @@ export function formatAge(iso: string, now: number, locale: Locale) {
   if (Math.abs(minutes) < 60 * 24) return rtf.format(Math.round(minutes / 60), 'hour');
   return rtf.format(Math.round(minutes / 1440), 'day');
 }
+
+const cairoParts = new Intl.DateTimeFormat('en-CA', {
+  ...cairo,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZoneName: 'longOffset',
+});
+
+function cairoOffset(ms: number) {
+  const name = cairoParts.formatToParts(ms).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT+02:00';
+  const m = name.match(/([+-])(\d\d):(\d\d)/);
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60_000 : 0;
+}
+
+/** "2026-04-24T01:30" typed as Cairo wall time -> UTC ISO. Null when it is not a complete date and time.
+ *  A time that happens twice (clocks go back) takes the first; one that never happens (clocks go forward) moves on. */
+export function cairoToUtc(local: string): string | null {
+  const m = local.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/);
+  if (!m) return null;
+  const wall = Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!);
+  if (Number.isNaN(wall)) return null;
+  const offsets = [...new Set([cairoOffset(wall - 43_200_000), cairoOffset(wall + 43_200_000)])];
+  const valid = offsets.map((o) => wall - o).filter((utc) => wall - utc === cairoOffset(utc));
+  return new Date(valid.length ? Math.min(...valid) : wall - Math.min(...offsets)).toISOString();
+}
+
+/** UTC ISO -> "2026-04-24T01:30" in Cairo wall time, what a datetime-local input shows. */
+export function utcToCairo(iso: string): string {
+  const p = Object.fromEntries(cairoParts.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}

@@ -6,7 +6,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 
 - [x] 1.1 Buttons
 - [x] 1.2 Status language
-- [ ] 1.3 Form controls
+- [x] 1.3 Form controls
 - [ ] 1.4 Page states
 - [ ] 1.5 Decisions
 - [ ] 1.6 Queue
