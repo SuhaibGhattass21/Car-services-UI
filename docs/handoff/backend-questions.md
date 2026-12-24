@@ -629,3 +629,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the report and filters on the status (or a `GET /exports` listing my own), so the page need not remember them, and the refusal when an export's permission was lost.
 
 **Answer:**
+
+## Q79 Audit trail: how redaction is marked and who an actor is (task 12.7)
+
+- **Contract today:** `audit_event.before_data` and `after_data` are free JSON, "critical redacted history"; the redaction marker is not described. `actor` is a principal id and `GET /audit-events` filters by it, but a Super Admin picks people from the staff list, which carries the actor id only for staff.
+- **Portal behaviour:** only the fields that differ between before and after are listed; a value that reads `[redacted]`, `***` or a run of bullets is shown as "Hidden" and never guessed at, with the note that the server hides it. The correlation id copies with one click. The person filter picks a staff member and sends their `actor`. The page is read only. Nothing in a hidden value is put in a URL, log or storage (R-23).
+- **Please give** the exact redaction marker (or a `redacted: [paths]` list), a read of principals by name for actors who are not staff (customers), and filters by action and target.
+
+**Answer:**

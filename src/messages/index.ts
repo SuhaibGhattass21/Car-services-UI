@@ -2,6 +2,7 @@
 import arAccess from './ar/access.json';
 import arAccount from './ar/account.json';
 import arApprovals from './ar/approvals.json';
+import arAudit from './ar/audit.json';
 import arAuth from './ar/auth.json';
 import arBilling from './ar/billing.json';
 import arCatalog from './ar/catalog.json';
@@ -51,6 +52,7 @@ import arStates from './ar/states.json';
 import enAccess from './en/access.json';
 import enAccount from './en/account.json';
 import enApprovals from './en/approvals.json';
+import enAudit from './en/audit.json';
 import enAuth from './en/auth.json';
 import enBilling from './en/billing.json';
 import enCatalog from './en/catalog.json';
@@ -102,6 +104,7 @@ const en = {
   access: enAccess,
   account: enAccount,
   approvals: enApprovals,
+  audit: enAudit,
   auth: enAuth,
   billing: enBilling,
   catalog: enCatalog,
@@ -153,6 +156,7 @@ const ar: typeof en = {
   access: arAccess,
   account: arAccount,
   approvals: arApprovals,
+  audit: arAudit,
   auth: arAuth,
   billing: arBilling,
   catalog: arCatalog,
