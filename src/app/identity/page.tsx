@@ -10,6 +10,7 @@ import { Age, Money, Plate, Ref } from '@/shared/ui/data';
 import { HazardFlag, StatusBadge } from '@/shared/ui/status';
 
 import { FormDemo } from './form-demo';
+import { StatesDemo } from './states-demo';
 
 const swatches = [
   'bg-canvas',
@@ -88,6 +89,9 @@ export default async function IdentityPage() {
       </Section>
       <Section title={t('forms')}>
         <FormDemo />
+      </Section>
+      <Section title={t('pageStatesTitle')}>
+        <StatesDemo />
       </Section>
       <Section title={t('data')}>
         <div className="flex flex-wrap items-center gap-4">

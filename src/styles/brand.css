@@ -23,6 +23,14 @@
   stroke-dasharray: 100 100;
   animation: car-line 1.5s var(--ease-brand) infinite;
 }
+/* at rest: the whole line, no motion */
+.car-line-still > path:first-child {
+  display: none;
+}
+.car-line-still > path:last-child {
+  stroke-dasharray: none;
+  animation: none;
+}
 @keyframes car-line {
   from {
     stroke-dashoffset: 100;

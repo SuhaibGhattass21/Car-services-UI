@@ -1,0 +1,16 @@
+{
+  "status": {
+    "0": "We could not reach the server. Check the connection and try again.",
+    "400": "Some of what was sent is not valid. Check the marked fields.",
+    "401": "You were signed out. Sign in again to continue.",
+    "403": "Your role cannot open this.",
+    "404": "Your role cannot open this.",
+    "409": "Someone else changed this at the same time. The latest version is loaded.",
+    "412": "This record changed while you were looking at it. The latest version is loaded.",
+    "422": "A rule is not met yet, so this cannot go ahead.",
+    "429": "Too many requests. Wait a moment and try again.",
+    "500": "Something went wrong on our side. Try again.",
+    "503": "The service is busy. Try again in a moment.",
+    "other": "Something went wrong. Try again."
+  }
+}

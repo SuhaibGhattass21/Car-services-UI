@@ -70,5 +70,12 @@
       "agami": "Alexandria West",
       "montaza": "Alexandria East"
     }
-  }
+  },
+  "pageStates": {
+    "create": "Create request",
+    "empty": "No requests yet. Requests appear here when a customer calls.",
+    "accept": "Accept request",
+    "toast": "Request accepted"
+  },
+  "pageStatesTitle": "Page states"
 }

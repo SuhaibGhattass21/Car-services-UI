@@ -5,6 +5,7 @@ import { MotionConfig } from 'motion/react';
 import { Direction } from 'radix-ui';
 import { type ReactNode, useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
+import { ToastProvider } from '@/shared/ui/toast';
 import { MockGate } from './mock-gate';
 
 const makeClient = () =>
@@ -24,7 +25,9 @@ export function Providers({ dir, children }: { dir: 'rtl' | 'ltr'; children: Rea
     <QueryClientProvider client={client}>
       <Direction.Provider dir={dir}>
         <MotionConfig reducedMotion="user">
-          <MockGate>{children}</MockGate>
+          <ToastProvider>
+            <MockGate>{children}</MockGate>
+          </ToastProvider>
         </MotionConfig>
       </Direction.Provider>
     </QueryClientProvider>

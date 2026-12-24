@@ -1,0 +1,12 @@
+{
+  "loading": "Loading",
+  "updated": "Last updated <age></age>",
+  "retry": "Retry",
+  "reference": "Reference",
+  "failed": "This could not be loaded",
+  "denied": "You do not have access to this",
+  "deniedHelp": "If you need it, ask your manager to check your role.",
+  "notConfigured": "Not configured",
+  "notConfiguredHelp": "This waits for decision <id></id>. Nothing is filled in until it is made.",
+  "close": "Close"
+}
