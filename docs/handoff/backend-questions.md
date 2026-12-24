@@ -549,3 +549,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a leave read for HR and Manager, a date range filter on shifts, and the list of tasks returned by a cancel (in the receipt, or a read by shift).
 
 **Answer:**
+
+## Q69 Attendance review: direct reports and "clean" records (task 11.3)
+
+- **Contract today:** `POST /attendance/{id}/review` "checks direct management relationship" but `GET /attendance` for a Manager returns whatever the server allows; nothing says it is limited to the Manager's own team. "Approve several clean ones" has no definition of clean (OP-06 gives no tolerance).
+- **Portal behaviour:** the page lists submitted records with the shift's planned times beside the check-in and check-out and the difference in whole minutes (no word such as late). "Select all complete records" ticks records that have both times; the Manager may tick others. Approving sends one command per record, one after another, each with its own key; a refused one is named with its reason and not retried. Returning needs a reason. HR reads but has no buttons.
+- **Please give** whether `GET /attendance` is already limited to the Manager's team, whether "clean" has a tolerance the portal should apply, and the refusal code for a record that is not the Manager's.
+
+**Answer:**

@@ -87,3 +87,28 @@ test('approved leave over a planned shift is found; pending or another person is
     ),
   ).toBe(false);
 });
+
+import { complete, mayReview, minutesBetween, tally } from './rules';
+
+test('the difference is in whole minutes, signed, and carries no judgement', () => {
+  expect(minutesBetween('2026-12-22T07:00:00Z', '2026-12-22T07:12:00Z')).toBe(12);
+  expect(minutesBetween('2026-12-22T07:00:00Z', '2026-12-22T06:55:00Z')).toBe(-5);
+  expect(minutesBetween('2026-12-22T07:00:00Z', '2026-12-22T07:00:20Z')).toBe(0);
+});
+
+test('only a submitted record with both times can be approved with others', () => {
+  expect(complete({ state: 'submitted', check_in: 'a', check_out: 'b' })).toBe(true);
+  expect(complete({ state: 'submitted', check_in: 'a' })).toBe(false);
+  expect(complete({ state: 'open', check_in: 'a', check_out: 'b' })).toBe(false);
+  expect(mayReview(['Manager'])).toBe(true);
+  expect(mayReview(['HR'])).toBe(false);
+});
+
+test('the tally names those that failed', () => {
+  const t = tally([
+    { name: 'Mona', ok: true },
+    { name: 'Omar', ok: false, why: 'Not your report' },
+  ]);
+  expect(t.approved).toEqual(['Mona']);
+  expect(t.failed).toEqual([{ name: 'Omar', ok: false, why: 'Not your report' }]);
+});

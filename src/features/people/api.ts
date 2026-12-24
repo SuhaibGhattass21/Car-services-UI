@@ -90,3 +90,24 @@ export const useCancelShift = (s: Pick<Shift, 'id' | 'version'>) =>
       ),
     { refresh: [peopleKeys.all, ['tasks']] },
   );
+
+export type Attendance = RecordOf<'attendance'>;
+export const attendanceQuery = (state?: Attendance['state']) =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'attendance', state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/attendance', { params: { query: { state, limit: 300 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+/** One review command. Its input carries the record, so approving several sends one command each, each with its own key. */
+export const useReview = () =>
+  useCommand(
+    (input: { id: string; version: number; decision: 'approve' | 'return'; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/attendance/{id}/review', {
+          params: { path: { id: input.id }, header: { ...headers, ...ifMatch(input.version) } },
+          body: { decision: input.decision, ...(input.reason ? { reason: input.reason } : {}) },
+        }),
+      ),
+    { refresh: [peopleKeys.all] },
+  );

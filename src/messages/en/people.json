@@ -73,5 +73,39 @@
       "completed": "Completed",
       "cancelled": "Cancelled"
     }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "help": "Planned beside actual. The difference is in minutes and is not judged.",
+    "empty": "No record in this state.",
+    "state": "State",
+    "states": {
+      "open": "Open",
+      "submitted": "Waiting for review",
+      "approved": "Approved",
+      "returned": "Returned"
+    },
+    "person": "Person",
+    "planned": "Planned",
+    "actual": "Actual",
+    "checkIn": "In",
+    "checkOut": "Out",
+    "diff": "Difference",
+    "minutes": "{n} min",
+    "stillOpen": "Not checked out",
+    "selectAll": "Select all complete records",
+    "clear": "Clear the selection",
+    "approveSelected": "Approve the selected",
+    "approved": "Approved: {names}",
+    "failed": "Not approved: {list}",
+    "approve": "Approve",
+    "return": "Return",
+    "returnTitle": "Return this record",
+    "reason": "Reason for returning",
+    "returned": "Record returned",
+    "selected": "{n} selected",
+    "select": "Select {name}",
+    "reviewDone": "Review done",
+    "noShift": "No shift found"
   }
 }

@@ -40,7 +40,33 @@ const shifts = () => [
     state: 'planned',
   },
 ];
+export const attendanceIds = {
+  clean: '00000000-0000-4000-8000-000000043001',
+  open: '00000000-0000-4000-8000-000000043002',
+  refused: '00000000-0000-4000-8000-000000043003',
+};
+const attendance = () => {
+  const s = shifts();
+  const rec = (id: string, shift: string, inH: number, out: number | null, state: string) => ({
+    ...stamp,
+    id,
+    shift,
+    check_in: at(day(), inH),
+    ...(out === null ? {} : { check_out: at(day(), out) }),
+    state,
+  });
+  return [
+    rec(attendanceIds.clean, s[0]!.id, 9.2, 17, 'submitted'),
+    rec(attendanceIds.open, s[1]!.id, 22, null, 'submitted'),
+    rec(attendanceIds.refused, s[0]!.id, 8.9, 17.1, 'submitted'),
+  ];
+};
 export const peopleMock = [
+  http.get('*/api/v1/attendance', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({ items: attendance().filter((a) => !st || a.state === st), next_cursor: null });
+  }),
+  http.post('*/api/v1/attendance/:id/review', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/shifts', () => HttpResponse.json({ items: shifts(), next_cursor: null })),
   http.get('*/api/v1/leave-requests', () =>
     HttpResponse.json({

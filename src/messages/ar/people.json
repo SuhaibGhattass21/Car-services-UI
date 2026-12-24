@@ -73,5 +73,39 @@
       "completed": "منتهية",
       "cancelled": "ملغاة"
     }
+  },
+  "attendance": {
+    "title": "الحضور",
+    "help": "المخطط بجانب الفعلي. الفرق بالدقائق ولا يُحكم عليه.",
+    "empty": "لا يوجد سجل في هذه الحالة.",
+    "state": "الحالة",
+    "states": {
+      "open": "مفتوح",
+      "submitted": "بانتظار المراجعة",
+      "approved": "معتمد",
+      "returned": "أُرجع"
+    },
+    "person": "الشخص",
+    "planned": "المخطط",
+    "actual": "الفعلي",
+    "checkIn": "الدخول",
+    "checkOut": "الخروج",
+    "diff": "الفرق",
+    "minutes": "{n} دقيقة",
+    "stillOpen": "لم يسجّل الخروج",
+    "selectAll": "تحديد كل السجلات المكتملة",
+    "clear": "إلغاء التحديد",
+    "approveSelected": "اعتماد المحدد",
+    "approved": "تم اعتماد: {names}",
+    "failed": "لم يُعتمد: {list}",
+    "approve": "اعتماد",
+    "return": "إرجاع",
+    "returnTitle": "إرجاع هذا السجل",
+    "reason": "سبب الإرجاع",
+    "returned": "تم إرجاع السجل",
+    "selected": "تم تحديد {n}",
+    "select": "تحديد {name}",
+    "reviewDone": "تمت المراجعة",
+    "noShift": "لم يُعثر على المناوبة"
   }
 }

@@ -58,3 +58,18 @@ export const approvedLeaveOver = <L extends { staff: string; starts: string; end
 /** A night shift is one that starts on one Cairo day and ends on the next. */
 export const crossesMidnight = (s: { starts: string; ends: string }, day: (iso: string) => string) =>
   day(s.starts) !== day(s.ends);
+
+/** Whole minutes between a planned time and the actual one: positive is later, negative is earlier. Not judged. */
+export const minutesBetween = (planned: string, actual: string) =>
+  Math.round((new Date(actual).getTime() - new Date(planned).getTime()) / 60_000);
+
+/** A record that can be approved with others: it has both a check-in and a check-out, and is waiting for review. */
+export const complete = (a: { state: string; check_in?: string | null; check_out?: string | null }) =>
+  a.state === 'submitted' && !!a.check_in && !!a.check_out;
+
+export const mayReview = (roles: string[]) => roles.includes('Manager');
+
+/** The outcome of approving several: the people approved, and the people whose command was refused, by name. */
+export function tally(results: { name: string; ok: boolean; why?: string }[]) {
+  return { approved: results.filter((r) => r.ok).map((r) => r.name), failed: results.filter((r) => !r.ok) };
+}
