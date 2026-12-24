@@ -26,6 +26,7 @@ import arPeopleAccess from './ar/people-access.json';
 import arPickers from './ar/pickers.json';
 import arPortal from './ar/portal.json';
 import arProblems from './ar/problems.json';
+import arQuality from './ar/quality.json';
 import arQueue from './ar/queue.json';
 import arQuotes from './ar/quotes.json';
 import arRecord from './ar/record.json';
@@ -65,6 +66,7 @@ import enPeopleAccess from './en/people-access.json';
 import enPickers from './en/pickers.json';
 import enPortal from './en/portal.json';
 import enProblems from './en/problems.json';
+import enQuality from './en/quality.json';
 import enQueue from './en/queue.json';
 import enQuotes from './en/quotes.json';
 import enRecord from './en/record.json';
@@ -106,6 +108,7 @@ const en = {
   pickers: enPickers,
   portal: enPortal,
   problems: enProblems,
+  quality: enQuality,
   queue: enQueue,
   requests: enRequests,
   revisions: enRevisions,
@@ -147,6 +150,7 @@ const ar: typeof en = {
   pickers: arPickers,
   portal: arPortal,
   problems: arProblems,
+  quality: arQuality,
   queue: arQueue,
   requests: arRequests,
   revisions: arRevisions,

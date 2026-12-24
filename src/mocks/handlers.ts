@@ -9,6 +9,7 @@ import { files } from './files';
 import { jobsMock } from './jobs';
 import { pickers } from './pickers';
 import { tasksMock } from './tasks';
+import { qualityMock } from './quality';
 import { quotesMock } from './quotes';
 import { requestsMock } from './requests';
 import { schedulingMock } from './scheduling';
@@ -34,4 +35,5 @@ export const handlers: RequestHandler[] = [
   ...trackingMock,
   ...technicalMock,
   ...quotesMock,
+  ...qualityMock,
 ];

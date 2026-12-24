@@ -365,3 +365,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a way for Operations Manager and Super Admin to reach a work order (a read of `GET /work-orders` for them), confirm that feedback never appears in search, exports, QC notes, notifications or customer text on the server side, and say what "designated Ops" means (a role, or a flag on the person) so the portal can match it.
 
 **Answer:**
+
+## Q46 Quality check: where the criteria come from, and how the form is made (task 7.1)
+
+- **Contract today:** `POST /work-orders/{id}/qc` needs `form:u` (a submission of the QC form), `method`, `items:checks`, `findings`, `evidence`. The QC template id of a work order or service is not readable by QC (templates are SA only except `fields`, which needs the id).
+- **Portal assumption:** the reviewer pastes the QC form template id; its fields are the criteria (one per row, `critical` shown before answering). On sending, the checklist is first saved with `POST /forms` (template, work order, answers: pass/fail as `{value}`, not applicable as `na`) and the receipt id becomes `form`, then the report is recorded. A reviewer who repaired the work gets the server's refusal (assumed code `reviewer_is_repairer`) worded clearly (R-16). Photos per failed row are collected into `evidence`.
+- **Please give** the QC template id on the work order (or a `GET /work-orders/{id}/qc-form`), whether the portal should create the form submission or the server does it from `items`, the refusal code for same-person review, and whether a physical check needs evidence.
+
+**Answer:**
