@@ -142,3 +142,28 @@ export const useReviseDiagnosis = (d: D) =>
       ),
     { refresh: [diagKeys.all] },
   );
+
+export type Feedback = RecordOf<'internal_feedback'>;
+
+/** Read only by Operations Manager, Operations and Super Admin. No other role ever asks for it (R-12). */
+export const feedbackQuery = (work: string) =>
+  queryOptions({
+    queryKey: ['work-orders', work, 'feedback'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/work-orders/{id}/feedback', {
+          params: { path: { id: work }, query: { limit: 100 } },
+          signal,
+        }),
+      ),
+    retry: false,
+  });
+
+export const useWriteFeedback = (work: string) =>
+  useCommand(
+    (body: { workshop: string; findings: string; recommendations?: string; evidence?: string[] }, headers) =>
+      unwrap(
+        api.POST('/work-orders/{id}/feedback', { params: { path: { id: work }, header: headers }, body }),
+      ),
+    { refresh: [] },
+  );

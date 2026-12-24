@@ -243,8 +243,19 @@ export const itemFor = (path: string) =>
     .sort((a, b) => b.href.length - a.href.length)
     .find((i) => path === i.href || path.startsWith(`${i.href}/`));
 
+/**
+ * Pages inside a menu item's folder that a different set of roles may open (the item's roles cannot open them, and
+ * the menu does not list them). They are reached by a link on the page that owns them.
+ */
+export const exceptions: { match: RegExp; roles: Role[] }[] = [
+  // Restricted workshop feedback (R-12): readers are Operations Manager, Operations and Super Admin; writers Workshop and Technical.
+  { match: /^\/work-orders\/[^/]+\/feedback$/, roles: ['Workshop', 'Technical', 'OpsManager', 'Ops', 'SA'] },
+];
+
 /** A path with no menu item (for example /account) is open to every signed-in person. */
 export const mayOpen = (path: string, session: Session) => {
+  const exception = exceptions.find((e) => e.match.test(path));
+  if (exception) return hasRole(session, ...exception.roles);
   const item = itemFor(path);
   return !item || canSee(item, session);
 };

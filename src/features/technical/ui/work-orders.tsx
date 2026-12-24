@@ -28,7 +28,7 @@ import {
   workOrderQuery,
   workOrdersQuery,
 } from '../api';
-import { type Step, canCancel, mayDo, nextStep, pickSpec } from '../rules';
+import { type Step, canCancel, mayDo, mayReadFeedback, mayWriteFeedback, nextStep, pickSpec } from '../rules';
 
 const states = ['pending', 'authorized', 'in_progress', 'completed', 'cancelled'] as const;
 
@@ -238,6 +238,13 @@ export function WorkOrderPage({ id }: { id: string }) {
               />
             </Section>
             <Specification id={w.id} />
+            {(mayReadFeedback(roles) || mayWriteFeedback(roles)) && (
+              <p>
+                <Button asChild size="sm">
+                  <Link href={`/work-orders/${w.id}/feedback` as Route}>{t('feedback')}</Link>
+                </Button>
+              </p>
+            )}
             {dialog === 'step' && step && (
               <StepDialog order={w} step={step} onClose={() => setDialog(null)} />
             )}

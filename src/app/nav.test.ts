@@ -58,3 +58,12 @@ test('every item has a label in both languages', async () => {
   for (const l of ['en', 'ar'] as const)
     for (const i of nav) expect(messages[l].nav.items[i.id], `${l} ${i.id}`).toBeTruthy();
 });
+
+test('restricted feedback opens for its readers and writers even though the work-orders menu item is not theirs', () => {
+  const path = '/work-orders/00000000-0000-4000-8000-000000000001/feedback';
+  for (const role of ['OpsManager', 'SA', 'Ops', 'Workshop', 'Technical'])
+    expect(mayOpen(path, as(role as Role)), role).toBe(true);
+  for (const role of ['CS', 'Finance', 'QC', 'Proc', 'Executive', 'Manager'])
+    expect(mayOpen(path, as(role as Role)), role).toBe(false);
+  expect(mayOpen('/work-orders/x', as('OpsManager'))).toBe(false);
+});

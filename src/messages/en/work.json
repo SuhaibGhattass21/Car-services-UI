@@ -12,7 +12,11 @@
   "correctionOf": "Corrects another work order",
   "failedQc": "Follows a failed quality check",
   "notes": "Notes",
-  "steps": { "authorize": "Authorise", "start": "Start work", "complete": "Complete work" },
+  "steps": {
+    "authorize": "Authorise",
+    "start": "Start work",
+    "complete": "Complete work"
+  },
   "stepTitle": {
     "authorize": "Authorise this work?",
     "start": "Start this work?",
@@ -54,5 +58,6 @@
   "none": "No work orders on this job yet.",
   "next": "Next",
   "qualityNext": "Quality control is next",
-  "open": "Open"
+  "open": "Open",
+  "feedback": "Workshop feedback"
 }

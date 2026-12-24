@@ -60,3 +60,23 @@ test('versions are listed oldest first and components read as a list of strings'
   expect(componentsOf({ components: ['pads', 3, 'disc'] })).toEqual(['pads', 'disc']);
   expect(componentsOf({ components: { a: 1 } })).toEqual([]);
 });
+
+import { mayReadFeedback, mayWriteFeedback } from './rules';
+
+test('feedback is read by Operations Manager, Operations and Super Admin only, and written by Workshop and Technical', () => {
+  for (const r of ['OpsManager', 'Ops', 'SA']) expect(mayReadFeedback([r])).toBe(true);
+  for (const r of [
+    'Workshop',
+    'Technical',
+    'CS',
+    'Finance',
+    'QC',
+    'QCManager',
+    'Manager',
+    'Executive',
+    'Proc',
+  ])
+    expect(mayReadFeedback([r])).toBe(false);
+  for (const r of ['Workshop', 'Technical']) expect(mayWriteFeedback([r])).toBe(true);
+  for (const r of ['Ops', 'OpsManager', 'SA', 'CS']) expect(mayWriteFeedback([r])).toBe(false);
+});

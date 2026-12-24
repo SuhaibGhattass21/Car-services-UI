@@ -60,3 +60,8 @@ export const versionsOf = <T extends { created_at: string }>(list: T[]) =>
 /** `components` is free JSON: a list of strings is read, anything else is shown as none. */
 export const componentsOf = (d: { components: unknown }): string[] =>
   Array.isArray(d.components) ? d.components.filter((c): c is string => typeof c === 'string') : [];
+
+export const feedbackReaders = ['OpsManager', 'Ops', 'SA'];
+export const feedbackWriters = ['Workshop', 'Technical'];
+export const mayReadFeedback = (roles: string[]) => feedbackReaders.some((r) => roles.includes(r));
+export const mayWriteFeedback = (roles: string[]) => feedbackWriters.some((r) => roles.includes(r));

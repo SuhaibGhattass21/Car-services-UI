@@ -357,3 +357,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the list of milestone codes (with an Arabic and English default text staff can start from), a staff read of what was published to a job (the receipt alone cannot prevent a contradicting update), and whether `evidence` must be images only.
 
 **Answer:**
+
+## Q45 Restricted feedback: how readers find a work order, and what stays out (task 6.6)
+
+- **Contract today:** `GET /work-orders/{id}/feedback` takes work-order filters (`job item workshop …`) as inputs although the path already names the order, and `POST` needs `workshop:u`. Operations Manager and Super Admin cannot call `GET /work-orders`, so they cannot find an order to read feedback on.
+- **Portal behaviour:** the feedback page opens for Workshop and Technical (a form, then a receipt; the text is never shown back and no list is requested) and for Operations Manager, Operations and Super Admin (a "Restricted" band and the list). Every other role is shown the same "no access" screen as for any page it may not open, and never calls the operation. The workshop is taken from the work order when it has one, otherwise picked. The page is linked from the work order only for those roles. `tests/e2e/visibility.spec.ts` writes a marker as a workshop user and checks every portal page and every API answer of CS, Finance and QC for it; only the Ops, OpsManager and SA feedback pages contain it.
+- **Please give** a way for Operations Manager and Super Admin to reach a work order (a read of `GET /work-orders` for them), confirm that feedback never appears in search, exports, QC notes, notifications or customer text on the server side, and say what "designated Ops" means (a role, or a flag on the person) so the portal can match it.
+
+**Answer:**

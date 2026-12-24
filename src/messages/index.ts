@@ -12,6 +12,7 @@ import arDiagnosis from './ar/diagnosis.json';
 import arDispatch from './ar/dispatch.json';
 import arDistricts from './ar/districts.json';
 import arEvidence from './ar/evidence.json';
+import arFeedback from './ar/feedback.json';
 import arFees from './ar/fees.json';
 import arFleet from './ar/fleet.json';
 import arForm from './ar/form.json';
@@ -50,6 +51,7 @@ import enDiagnosis from './en/diagnosis.json';
 import enDispatch from './en/dispatch.json';
 import enDistricts from './en/districts.json';
 import enEvidence from './en/evidence.json';
+import enFeedback from './en/feedback.json';
 import enFees from './en/fees.json';
 import enFleet from './en/fleet.json';
 import enForm from './en/form.json';
@@ -90,6 +92,7 @@ const en = {
   dispatch: enDispatch,
   districts: enDistricts,
   evidence: enEvidence,
+  feedback: enFeedback,
   fees: enFees,
   fleet: enFleet,
   form: enForm,
@@ -130,6 +133,7 @@ const ar: typeof en = {
   dispatch: arDispatch,
   districts: arDistricts,
   evidence: arEvidence,
+  feedback: arFeedback,
   fees: arFees,
   fleet: arFleet,
   form: arForm,

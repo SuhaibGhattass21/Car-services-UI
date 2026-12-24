@@ -1,0 +1,21 @@
+{
+  "title": "Workshop feedback",
+  "restricted": "Restricted",
+  "restrictedHelp": "Read by Operations Manager, designated Operations and Super Admin only. It never appears in search, exports, quality notes, notifications or anything the customer sees.",
+  "write": "Write feedback",
+  "writeHelp": "Say honestly what you found and what you recommend. You will not see it again here: it goes to the people who may read it.",
+  "workshop": "Workshop",
+  "findings": "Findings",
+  "recommendations": "Recommendations",
+  "evidence": "Photos or documents",
+  "send": "Send feedback",
+  "sent": "Feedback sent",
+  "receipt": "Received",
+  "receiptRef": "Reference",
+  "another": "Write more",
+  "list": "Feedback on this work order",
+  "none": "No feedback has been written.",
+  "by": "Written by",
+  "recorded": "Recorded",
+  "required": "Fill in the findings and the workshop."
+}
