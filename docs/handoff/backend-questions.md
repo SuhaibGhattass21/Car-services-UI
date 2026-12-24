@@ -237,3 +237,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** the plate (and make and model names) to the request answer for every role that may read requests, the service name to request items, a transition history for a request, and confirm the owners of each state above.
 
 **Answer:**
+
+## Q30 Request review: what classify and triage change, and the phone-check states (task 4.3)
+
+- **Contract today:** `classify` takes `district hazard service_ids note`; `triage` takes `verification:required/complete/unneeded hazard notes`; `Record_triage.verification` has four values (`unassessed|required|complete|unneeded`). `decide` "checks technical readiness and coverage". Nothing says how a missing district, an uncovered area or a missing local team is reported.
+- **Portal behaviour:** Classify is offered to CS while a request has no `district`; "Record phone check" to Ops while the triage is `unassessed` or `required`; Accept appears only once it is `complete` or `unneeded`. Decline needs a reason. Cancel is offered while the request can still move to `cancelled` (submitted, review, fees, held). Refusals (422) list the blockers as `code:department` (Q3) so R-08 (no local team) reads as the exact condition. Districts are read from `GET /districts`, which CS may not read, so CS types the district id (G-07/G-06 pattern).
+- **Please give** the 422 codes for no district, no local team and not covered, whether `district` can be set by CS from a name (a public districts list), and whether `classify` moves the request state.
+
+**Answer:**

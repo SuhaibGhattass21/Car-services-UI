@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
 import { api, unwrap } from '@/shared/api/client';
-import { useCommand } from '@/shared/api/use-command';
+import { ifMatch, useCommand } from '@/shared/api/use-command';
 import type { Answer, RiskKey } from './rules';
 
 export interface Emergency {
@@ -99,3 +99,44 @@ export const holdsQuery = (request: string) =>
     refetchInterval: poll.record,
     retry: false,
   });
+
+type Versioned = Pick<Request, 'id' | 'version'>;
+const on = (r: Versioned) => ({ path: { id: r.id } });
+const guard = (r: Versioned, headers: { 'Idempotency-Key': string }) => ({
+  ...headers,
+  ...ifMatch(r.version),
+});
+const refresh = { refresh: [requestKeys.all, ['tasks']] };
+
+export const useClassify = (r: Versioned) =>
+  useCommand(
+    (body: { district: string; hazard: boolean; service_ids: string[]; note: string }, headers) =>
+      unwrap(api.POST('/requests/{id}/classify', { params: { ...on(r), header: guard(r, headers) }, body })),
+    refresh,
+  );
+
+export const useTriage = (r: Versioned) =>
+  useCommand(
+    (body: { verification: 'required' | 'complete' | 'unneeded'; hazard: boolean; notes: string }, headers) =>
+      unwrap(
+        api.POST('/requests/{id}/triage', {
+          params: { ...on(r), header: guard(r, headers) },
+          body: body as never,
+        }),
+      ),
+    refresh,
+  );
+
+export const useDecide = (r: Versioned) =>
+  useCommand(
+    (body: { decision: 'accept' | 'decline'; reason?: string }, headers) =>
+      unwrap(api.POST('/requests/{id}/decide', { params: { ...on(r), header: guard(r, headers) }, body })),
+    refresh,
+  );
+
+export const useCancelRequest = (r: Versioned) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(api.POST('/requests/{id}/cancel', { params: { ...on(r), header: guard(r, headers) }, body })),
+    refresh,
+  );

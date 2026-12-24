@@ -53,3 +53,12 @@ export const partnersQuery = (make?: string) =>
     staleTime: 30_000,
     retry: false,
   });
+
+/** Districts as a pick list (SA and Operations read it; others get the id field, as with staff). */
+export const districtOptionsQuery = () =>
+  queryOptions({
+    queryKey: ['districts', 'picker'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/districts', { params: { query: { limit: PAGE } }, signal })),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });

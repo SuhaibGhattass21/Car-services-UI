@@ -20,6 +20,7 @@ export const request = (n: number, over: Record<string, unknown> = {}) => ({
   ...over,
 });
 export const requestIds = {
+  ready: uuid(10_008),
   submitted: uuid(10_001),
   review: uuid(10_002),
   fees: uuid(10_003),
@@ -30,13 +31,16 @@ export const requestIds = {
 };
 const all = [
   request(1),
-  request(2, { state: 'review' }),
-  request(3, { state: 'fees' }),
-  request(4, { state: 'held' }),
-  request(5, { state: 'confirmed' }),
+  request(2, { state: 'review', district: uuid(9501) }),
+  request(3, { state: 'fees', district: uuid(9501) }),
+  request(4, { state: 'held', district: uuid(9501) }),
+  request(5, { state: 'confirmed', district: uuid(9501) }),
   request(6, { state: 'cancelled' }),
   request(7, { hazard: true, priority: 'scheduled' }),
+  request(8, { state: 'review', district: uuid(9501) }),
 ];
+
+const verificationOf: Record<string, string> = { [uuid(10_002)]: 'required', [uuid(10_008)]: 'complete' };
 
 export const requestsMock = [
   http.get('*/api/v1/requests', ({ request: req }) => {
@@ -55,13 +59,14 @@ export const requestsMock = [
       next_cursor: null,
     }),
   ),
-  http.get('*/api/v1/triages', () =>
-    HttpResponse.json({
+  http.get('*/api/v1/triages', ({ request: req }) => {
+    const id = new URL(req.url).searchParams.get('request') ?? uuid(10_001);
+    return HttpResponse.json({
       items: [
         {
           ...stamp,
           id: uuid(12_001),
-          request: uuid(10_001),
+          request: id,
           starts: 'no',
           smoke: 'yes',
           leak: 'unknown',
@@ -69,11 +74,16 @@ export const requestsMock = [
           fuel_smell: 'no',
           road_hazard: 'yes',
           preference: 'tow',
-          verification: 'unassessed',
+          verification: verificationOf[id] ?? 'unassessed',
         },
       ],
       next_cursor: null,
-    }),
+    });
+  }),
+  ...['classify', 'triage', 'decide', 'cancel'].map((op) =>
+    http.post(`*/api/v1/requests/:id/${op}`, ({ params }) =>
+      HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() }),
+    ),
   ),
   http.get('*/api/v1/requests/:id/conversion', ({ params }) =>
     HttpResponse.json({ id: params.id, state: 'held', blockers: ['deposit_unverified:Finance'] }),

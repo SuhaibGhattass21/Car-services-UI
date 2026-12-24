@@ -13,9 +13,19 @@
   "partner": "الشريك",
   "partners": "الشركاء",
   "nameHidden": "الاسم غير متاح",
-  "kind": { "workshop": "ورشة", "supplier": "مورّد", "tow": "سحب" },
+  "kind": {
+    "workshop": "ورشة",
+    "supplier": "مورّد",
+    "tow": "سحب"
+  },
   "registered": "سُجّل {date}",
-  "source": { "app": "التطبيق", "call_center": "مركز الاتصال", "field": "الميدان" },
+  "source": {
+    "app": "التطبيق",
+    "call_center": "مركز الاتصال",
+    "field": "الميدان"
+  },
   "make": "الماركة",
-  "model": "الطراز"
+  "model": "الطراز",
+  "district": "الحي",
+  "districts": "الأحياء"
 }

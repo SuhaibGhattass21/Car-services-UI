@@ -8,11 +8,19 @@
   "priority": "Priority",
   "hazard": "Hazard",
   "plate": "Plate",
-  "priorities": { "emergency": "Emergency", "scheduled": "Scheduled" },
+  "priorities": {
+    "emergency": "Emergency",
+    "scheduled": "Scheduled"
+  },
   "noHazard": "No hazard flag",
   "waiting": "Waiting for",
   "yourStep": "Your step",
-  "owner": { "Ops": "Operations", "Finance": "Finance", "Customer": "the customer", "Nobody": "no one" },
+  "owner": {
+    "Ops": "Operations",
+    "Finance": "Finance",
+    "Customer": "the customer",
+    "Nobody": "no one"
+  },
   "step": {
     "review": "Review the request and propose the first charge",
     "fees": "The customer accepts the first charge and pays the deposit",
@@ -47,7 +55,12 @@
   },
   "risk": "Safety answers",
   "noRisk": "No safety answers were recorded.",
-  "answers": { "yes": "Yes", "no": "No", "unknown": "Unknown", "na": "Not applicable" },
+  "answers": {
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown",
+    "na": "Not applicable"
+  },
   "questions": {
     "starts": "Does the car start?",
     "smoke": "Is there smoke?",
@@ -65,5 +78,44 @@
   "holdOpened": "Hold opened by {department}",
   "holdCleared": "Hold cleared",
   "openJob": "Open the job",
-  "back": "All requests"
+  "back": "All requests",
+  "review": {
+    "classify": "Classify",
+    "classifyTitle": "Classify this request",
+    "classifyHelp": "Choose the district and the services, and say whether the car is a hazard. Operations takes it from here.",
+    "district": "District",
+    "hazardCheck": "The car is a hazard on the road",
+    "services": "Services",
+    "note": "Note for Operations",
+    "classified": "Request classified",
+    "phoneCheck": "Record phone check",
+    "phoneTitle": "Phone check",
+    "phoneHelp": "Say whether the caller still has to be called, and keep the outcome. Acceptance waits for it.",
+    "verification": "Phone check",
+    "verifications": {
+      "required": "Required, not done yet",
+      "complete": "Done",
+      "unneeded": "Not needed"
+    },
+    "notes": "Outcome and notes",
+    "phoneSaved": "Phone check saved",
+    "blockedByCheck": "A phone check is required and has no outcome yet. Accept is not offered until it is recorded.",
+    "accept": "Accept request",
+    "acceptTitle": "Accept this request?",
+    "accepted": "Request accepted",
+    "decline": "Decline request",
+    "declineTitle": "Decline this request?",
+    "declined": "Request declined",
+    "reason": "Reason",
+    "scope": "Services",
+    "vehicle": "Vehicle",
+    "district_": "District",
+    "cancel": "Cancel request",
+    "cancelTitle": "Cancel this request?",
+    "cancelled": "Request cancelled",
+    "cancelHelp": "Cancelling is possible only before dispatch or pickup. After that Operations ends the job instead.",
+    "unknown": "Not set",
+    "needDistrict": "Choose a district.",
+    "needServices": "Choose at least one service."
+  }
 }

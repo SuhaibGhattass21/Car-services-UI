@@ -10,7 +10,14 @@ import { formatDate } from '@/shared/lib/time';
 import { Button } from '@/shared/ui/button';
 import { Combobox, type Option, Select, TextInput } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
-import { customersQuery, lookupQuery, partnersQuery, staffQuery, vehiclesQuery } from './api';
+import {
+  customersQuery,
+  districtOptionsQuery,
+  lookupQuery,
+  partnersQuery,
+  staffQuery,
+  vehiclesQuery,
+} from './api';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -271,6 +278,20 @@ export function PartnerPicker({ make, ...props }: Common & { make?: string }) {
           hint: p.availability,
         }))
       }
+    />
+  );
+}
+
+/** The district a request is in. Operations and SA pick by name; any other role types the id (as with staff). */
+export function DistrictPicker(props: Common) {
+  const t = useTranslations('pickers');
+  return (
+    <ListPicker
+      {...props}
+      query={useQuery(districtOptionsQuery())}
+      thing={t('district')}
+      things={t('districts')}
+      options={(items) => items.map((d) => ({ value: d.id, label: d.name, hint: d.code }))}
     />
   );
 }

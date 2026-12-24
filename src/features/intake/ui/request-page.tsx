@@ -12,8 +12,16 @@ import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { Timeline } from '@/shared/ui/timeline';
-import { conversionQuery, holdsQuery, requestItemsQuery, requestQuery, triageQuery } from '../api';
+import {
+  type Request,
+  conversionQuery,
+  holdsQuery,
+  requestItemsQuery,
+  requestQuery,
+  triageQuery,
+} from '../api';
 import { blockerOf, isMine, riskQuestions, stepFor } from '../rules';
+import { useReview } from './review';
 import { usePlates, VehicleCell } from './requests-page';
 
 /** What the request waits for, who owns it, and what is in the way. Read from the state, the holds and the conversion check. */
@@ -78,124 +86,125 @@ function Waiting({ id, state }: { id: string; state: string }) {
 
 export function RequestPage({ id }: { id: string }) {
   const t = useTranslations('requests');
-  const q = useTranslations('intake.emergency');
   const request = useQuery(requestQuery(id));
-  const triage = useQuery(triageQuery(id));
-  const items = useQuery(requestItemsQuery(id));
-  const holds = useQuery({ ...holdsQuery(id), enabled: true });
-  const plates = usePlates();
   return (
     <QueryView query={request} empty={t('empty')}>
-      {(r) => {
-        const risk = triage.data?.items[0];
-        const events = [
-          { id: 'created', at: r.created_at, actor: r.contact_name, text: t('created') },
-          ...(r.verified_at
-            ? [
-                {
-                  id: 'verified',
-                  at: r.verified_at,
-                  actor: t(`verification.${r.verification}`),
-                  text: t('verified'),
-                  tone: 'success' as const,
-                },
-              ]
-            : []),
-          ...(holds.data?.items ?? []).flatMap((h) => [
-            {
-              id: `${h.id}-open`,
-              at: h.opened,
-              actor: h.reason,
-              text: t('holdOpened', { department: h.department }),
-              tone: 'waiting' as const,
-            },
-            ...(h.cleared
-              ? [
-                  {
-                    id: `${h.id}-clear`,
-                    at: h.cleared,
-                    actor: h.reason,
-                    text: t('holdCleared'),
-                    tone: 'success' as const,
-                  },
-                ]
-              : []),
-          ]),
-        ];
-        return (
-          <div className="grid gap-6">
-            <RecordHeader
-              reference={r.ref}
-              status={
-                <>
-                  <StatusBadge entity="request" state={r.state} />
-                  <ToneBadge tone={r.priority === 'emergency' ? 'waiting' : 'scheduled'}>
-                    {t(`priorities.${r.priority}`)}
-                  </ToneBadge>
-                </>
-              }
-              hazard={r.hazard}
-              at={r.created_at}
-              primary={
-                r.state === 'confirmed' ? (
-                  <Button asChild variant="primary">
-                    <Link href={'/jobs' as Route}>{t('openJob')}</Link>
-                  </Button>
-                ) : undefined
-              }
-            />
-            <Waiting id={id} state={r.state} />
-            <Section title={t('car')}>
-              <Facts
-                items={[
-                  { label: t('vehicle'), value: <VehicleCell id={r.vehicle} plates={plates} /> },
-                  {
-                    label: t('address'),
-                    value: r.address ?? <span className="text-muted">{t('noAddress')}</span>,
-                  },
-                  { label: t('issue'), value: r.issue },
-                  {
-                    label: t('contact'),
-                    value: `${r.contact_name} · ${t(`verification.${r.verification}`)}`,
-                  },
-                  { label: t('method'), value: t(`methods.${r.method}`) },
-                ]}
-              />
-            </Section>
-            <Section title={t('risk')}>
-              {risk ? (
-                <Facts
-                  items={[
-                    ...riskQuestions.map((k) => ({
-                      label: t(`questions.${k}`),
-                      value: t(`answers.${risk[k]}`),
-                    })),
-                    { label: t('preference'), value: q(`preferences.${risk.preference}`) },
-                  ]}
-                />
-              ) : (
-                <p className="text-muted">{t('noRisk')}</p>
-              )}
-            </Section>
-            <Section title={t('services')}>
-              <QueryView query={items} empty={t('noServices')}>
-                {(page) => (
-                  <ul className="flex flex-wrap gap-2">
-                    {page.items.map((i) => (
-                      <li key={i.id} className="rounded-md border border-line bg-surface px-3 py-1 text-sm">
-                        {i.detail ?? <Ref>{i.service}</Ref>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </QueryView>
-            </Section>
-            <Section title={t('history')}>
-              <Timeline entries={events} />
-            </Section>
-          </div>
-        );
-      }}
+      {(r) => <RequestBody r={r} />}
     </QueryView>
+  );
+}
+
+function RequestBody({ r }: { r: Request }) {
+  const t = useTranslations('requests');
+  const q = useTranslations('intake.emergency');
+  const id = r.id;
+  const triage = useQuery(triageQuery(id));
+  const items = useQuery(requestItemsQuery(id));
+  const holds = useQuery(holdsQuery(id));
+  const plates = usePlates();
+  const risk = triage.data?.items[0];
+  const review = useReview(r, risk);
+  const events = [
+    { id: 'created', at: r.created_at, actor: r.contact_name, text: t('created') },
+    ...(r.verified_at
+      ? [
+          {
+            id: 'verified',
+            at: r.verified_at,
+            actor: t(`verification.${r.verification}`),
+            text: t('verified'),
+            tone: 'success' as const,
+          },
+        ]
+      : []),
+    ...(holds.data?.items ?? []).flatMap((h) => [
+      {
+        id: `${h.id}-open`,
+        at: h.opened,
+        actor: h.reason,
+        text: t('holdOpened', { department: h.department }),
+        tone: 'waiting' as const,
+      },
+      ...(h.cleared
+        ? [
+            {
+              id: `${h.id}-clear`,
+              at: h.cleared,
+              actor: h.reason,
+              text: t('holdCleared'),
+              tone: 'success' as const,
+            },
+          ]
+        : []),
+    ]),
+  ];
+  return (
+    <div className="grid gap-6">
+      <RecordHeader
+        reference={r.ref}
+        status={
+          <>
+            <StatusBadge entity="request" state={r.state} />
+            <ToneBadge tone={r.priority === 'emergency' ? 'waiting' : 'scheduled'}>
+              {t(`priorities.${r.priority}`)}
+            </ToneBadge>
+          </>
+        }
+        hazard={r.hazard}
+        at={r.created_at}
+        primary={
+          r.state === 'confirmed' ? (
+            <Button asChild variant="primary">
+              <Link href={'/jobs' as Route}>{t('openJob')}</Link>
+            </Button>
+          ) : (
+            review.primary
+          )
+        }
+        actions={review.actions}
+      />
+      {review.note}
+      <Waiting id={id} state={r.state} />
+      <Section title={t('car')}>
+        <Facts
+          items={[
+            { label: t('vehicle'), value: <VehicleCell id={r.vehicle} plates={plates} /> },
+            { label: t('address'), value: r.address ?? <span className="text-muted">{t('noAddress')}</span> },
+            { label: t('issue'), value: r.issue },
+            { label: t('contact'), value: `${r.contact_name} · ${t(`verification.${r.verification}`)}` },
+            { label: t('method'), value: t(`methods.${r.method}`) },
+          ]}
+        />
+      </Section>
+      <Section title={t('risk')}>
+        {risk ? (
+          <Facts
+            items={[
+              ...riskQuestions.map((k) => ({ label: t(`questions.${k}`), value: t(`answers.${risk[k]}`) })),
+              { label: t('preference'), value: q(`preferences.${risk.preference}`) },
+            ]}
+          />
+        ) : (
+          <p className="text-muted">{t('noRisk')}</p>
+        )}
+      </Section>
+      <Section title={t('services')}>
+        <QueryView query={items} empty={t('noServices')}>
+          {(page) => (
+            <ul className="flex flex-wrap gap-2">
+              {page.items.map((i) => (
+                <li key={i.id} className="rounded-md border border-line bg-surface px-3 py-1 text-sm">
+                  {i.detail ?? <Ref>{i.service}</Ref>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </QueryView>
+      </Section>
+      <Section title={t('history')}>
+        <Timeline entries={events} />
+      </Section>
+      {review.dialogs}
+    </div>
   );
 }

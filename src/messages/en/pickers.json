@@ -13,9 +13,19 @@
   "partner": "partner",
   "partners": "partners",
   "nameHidden": "Name not readable",
-  "kind": { "workshop": "Workshop", "supplier": "Supplier", "tow": "Tow" },
+  "kind": {
+    "workshop": "Workshop",
+    "supplier": "Supplier",
+    "tow": "Tow"
+  },
   "registered": "Registered {date}",
-  "source": { "app": "App", "call_center": "Call centre", "field": "Field" },
+  "source": {
+    "app": "App",
+    "call_center": "Call centre",
+    "field": "Field"
+  },
   "make": "Make",
-  "model": "Model"
+  "model": "Model",
+  "district": "district",
+  "districts": "districts"
 }

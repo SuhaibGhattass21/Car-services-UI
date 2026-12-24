@@ -39,3 +39,21 @@ test('a blocker may name its department', () => {
   });
   expect(blockerOf('no_vehicle')).toEqual({ code: 'no_vehicle', department: undefined });
 });
+
+import { canCancelRequest, reviewAction } from './rules';
+
+test('one primary step at a time: classify, phone check, then decide', () => {
+  expect(reviewAction('submitted', ['CS'], undefined, false)).toBe('classify');
+  expect(reviewAction('submitted', ['CS'], undefined, true)).toBeNull();
+  expect(reviewAction('submitted', ['Ops'], 'unassessed', true)).toBe('phone_check');
+  expect(reviewAction('review', ['Ops'], 'required', true)).toBe('phone_check');
+  expect(reviewAction('review', ['Ops'], 'complete', true)).toBe('decide');
+  expect(reviewAction('review', ['Ops'], 'unneeded', true)).toBe('decide');
+  expect(reviewAction('fees', ['Ops'], 'complete', true)).toBeNull();
+  expect(reviewAction('review', ['Finance'], 'complete', true)).toBeNull();
+});
+
+test('a request can be cancelled only before it is confirmed', () => {
+  for (const s of ['submitted', 'review', 'fees', 'held']) expect(canCancelRequest(s)).toBe(true);
+  for (const s of ['confirmed', 'declined', 'cancelled']) expect(canCancelRequest(s)).toBe(false);
+});

@@ -48,3 +48,27 @@ export const blockerOf = (entry: string) => {
   const [code = '', department] = entry.split(':');
   return { code, department };
 };
+
+import { canMove } from '@/domain/states';
+
+export type ReviewAction = 'classify' | 'phone_check' | 'decide' | null;
+
+/**
+ * The one step the page offers as its primary action, in order: classify (CS), record the phone check (Ops), then
+ * accept or decline (Ops). A required phone check that has no outcome yet blocks acceptance (R-02).
+ */
+export function reviewAction(
+  state: string,
+  roles: string[],
+  verification: 'unassessed' | 'required' | 'complete' | 'unneeded' | undefined,
+  classified: boolean,
+): ReviewAction {
+  if (state !== 'submitted' && state !== 'review') return null;
+  if (roles.includes('CS') && !roles.includes('Ops') && !classified) return 'classify';
+  if (!roles.includes('Ops')) return null;
+  if (!verification || verification === 'unassessed' || verification === 'required') return 'phone_check';
+  return 'decide';
+}
+
+/** Cancel exists only while the request can still move to cancelled: before dispatch or pickup. */
+export const canCancelRequest = (state: string) => canMove('request', state as 'submitted', 'cancelled');
