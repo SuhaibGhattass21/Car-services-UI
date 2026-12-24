@@ -453,3 +453,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a list of the issues (movements) of a work order with their purchase lines, so the form can offer them by name, the exact refusal code, and whether the repair log should carry its own evidence ids.
 
 **Answer:**
+
+## Q57 Partner directory: prices inside the base record (task 9.3)
+
+- **Contract today:** `GET /providers` and `GET /providers/{id}` (Proc, Ops) return the full `provider` record, which lists `pricing`, `terms` and `contract`; `GET /providers/{id}/commercial` returns the same three for Finance and Proc. R-11 says other roles must call their own narrower operation and never fetch the full record and hide columns.
+- **Portal behaviour:** the directory and detail pages never render `pricing`, `terms` or `contract` from the base record; the commercial section reads `/commercial` only, and only for Finance and Proc (Operations never requests it). If the base read for Ops really carries prices, they would still travel to Ops' browser.
+- **Please give** a base provider record without commercial fields for Ops (or confirm they are stripped server-side for Ops), the format of `contacts` and `capabilities` (the portal sends `[{name, phone}]` and a list of words), whether `rating` is maintained by the system, and an update operation (there is none on this card, so a partner cannot be edited or deactivated).
+
+**Answer:**

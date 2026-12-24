@@ -11,6 +11,7 @@ import { jobsMock } from './jobs';
 import { journeyMock } from './journey';
 import { pickers } from './pickers';
 import { tasksMock } from './tasks';
+import { procurementMock } from './procurement';
 import { qualityMock } from './quality';
 import { quotesMock } from './quotes';
 import { requestsMock } from './requests';
@@ -42,4 +43,5 @@ export const handlers: RequestHandler[] = [
   ...qualityMock,
   ...custodyMock,
   ...workshopMock,
+  ...procurementMock,
 ];
