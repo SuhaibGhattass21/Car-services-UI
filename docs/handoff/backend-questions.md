@@ -589,3 +589,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the approval's `target_type` and `action` values for adjustments, a list read for Finance (their own requests), the id of the proof in the apply request, and what the page should show while a payout is "paid" but not yet "applied".
 
 **Answer:**
+
+## Q74 Daily cash: names, and what dispute does (task 12.2)
+
+- **Contract today:** `cash_batch.agent` is a staff id; `POST /cash-batches/{id}/settle` takes `decision` and an optional `reason`; nothing says when the reason is required or what a dispute leads to (who resolves it, whether the day can be settled afterwards: the state machine allows `disputed → settled`).
+- **Portal behaviour:** expected, counted and difference are printed exactly as returned. A batch whose server variance is not zero must be explained before settling (the page asks for a reason; the server decides). Dispute always needs a reason and is offered only for a submitted batch. The collector shows as a short id until Finance can read staff names (G-06). Settle is final.
+- **Please give** whether a reason is mandatory for a variance (and the refusal code if missing), the names of agents on a batch, and who works a disputed batch.
+
+**Answer:**

@@ -109,7 +109,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 ## 12 Money out and reports
 
 - [x] 12.1 Refunds and corrections
-- [ ] 12.2 Daily cash
+- [x] 12.2 Daily cash
 - [ ] 12.3 Expenses
 - [ ] 12.4 Partner payments
 - [ ] 12.5 Reports

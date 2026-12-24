@@ -132,5 +132,35 @@
     "tax": "Tax",
     "payer": "Payer",
     "total": "Total"
+  },
+  "cash": {
+    "title": "Daily cash",
+    "help": "Each collector’s day, as the server counted it.",
+    "empty": "No batch in this state.",
+    "state": "State",
+    "states": {
+      "submitted": "Waiting to be settled",
+      "disputed": "Disputed",
+      "settled": "Settled"
+    },
+    "agent": "Collector",
+    "day": "Day",
+    "expected": "Expected",
+    "actual": "Counted",
+    "variance": "Difference",
+    "same": "No difference",
+    "settle": "Settle",
+    "dispute": "Dispute",
+    "settleTitle": "Settle this day?",
+    "disputeTitle": "Dispute this day",
+    "reasonExplain": "Why the difference is accepted",
+    "reasonDispute": "Reason for disputing",
+    "reasonOptional": "Note",
+    "settleHelp": "Settling closes the day and cannot be undone.",
+    "settled": "Batch settled",
+    "disputed": "Batch disputed",
+    "needsWhy": "There is a difference. Explain it before settling.",
+    "reasonFromAgent": "The collector said: {reason}",
+    "all": "All states"
   }
 }

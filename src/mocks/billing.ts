@@ -113,7 +113,35 @@ const adjustments = [
     kind: 'credit',
   }),
 ];
+export const batchIds = { clean: uuid(45_001), short: uuid(45_002) };
+const batch = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  agent: uuid(205),
+  day: '2026-12-22',
+  expected: 300_000,
+  actual: 300_000,
+  variance: 0,
+  state: 'submitted',
+  ...over,
+});
+const batches = [
+  batch(batchIds.clean),
+  batch(batchIds.short, {
+    agent: uuid(206),
+    expected: 200_000,
+    actual: 190_000,
+    variance: -10_000,
+    reason: 'One note was torn',
+  }),
+  batch(uuid(45_003), { state: 'settled' }),
+];
 export const billingMock = [
+  http.get('*/api/v1/cash-batches', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({ items: batches.filter((b) => !st || b.state === st), next_cursor: null });
+  }),
+  http.post('*/api/v1/cash-batches/:id/settle', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/adjustments/:id', ({ params }) => {
     const a = adjustments.find((x) => x.id === params.id);
     return a ? HttpResponse.json(a) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });

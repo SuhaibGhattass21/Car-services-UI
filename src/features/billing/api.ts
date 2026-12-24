@@ -205,3 +205,23 @@ export const useApplyAdjustment = (a: Pick<Adjustment, 'id' | 'version'>) =>
       ),
     { refresh: [['adjustments'], paymentKeys.all, invoiceKeys.all] },
   );
+
+export type CashBatch = RecordOf<'cash_batch'>;
+export const cashBatchesQuery = (state?: CashBatch['state']) =>
+  queryOptions({
+    queryKey: ['cash-batches', state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/cash-batches', { params: { query: { state, limit: 200 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const useSettleBatch = (b: Pick<CashBatch, 'id' | 'version'>) =>
+  useCommand(
+    (body: { decision: 'settle' | 'dispute'; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/cash-batches/{id}/settle', {
+          params: { path: { id: b.id }, header: { ...headers, ...ifMatch(b.version) } },
+          body,
+        }),
+      ),
+    { refresh: [['cash-batches'], paymentKeys.all] },
+  );

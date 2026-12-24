@@ -115,3 +115,19 @@ test('a slow or faulty answer means the result is unknown', () => {
   expect(resultUnknown(422)).toBe(false);
   expect(resultUnknown(undefined)).toBe(false);
 });
+
+import { maySettleBatch, mayDispute, needsExplanation } from './rules';
+
+test('a batch with a difference must be explained; one without need not be', () => {
+  expect(needsExplanation({ variance: -500 })).toBe(true);
+  expect(needsExplanation({ variance: 250 })).toBe(true);
+  expect(needsExplanation({ variance: 0 })).toBe(false);
+});
+
+test('Finance settles submitted or disputed batches, and disputes only a submitted one', () => {
+  expect(maySettleBatch(['Finance'], 'submitted')).toBe(true);
+  expect(maySettleBatch(['Finance'], 'disputed')).toBe(true);
+  expect(maySettleBatch(['Finance'], 'settled')).toBe(false);
+  expect(maySettleBatch(['CS'], 'submitted')).toBe(false);
+  expect(mayDispute(['Finance'], 'disputed')).toBe(false);
+});

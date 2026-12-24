@@ -83,3 +83,10 @@ export const againstOne = (v: { payment?: string; invoice?: string }) => !!v.pay
 /** A command whose answer never came in time or came as a server fault: its result is unknown, so no second try is offered. */
 export const resultUnknown = (status: number | undefined) =>
   status === 0 || (status !== undefined && status >= 500);
+
+/** The difference is the server's figure. A batch that has one must be explained before it is settled. */
+export const needsExplanation = (batch: { variance: number }) => batch.variance !== 0;
+export const maySettleBatch = (roles: string[], state: string) =>
+  roles.includes('Finance') && ['submitted', 'disputed'].includes(state);
+export const mayDispute = (roles: string[], state: string) =>
+  roles.includes('Finance') && state === 'submitted';
