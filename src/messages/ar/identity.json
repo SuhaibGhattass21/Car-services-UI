@@ -77,5 +77,19 @@
     "accept": "قبول الطلب",
     "toast": "تم قبول الطلب"
   },
-  "pageStatesTitle": "حالات الصفحة"
+  "pageStatesTitle": "حالات الصفحة",
+  "decisionDemo": {
+    "open": "استرداد الدفعة",
+    "drawer": "فتح اللوحة الجانبية",
+    "title": "استرداد هذه الدفعة؟",
+    "amount": "المبلغ",
+    "vehicle": "السيارة",
+    "version": "النسخة",
+    "confirm": "استرداد الدفعة",
+    "reason": "السبب",
+    "done": "تم استرداد الدفعة",
+    "drawerBody": "سجل بجانب القائمة.",
+    "who": "منى حسن"
+  },
+  "decisionTitle": "القرارات"
 }

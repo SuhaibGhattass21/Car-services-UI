@@ -1,0 +1,19 @@
+{
+  "cancel": "Cancel",
+  "close": "Close",
+  "stale": "This record changed while you were reviewing it",
+  "staleHelp": "Your note is kept below. Check what changed, then confirm again. Nothing was sent twice.",
+  "changes": "What changed",
+  "before": "When you opened it",
+  "now": "Now",
+  "reviewed": "I reviewed the latest version",
+  "blocked": "This cannot go ahead yet",
+  "blockedHelp": "Each condition is owned by a department. Ask them to resolve it.",
+  "ownedBy": "Owned by {department}",
+  "blockerUnknown": "A condition is not met",
+  "conflict": "Someone else acted on this first",
+  "conflictHelp": "The latest version is loaded. Check it and decide again.",
+  "votes": "Approvals needed",
+  "seat": { "manager": "Manager", "superAdmin": "Super Admin" },
+  "vote": { "empty": "Waiting", "approved": "Approved", "rejected": "Rejected" }
+}

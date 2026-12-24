@@ -77,5 +77,19 @@
     "accept": "Accept request",
     "toast": "Request accepted"
   },
-  "pageStatesTitle": "Page states"
+  "pageStatesTitle": "Page states",
+  "decisionDemo": {
+    "open": "Refund payment",
+    "drawer": "Open the side panel",
+    "title": "Refund this payment?",
+    "amount": "Amount",
+    "vehicle": "Vehicle",
+    "version": "Version",
+    "confirm": "Refund payment",
+    "reason": "Reason",
+    "done": "Payment refunded",
+    "drawerBody": "A record beside the list.",
+    "who": "Mona Hassan"
+  },
+  "decisionTitle": "Decisions"
 }
