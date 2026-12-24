@@ -1,0 +1,101 @@
+import { queryOptions } from '@tanstack/react-query';
+import { api, unwrap } from '@/shared/api/client';
+import { poll } from '@/shared/api/polling';
+import type { RecordOf } from '@/shared/api/types';
+import { useCommand } from '@/shared/api/use-command';
+
+export type Quotation = RecordOf<'quotation'>;
+export type QuoteLine = RecordOf<'quote_line'>;
+export const quoteKeys = { all: ['quotations'] as const };
+
+export const quotationsQuery = (filters: { job?: string; state?: Quotation['state'] } = {}, key?: string) =>
+  queryOptions({
+    queryKey: [...quoteKeys.all, 'list', key ?? JSON.stringify(filters)] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/quotations', { params: { query: { ...filters, limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+
+/** The full quotation, cost basis and company fee included. Only a Finance session asks for it (R-11). */
+export const quotationQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...quoteKeys.all, id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/quotations/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+  });
+
+export const quoteLinesQuery = (quote: string) =>
+  queryOptions({
+    queryKey: [...quoteKeys.all, quote, 'lines'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/quote-lines', { params: { query: { quote, limit: 200 } }, signal })),
+  });
+
+export const estimatesQuery = (job: string) =>
+  queryOptions({
+    queryKey: ['jobs', job, 'estimates'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/jobs/{id}/estimates', { params: { path: { id: job } }, signal })),
+    retry: false,
+  });
+
+export const sourcingQuery = (job: string) =>
+  queryOptions({
+    queryKey: ['jobs', job, 'sourcing'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/jobs/{id}/sourcing', { params: { path: { id: job } }, signal })),
+    retry: false,
+  });
+
+export interface LineInput {
+  work: string;
+  part?: string;
+  kind: 'labor' | 'part' | 'transport' | 'service' | 'fee';
+  description: string;
+  qty: number;
+  unit: string;
+  cost: number;
+  selling: number;
+  discount: number;
+  fee: number;
+  brand?: string;
+  condition?: string;
+  warranty?: string;
+}
+export interface NewQuote {
+  kind: Quotation['kind'];
+  previous?: string;
+  offer?: string;
+  policy: string;
+  terms: string;
+  expires: string;
+  deposit: number;
+  lines: LineInput[];
+}
+export const useCreateQuote = (job: string) =>
+  useCommand(
+    (body: NewQuote, headers) =>
+      unwrap(
+        api.POST('/jobs/{id}/quotes', {
+          params: { path: { id: job }, header: headers },
+          body: body as never,
+        }),
+      ),
+    {
+      refresh: [quoteKeys.all],
+    },
+  );
+
+export const useSendInputs = (job: string) =>
+  useCommand(
+    (body: { work: string; diagnosis?: string; supplier_offers?: string[] }, headers) =>
+      unwrap(
+        api.POST('/jobs/{id}/estimate-inputs', { params: { path: { id: job }, header: headers }, body }),
+      ),
+    {
+      refresh: [
+        ['jobs', job, 'estimates'],
+        ['jobs', job, 'sourcing'],
+      ],
+    },
+  );

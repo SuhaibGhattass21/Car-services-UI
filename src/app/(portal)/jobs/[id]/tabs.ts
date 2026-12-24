@@ -14,7 +14,7 @@ export interface JobTab {
 export const jobTabs: JobTab[] = [
   { id: 'overview', path: '', roles: 'all', built: true },
   { id: 'work', path: '/work', roles: ['Ops', 'Technical', 'QC', 'Workshop'], built: true },
-  { id: 'quotes', path: '/quotes', roles: ['Finance', 'Technical', 'Ops', 'Proc'], built: false },
+  { id: 'quotes', path: '/quotes', roles: ['Finance', 'Technical', 'Ops', 'Proc'], built: true },
   { id: 'parts', path: '/parts', roles: ['Proc', 'Technical', 'Ops'], built: false },
   { id: 'custody', path: '/custody', roles: ['Ops', 'CS'], built: false },
   { id: 'money', path: '/money', roles: ['Finance'], built: false },

@@ -333,3 +333,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the diagnosis template id on the work order or service for CS and Technical, a diagnosis id on the work order for Operations, the severity codes, and whether Workshop should see `labor` on the record.
 
 **Answer:**
+
+## Q42 Pricing desk: what the list and the lines return, and who finds the job's work orders (task 6.3)
+
+- **Contract today:** `GET /quotations` is Finance only and returns the full record (`cost_basis`, `company_fee`, `total`); `GET /quote-lines` returns "selling and internal cost fields separated by projection" but both are in one record. `POST /jobs/{id}/quotes` "recalculates totals" and returns only a receipt.
+- **Portal behaviour:** the portal never adds anything up: every figure on a line is typed in pounds and sent as minor units; the totals come from the server when the draft is read back. The list shows only `total`; the detail shows customer-facing figures in one place and the cost basis, company fee and each line's cost and fee in a separate panel labelled "Finance only". A session without Finance never calls `GET /quotations/{id}`. Technical and Proc only `POST /jobs/{id}/estimate-inputs`. Work orders are listed through `GET /work-orders?job=`, which Finance may not call; a Finance session without it sees an empty work-order list in the line form.
+- **Please give** a customer-safe projection for lines (so the customer-facing table never even receives cost), `GET /work-orders` for Finance (or a job work summary), whether `lines` need a `part` id for part lines, and the policy `family` the quotation expects.
+
+**Answer:**
