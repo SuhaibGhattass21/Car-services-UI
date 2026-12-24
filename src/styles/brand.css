@@ -392,3 +392,34 @@
     break-after: auto;
   }
 }
+
+/* 9. The seal stamp: the first characters of the packet's digest. A changed packet breaks it. */
+.seal-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--color-secondary);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  transform: rotate(-2deg);
+}
+.seal-stamp[data-broken='true'] {
+  border-style: dashed;
+  border-color: var(--danger-fg);
+  color: var(--danger-fg);
+  text-decoration: line-through;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seal-stamp[data-fresh='true'] {
+    animation: seal-in 0.35s ease-out;
+  }
+  @keyframes seal-in {
+    from {
+      transform: rotate(-2deg) scale(1.25);
+      opacity: 0;
+    }
+  }
+}

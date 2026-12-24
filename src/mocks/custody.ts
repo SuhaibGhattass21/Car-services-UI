@@ -39,7 +39,78 @@ const legs = [
 ];
 const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
 
+export const handoverIds = { draft: uuid(23_501), sealed: uuid(23_502), changed: uuid(23_503) };
+const handover = (id: string, over: Record<string, unknown> = {}) => ({
+  pin_at: undefined as string | undefined,
+  digest: undefined as string | undefined,
+  ...stamp,
+  id,
+  custody: custodyIds.held,
+  job: uuid(20_003),
+  kind: 'pickup',
+  from_party: 'Karim Adel',
+  to_party: 'Driver Samir',
+  location: 'Smouha',
+  captured: '2026-12-20T09:00:00Z',
+  state: 'draft',
+  ...over,
+});
+const handovers = [
+  handover(handoverIds.draft),
+  handover(handoverIds.sealed, {
+    state: 'pending',
+    pin_at: '2026-12-20T09:01:00Z',
+    digest: 'abcdef0123456789',
+  }),
+  handover(handoverIds.changed, {
+    state: 'pending',
+    pin_at: '2026-12-20T09:01:00Z',
+    digest: 'ffff000011112222',
+  }),
+];
+const signature = (id: string, h: string, capacity: string, digest: string) => ({
+  ...stamp,
+  id,
+  handover: h,
+  party: 'x',
+  capacity,
+  proof: uuid(1),
+  digest,
+  signed_at: '2026-12-20T09:05:00Z',
+});
+const signatures = [
+  signature(uuid(24_001), handoverIds.sealed, 'customer', 'abcdef0123456789'),
+  signature(uuid(24_002), handoverIds.changed, 'customer', 'abcdef0123456789'),
+];
 export const custodyMock = [
+  http.get('*/api/v1/handovers', ({ request }) => {
+    const c = new URL(request.url).searchParams.get('custody');
+    return HttpResponse.json({ items: handovers.filter((h) => !c || h.custody === c), next_cursor: null });
+  }),
+  http.get('*/api/v1/handovers/:id/packet', ({ params }) => {
+    const h = handovers.find((x) => x.id === params.id);
+    return h?.digest
+      ? HttpResponse.json({
+          id: h.id,
+          state: h.state,
+          kind: h.kind,
+          location: h.location,
+          captured: h.captured,
+          pin_at: h.pin_at,
+          digest: h.digest,
+        })
+      : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/handovers/:id', ({ params }) => {
+    const h = handovers.find((x) => x.id === params.id);
+    return h ? HttpResponse.json(h) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/signatures', ({ request }) => {
+    const h = new URL(request.url).searchParams.get('handover');
+    return HttpResponse.json({ items: signatures.filter((s) => !h || s.handover === h), next_cursor: null });
+  }),
+  http.post('*/api/v1/custodies/:id/handovers', () => receipt(handoverIds.draft)),
+  http.post('*/api/v1/handovers/:id/submit', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/custodies', ({ request }) => {
     const s = new URL(request.url).searchParams.get('state');
     return HttpResponse.json({ items: all.filter((c) => !s || c.state === s), next_cursor: null });

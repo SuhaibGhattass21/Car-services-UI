@@ -74,7 +74,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 ## 8 Custody and delivery
 
 - [x] 8.1 Custody and movements
-- [ ] 8.2 Handover packet
+- [x] 8.2 Handover packet
 - [ ] 8.3 Verification
 - [ ] 8.4 Delivery
 - [ ] 8.5 Gate: tow-in journey

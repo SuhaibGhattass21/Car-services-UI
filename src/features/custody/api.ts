@@ -85,3 +85,81 @@ export const useLegEvent = (leg: Pick<Leg, 'id' | 'version'>) =>
       ),
     { refresh: [custodyKeys.all, ['jobs']] },
   );
+
+export type Handover = RecordOf<'handover'>;
+export type Signature = RecordOf<'signature'>;
+
+export const handoversQuery = (custody: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, custody, 'handovers'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/handovers', { params: { query: { custody, limit: 100 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+export const handoverQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'handover', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/handovers/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+  });
+/** The sealed packet as applied: its digest is what signatures are checked against. */
+export const packetQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'handover', id, 'packet'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/handovers/{id}/packet', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+export const signaturesQuery = (handover: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'handover', handover, 'signatures'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/signatures', { params: { query: { handover, limit: 20 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
+export interface NewHandover {
+  job: string;
+  kind: Handover['kind'];
+  from_party: string;
+  to_party: string;
+  location: string;
+  captured: string;
+  pin_at?: string;
+  lat?: number;
+  lon?: number;
+  mileage?: number;
+  fuel_pct?: number;
+  exterior?: string;
+  interior?: string;
+  damage?: string;
+  belongings?: string;
+  keys?: string;
+  note?: string;
+  evidence?: string[];
+  exception?: string;
+}
+export const useCreateHandover = (custody: string) =>
+  useCommand(
+    (body: NewHandover, headers) =>
+      unwrap(
+        api.POST('/custodies/{id}/handovers', { params: { path: { id: custody }, header: headers }, body }),
+      ),
+    {
+      refresh: [custodyKeys.all],
+    },
+  );
+
+export const useSeal = (h: Pick<Handover, 'id' | 'version'>) =>
+  useCommand(
+    (body: { evidence: string[]; pin_at?: string; exception?: string }, headers) =>
+      unwrap(
+        api.POST('/handovers/{id}/submit', {
+          params: { path: { id: h.id }, header: { ...headers, ...ifMatch(h.version) } },
+          body,
+        }),
+      ),
+    { refresh: [custodyKeys.all] },
+  );

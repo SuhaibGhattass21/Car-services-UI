@@ -413,3 +413,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the holder on a custody (or a read of the latest verified handover per custody), the refusal code for an unauthorised departure, whether `arrive`/`complete` always need a handover, and a `GET /jobs?custody=` that Customer Service may read.
 
 **Answer:**
+
+## Q52 Handover packet: freshness of the pin, signatures and the exception (task 8.2)
+
+- **Contract today:** `POST /handovers/{id}/submit` seals the packet and needs a pin (`pin_at`, `lat`, `lon`) or an `exception`; the packet read returns a `digest`; `GET /signatures` lists signatures with their own `digest`. The "fresh" window of a pin, the refusal codes and how an exception record is made are not in the contract.
+- **Portal behaviour:** the form saves a draft, the page seals it. The Seal button's dialog asks for a pin time or an exception id and will not send without one (the server decides freshness; assumed refusal codes `pin_required` and `pin_stale`, worded as "missing or not fresh"). A signature is shown as valid only while its `digest` equals the packet's current digest; otherwise "No longer valid". There is no signing control: customers and field employees sign in their apps (nobody signs for someone else). The stamp shows the first 8 characters of the digest. Coordinates are only typed in the form and sent, never put in a URL, log or storage (R-23). The exception record id is typed (no picker: nothing lists exception records for Ops on this card).
+- **Please give** the pin freshness limit (so the form can warn early), the exact codes, a read of exception records for Ops, whether a draft can be edited (there is no update operation on this card, so a change means a new draft), and whether `kind: return` needs the owner's signature before `verified`.
+
+**Answer:**

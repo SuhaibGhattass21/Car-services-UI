@@ -23,3 +23,37 @@ test('only Operations plans or moves a leg; Customer Service reads', () => {
   expect(mayChange(['Ops'])).toBe(true);
   expect(mayChange(['CS'])).toBe(false);
 });
+
+import { sealNeeds, seats, signatureState, stampOf } from './rules';
+
+test('sealing needs a pin or an exception in its place', () => {
+  expect(sealNeeds({}, {})).toBe('pin');
+  expect(sealNeeds({ pin_at: '2026-12-20T09:00:00Z' }, {})).toBeNull();
+  expect(sealNeeds({}, { pin_at: '2026-12-20T09:00:00Z' })).toBeNull();
+  expect(sealNeeds({ exception: 'e' }, {})).toBeNull();
+  expect(sealNeeds({}, { exception: ' ' })).toBe('pin');
+});
+
+test('a signature of an older digest no longer counts', () => {
+  expect(signatureState({ digest: 'aaa' }, 'aaa')).toBe('signed');
+  expect(signatureState({ digest: 'aaa' }, 'bbb')).toBe('invalid');
+  expect(seats([{ capacity: 'customer', digest: 'aaa' }], 'bbb')).toEqual({
+    customer: 'invalid',
+    field: 'waiting',
+  });
+  expect(
+    seats(
+      [
+        { capacity: 'customer', digest: 'a' },
+        { capacity: 'field', digest: 'a' },
+      ],
+      'a',
+    ),
+  ).toEqual({ customer: 'signed', field: 'signed' });
+  expect(seats([], 'a')).toEqual({ customer: 'waiting', field: 'waiting' });
+});
+
+test('the stamp shows the first characters of the digest', () => {
+  expect(stampOf('abcdef0123456789')).toBe('abcdef01');
+  expect(stampOf(undefined)).toBe('');
+});

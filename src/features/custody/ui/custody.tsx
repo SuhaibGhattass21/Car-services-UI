@@ -33,6 +33,7 @@ import {
   useOpenCustody,
   usePlanLeg,
 } from '../api';
+import { HandoverList } from './handover';
 import { legEvents, legOrder, mayChange, underWay } from '../rules';
 
 const states = ['pending', 'held', 'returned'] as const;
@@ -300,6 +301,7 @@ export function CustodyPage({ id }: { id: string }) {
               )}
             </QueryView>
           </Section>
+          <HandoverList custody={c.id} />
           <Movements custody={c} jobs={jobs.data?.items ?? []} roles={roles} />
         </div>
       )}
