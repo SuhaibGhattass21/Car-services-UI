@@ -2,6 +2,7 @@
 import arAccount from './ar/account.json';
 import arApprovals from './ar/approvals.json';
 import arAuth from './ar/auth.json';
+import arCatalog from './ar/catalog.json';
 import arCommon from './ar/common.json';
 import arDecision from './ar/decision.json';
 import arDynamic from './ar/dynamic.json';
@@ -20,6 +21,7 @@ import arStates from './ar/states.json';
 import enAccount from './en/account.json';
 import enApprovals from './en/approvals.json';
 import enAuth from './en/auth.json';
+import enCatalog from './en/catalog.json';
 import enCommon from './en/common.json';
 import enDecision from './en/decision.json';
 import enDynamic from './en/dynamic.json';
@@ -40,6 +42,7 @@ const en = {
   account: enAccount,
   approvals: enApprovals,
   auth: enAuth,
+  catalog: enCatalog,
   common: enCommon,
   decision: enDecision,
   dynamic: enDynamic,
@@ -60,6 +63,7 @@ const ar: typeof en = {
   account: arAccount,
   approvals: arApprovals,
   auth: arAuth,
+  catalog: arCatalog,
   common: arCommon,
   decision: arDecision,
   dynamic: arDynamic,

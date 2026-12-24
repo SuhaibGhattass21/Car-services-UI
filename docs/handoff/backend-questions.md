@@ -165,3 +165,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give:** `target_type` and `target` filters on `GET /approvals`, either read access to the votes on a record for the roles that vote or a `seats` summary on the record itself, a "waiting for my capacity" list, and the list of `action` strings per sensitive record kind. Please also confirm that a vote is bound to `revision` (record `version`) so a new revision starts empty.
 
 **Answer:**
+
+## Q21 Reference lists: families, usage and label edits (task 3.1)
+
+- **Contract today:** `GET /lookups` filters by `parent` only, so there is no way to list the families or the options of one family. `PATCH /records/{id}/metadata` is documented for "directory labels and contact details", not reference labels. Merge and archive give no way to preview what uses an option.
+- **Portal behaviour:** it loads up to 500 options and groups them by `family` in the browser; edits labels through `PATCH /records/{id}/metadata` with `target_type: "lookup"` and `changes: { label_en, label_ar }`; shows the two options by name before a merge. "What will point to it" is not shown because no operation counts usage; an archive that is blocked shows the 422 blockers (`code:department`, Q3).
+- **Please add** a `family` filter to `GET /lookups`, a way to list the family names, a usage count for an option (for merge and archive previews), and confirm that label edits go through the metadata operation (or give the right one).
+
+**Answer:**
