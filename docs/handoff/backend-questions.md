@@ -581,3 +581,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the employee's own staff id (in `/auth/me` or a `/me` read) so leave can be filed against it, a server-time field (or confirm the `Date` header is reliable behind the gateway), and confirmation that the three `me` reads return `{ items }` like every other list.
 
 **Answer:**
+
+## Q73 Adjustments: what an approval is about, who reads the list, and the slow apply (task 12.1)
+
+- **Contract today:** `POST /approvals` needs `target_type`, `target`, `revision` and `action` but the values for an adjustment are not given; `GET /adjustments` is FinanceManager and SA only while Finance starts and applies (G-08), so Finance cannot see what they requested; `apply` has no stated timeout behaviour.
+- **Portal behaviour:** a vote is sent with `target_type: adjustment`, the adjustment's `version` as the revision and the adjustment's kind (refund, credit or debit) as the action; a new version therefore starts with both seats empty. The two seats are shown by the shared vote panel; whoever voted sees only the wait. The original payment or invoice is read beside the correction (the invoice's tax line only when not zero, OP-13). Apply takes an optional proof; a 5xx or no answer is treated as "result unknown": the page says "Being checked", offers no second apply, and updates as the record polls. A refund asks where it goes as free text.
+- **Please give** the approval's `target_type` and `action` values for adjustments, a list read for Finance (their own requests), the id of the proof in the apply request, and what the page should show while a payout is "paid" but not yet "applied".
+
+**Answer:**

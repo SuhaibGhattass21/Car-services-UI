@@ -119,31 +119,7 @@ export const useParallel = (task: Pick<Task, 'id' | 'version'>) =>
     { refresh: [key, ['transitions']] },
   );
 
-export type Approval = RecordOf<'approval'>;
 export type ExceptionRecord = RecordOf<'exception_record'>;
-
-/** The contract filters votes by department and voter only; one record's votes are picked out in the browser (Q20). */
-export const approvalsQuery = () =>
-  queryOptions({
-    queryKey: ['approvals', 'all'] as const,
-    queryFn: ({ signal }) => unwrap(api.GET('/approvals', { params: { query: { limit: 500 } }, signal })),
-    refetchInterval: poll.record,
-    retry: false,
-  });
-
-export interface Vote {
-  target_type: string;
-  target: string;
-  revision: number;
-  action: string;
-  decision: 'approve' | 'reject';
-  reason?: string;
-}
-
-export const useVote = () =>
-  useCommand((body: Vote, headers) => unwrap(api.POST('/approvals', { params: { header: headers }, body })), {
-    refresh: [['approvals'], ['exception-records']],
-  });
 
 export const exceptionsQuery = (state?: ExceptionRecord['state']) =>
   queryOptions({

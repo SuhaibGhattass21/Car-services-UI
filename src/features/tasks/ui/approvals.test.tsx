@@ -7,7 +7,7 @@ import { server } from '@/mocks/server';
 import { SessionProvider } from '@/shared/session';
 import { ApprovalsPage } from './approvals-page';
 import { ExceptionsPage } from './exceptions-page';
-import { VotePanel } from './vote-panel';
+import { VotePanel } from '@/shared/approvals/vote-panel';
 
 vi.mock('next/navigation', () => import('@/mocks/navigation'));
 

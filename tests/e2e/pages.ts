@@ -76,6 +76,8 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/requests/appointments', as: ['Ops'] },
   { path: '/finance/payments', as: ['Finance'] },
   { path: '/finance/payments/00000000-0000-4000-8000-000000017004', as: ['Finance'] },
+  { path: '/finance/adjustments', as: ['Finance'] },
+  { path: '/finance/adjustments/00000000-0000-4000-8000-000000044001', as: ['Finance'] },
   { path: '/finance/invoices', as: ['Finance'] },
   { path: '/finance/invoices/00000000-0000-4000-8000-000000041002', as: ['Finance'] },
   { path: '/finance/invoices/00000000-0000-4000-8000-000000041003/print', as: ['Finance'] },

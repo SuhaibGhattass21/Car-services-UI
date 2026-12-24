@@ -81,3 +81,37 @@ test('a charge paid by an allocation that was not reversed is used; a reversed o
     ].sort(),
   ).toEqual(['f1', 'l2']);
 });
+
+import {
+  againstOne,
+  mayApplyAdjustment,
+  mayReadAdjustments,
+  mayRequestAdjustment,
+  needsDestination,
+  resultUnknown,
+} from './rules';
+
+test('Finance starts and applies, the manager and Super Admin read', () => {
+  expect(mayRequestAdjustment(['Finance'])).toBe(true);
+  expect(mayApplyAdjustment(['Finance'], 'approved')).toBe(true);
+  expect(mayApplyAdjustment(['Finance'], 'requested')).toBe(false);
+  expect(mayApplyAdjustment(['FinanceManager'], 'approved')).toBe(false);
+  expect(mayReadAdjustments(['SA'])).toBe(true);
+  expect(mayReadAdjustments(['Finance'])).toBe(false);
+});
+
+test('a refund names where it goes, and an adjustment is against exactly one thing', () => {
+  expect(needsDestination('refund')).toBe(true);
+  expect(needsDestination('credit')).toBe(false);
+  expect(againstOne({ payment: 'p' })).toBe(true);
+  expect(againstOne({ invoice: 'i' })).toBe(true);
+  expect(againstOne({ payment: 'p', invoice: 'i' })).toBe(false);
+  expect(againstOne({})).toBe(false);
+});
+
+test('a slow or faulty answer means the result is unknown', () => {
+  expect(resultUnknown(504)).toBe(true);
+  expect(resultUnknown(0)).toBe(true);
+  expect(resultUnknown(422)).toBe(false);
+  expect(resultUnknown(undefined)).toBe(false);
+});

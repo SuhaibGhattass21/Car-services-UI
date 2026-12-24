@@ -155,3 +155,53 @@ export const useAllocate = (p: Pick<Payment, 'id' | 'version'>) =>
       ),
     { refresh: [paymentKeys.all, invoiceKeys.all] },
   );
+
+export type Adjustment = RecordOf<'adjustment'>;
+export const adjustmentsQuery = (state?: Adjustment['state'], key?: string) =>
+  queryOptions({
+    queryKey: ['adjustments', 'list', key ?? state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/adjustments', { params: { query: { state, limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+    retry: false,
+  });
+export const adjustmentQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['adjustments', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/adjustments/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+export const paymentOneQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...paymentKeys.all, id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/payments/{id}', { params: { path: { id } }, signal })),
+    retry: false,
+  });
+
+export interface NewAdjustment {
+  kind: Adjustment['kind'];
+  payment?: string;
+  invoice?: string;
+  amount: number;
+  reason: string;
+  destination?: string;
+}
+export const useRequestAdjustment = () =>
+  useCommand(
+    (body: NewAdjustment, headers) => unwrap(api.POST('/adjustments', { params: { header: headers }, body })),
+    {
+      refresh: [['adjustments']],
+    },
+  );
+export const useApplyAdjustment = (a: Pick<Adjustment, 'id' | 'version'>) =>
+  useCommand(
+    (body: { proof?: string }, headers) =>
+      unwrap(
+        api.POST('/adjustments/{id}/apply', {
+          params: { path: { id: a.id }, header: { ...headers, ...ifMatch(a.version) } },
+          body,
+        }),
+      ),
+    { refresh: [['adjustments'], paymentKeys.all, invoiceKeys.all] },
+  );

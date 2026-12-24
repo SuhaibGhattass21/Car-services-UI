@@ -16,10 +16,10 @@ import { Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
 import { Controller } from 'react-hook-form';
 import { type ExceptionRecord, exceptionsQuery, useApplyException, useCreateException } from '../api';
-import { agreed, seatsFor } from '../seats';
-import { approvalsQuery } from '../api';
+import { approvalsQuery } from '@/shared/approvals/api';
+import { agreed, seatsFor } from '@/shared/approvals/seats';
 import { Tabs } from './approvals-page';
-import { VotePanel } from './vote-panel';
+import { VotePanel } from '@/shared/approvals/vote-panel';
 
 const schema = z.object({
   target_type: z.string().trim().min(1, 'required'),

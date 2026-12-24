@@ -10,7 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { Ref } from '@/shared/ui/data';
 import { QueryView } from '@/shared/ui/query-view';
 import { RouteTabs } from '@/shared/ui/record';
-import { type Approval, approvalsQuery } from '../api';
+import { type Approval, approvalsQuery } from '@/shared/approvals/api';
 
 interface Waiting {
   key: string;

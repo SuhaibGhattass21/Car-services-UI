@@ -9,8 +9,8 @@ import { Button } from '@/shared/ui/button';
 import { Decision } from '@/shared/ui/decision';
 import { useToast } from '@/shared/ui/toast';
 import { Votes } from '@/shared/ui/votes';
-import { approvalsQuery, useVote } from '../api';
-import { hasVoted, seatsFor } from '../seats';
+import { approvalsQuery, useVote } from './api';
+import { hasVoted, seatsFor } from './seats';
 
 interface On {
   target_type: string;

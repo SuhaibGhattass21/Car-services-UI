@@ -91,7 +91,43 @@ export const allocationsFixture = [
   alloc(2, { invoice_line: uuid(42_001), reversed_by: uuid(43_003) }),
   alloc(3, { invoice_line: uuid(42_001), amount: -20_000 }),
 ];
+export const adjustmentIds = { requested: uuid(44_001), approved: uuid(44_002), slow: uuid(44_003) };
+const adjustment = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  payment: uuid(17_004),
+  kind: 'refund',
+  amount: 25_000,
+  reason: 'Service not done',
+  destination: 'The InstaPay account it came from',
+  state: 'requested',
+  ...over,
+});
+const adjustments = [
+  adjustment(adjustmentIds.requested),
+  adjustment(adjustmentIds.approved, { state: 'approved' }),
+  adjustment(adjustmentIds.slow, {
+    state: 'approved',
+    invoice: invoiceIds.issued,
+    payment: undefined,
+    kind: 'credit',
+  }),
+];
 export const billingMock = [
+  http.get('*/api/v1/adjustments/:id', ({ params }) => {
+    const a = adjustments.find((x) => x.id === params.id);
+    return a ? HttpResponse.json(a) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/adjustments', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({ items: adjustments.filter((a) => !st || a.state === st), next_cursor: null });
+  }),
+  http.post('*/api/v1/adjustments/:id/apply', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/adjustments', () => receipt(uuid(44_900))),
+  http.get('*/api/v1/payments/:id', ({ params }) => {
+    const p = all.find((x) => x.id === params.id);
+    return p ? HttpResponse.json(p) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
   http.get('*/api/v1/allocations', ({ request }) => {
     const p = new URL(request.url).searchParams.get('payment');
     return HttpResponse.json({

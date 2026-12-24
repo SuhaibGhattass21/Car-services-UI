@@ -68,3 +68,18 @@ export function usedBy(
       .flatMap((a) => [a.invoice_line, a.component].filter(Boolean) as string[]),
   );
 }
+
+export const mayRequestAdjustment = (roles: string[]) => roles.includes('Finance');
+export const mayApplyAdjustment = (roles: string[], state: string) =>
+  roles.includes('Finance') && state === 'approved';
+export const mayReadAdjustments = (roles: string[]) =>
+  roles.includes('FinanceManager') || roles.includes('SA');
+
+/** A refund goes to the account the money came from. Credit and debit have no destination. */
+export const needsDestination = (kind: string) => kind === 'refund';
+/** An adjustment is against one thing: an invoice or a payment, never both and never neither. */
+export const againstOne = (v: { payment?: string; invoice?: string }) => !!v.payment !== !!v.invoice;
+
+/** A command whose answer never came in time or came as a server fault: its result is unknown, so no second try is offered. */
+export const resultUnknown = (status: number | undefined) =>
+  status === 0 || (status !== undefined && status >= 500);
