@@ -70,6 +70,7 @@ test('the shell fits at 1024px and the menu shows only the roles departments', a
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: /Main menu|القائمة الرئيسية/ });
   await expect(menu.getByRole('link')).toHaveCount(3);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expectHealthy(page);
   await page.getByRole('button', { name: /Collapse the menu/ }).click();
   await expect(menu.getByRole('link').first()).toHaveAttribute('aria-label', /.+/);
