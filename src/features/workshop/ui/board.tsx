@@ -271,7 +271,7 @@ export function WorkshopBoard() {
                                 order: refOf(r.work),
                                 state: t(`states.${r.state}`),
                               })}
-                              className="border border-secondary bg-accent-soft absolute inset-y-1 grid place-items-center overflow-hidden rounded-sm px-1 text-xs font-semibold text-ink disabled:opacity-80"
+                              className="border-secondary absolute inset-y-1 grid place-items-center overflow-hidden rounded-sm border bg-accent-soft px-1 text-xs font-semibold text-ink disabled:opacity-80"
                               style={{ insetInlineStart: `${p.start}%`, inlineSize: `${p.span}%` }}
                             >
                               <Ref>{refOf(r.work)}</Ref>

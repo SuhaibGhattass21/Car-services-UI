@@ -445,3 +445,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** day and resource filters on reservations, the conflict code and its detail format, the workshop of the signed-in user (so the picker is not needed), and an operation to move a booking if drag is to move bars.
 
 **Answer:**
+
+## Q56 Repair log: which issued part, and how a consumption finds its purchased line (task 9.2)
+
+- **Contract today:** `POST /consumptions` takes `movement?`, `description`, `qty`, `unit`; `GET /purchase-lines/{id}/balance` takes a purchase line id. Nothing on this card lists the movements (issues) of a work order, and a consumption does not carry its purchase line. A repair log has no `evidence` field.
+- **Portal behaviour:** the form asks for the part, quantity and unit, with the issue record id and a purchased line id as optional typed fields (no picker is possible). "Check what is left" shows `available` (and received, issued, returned) exactly as the server returns them; the browser subtracts nothing (R-01). The server's refusal for more than was issued is assumed `over_issued` and explained in words. Photos and files are attached to the work order with purpose `repair_log`.
+- **Please give** a list of the issues (movements) of a work order with their purchase lines, so the form can offer them by name, the exact refusal code, and whether the repair log should carry its own evidence ids.
+
+**Answer:**

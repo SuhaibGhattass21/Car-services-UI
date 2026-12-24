@@ -77,3 +77,64 @@ export const useAddResource = () =>
       refresh: [workshopKeys.all],
     },
   );
+
+export type RepairLog = RecordOf<'repair_log'>;
+export type Consumption = RecordOf<'consumption'>;
+export const workOrderQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...workshopKeys.all, 'order', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/work-orders/{id}', { params: { path: { id } }, signal })),
+  });
+export const repairLogsQuery = (work: string) =>
+  queryOptions({
+    queryKey: [...workshopKeys.all, 'logs', work] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/repair-logs', { params: { query: { work, limit: 100 } }, signal })),
+    refetchInterval: poll.record,
+  });
+export const consumptionsQuery = (work: string) =>
+  queryOptions({
+    queryKey: [...workshopKeys.all, 'consumptions', work] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/consumptions', { params: { query: { work, limit: 100 } }, signal })),
+    refetchInterval: poll.record,
+  });
+/** What is left of one purchased line, as the server counts it. The portal never subtracts. */
+export const balanceQuery = (line: string) =>
+  queryOptions({
+    queryKey: [...workshopKeys.all, 'balance', line] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/purchase-lines/{id}/balance', { params: { path: { id: line } }, signal })),
+    retry: false,
+  });
+
+export interface NewLog {
+  work: string;
+  performed: string;
+  tests: string;
+  result: RepairLog['result'];
+  completed: string;
+  outcome?: string;
+}
+export const useWriteLog = () =>
+  useCommand(
+    (body: NewLog, headers) => unwrap(api.POST('/repair-logs', { params: { header: headers }, body })),
+    {
+      refresh: [workshopKeys.all],
+    },
+  );
+export interface NewConsumption {
+  work: string;
+  movement?: string;
+  description: string;
+  qty: number;
+  unit: string;
+}
+export const useConsume = () =>
+  useCommand(
+    (body: NewConsumption, headers) =>
+      unwrap(api.POST('/consumptions', { params: { header: headers }, body })),
+    {
+      refresh: [workshopKeys.all],
+    },
+  );

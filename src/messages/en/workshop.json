@@ -46,5 +46,41 @@
   "unavailable": "Unavailable",
   "bookingOf": "{order} · {state}",
   "hour": "{hour}:00",
-  "closeDetails": "Close"
+  "closeDetails": "Close",
+  "log": {
+    "title": "Repair log",
+    "entries": "Entries",
+    "noEntries": "No entry yet.",
+    "performed": "Work performed",
+    "tests": "Tests done",
+    "result": "Result",
+    "results": {
+      "pass": "Passed",
+      "fail": "Failed",
+      "na": "Not applicable"
+    },
+    "completed": "Completed at",
+    "outcome": "Outcome",
+    "evidence": "Photos and files",
+    "add": "Add the entry",
+    "added": "Entry added",
+    "used": "Parts used",
+    "noUsed": "No part used yet.",
+    "useTitle": "Record a part used",
+    "description": "Part",
+    "qty": "Quantity",
+    "unit": "Unit",
+    "movement": "Issue record id",
+    "movementHelp": "The issue this part came from.",
+    "line": "Purchased line id",
+    "lineHelp": "Shows what is left of it, as the server counts.",
+    "check": "Check what is left",
+    "left": "Left: {available} (received {received}, issued {issued}, returned {returned})",
+    "use": "Record use",
+    "usedDone": "Use recorded",
+    "over": "More than was issued: {code}",
+    "overIssued": "This is more than was issued to this order. The server counts what is left; ask Purchasing for more.",
+    "technician": "By",
+    "order": "Work order"
+  }
 }

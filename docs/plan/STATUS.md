@@ -82,7 +82,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 ## 9 Workshop and purchasing
 
 - [x] 9.1 Workshop board
-- [ ] 9.2 Repair log
+- [x] 9.2 Repair log
 - [ ] 9.3 Partner directory
 - [ ] 9.4 Parts sourcing
 - [ ] 9.5 Purchase orders

@@ -41,7 +41,39 @@ const reservations = () => [
 ];
 const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
 
+export const lineIds = { plenty: uuid(30_001) };
+const logs = [
+  {
+    ...stamp,
+    id: uuid(30_101),
+    work: uuid(23_003),
+    technician: uuid(201),
+    performed: 'Replaced front pads',
+    tests: 'Road test 5 km',
+    result: 'pass',
+    completed: '2026-12-21T12:00:00Z',
+    outcome: 'Pedal firm',
+  },
+];
+const used = [
+  {
+    ...stamp,
+    id: uuid(30_201),
+    work: uuid(23_003),
+    description: 'Front brake pads',
+    qty: 1,
+    unit: 'set',
+    technician: uuid(201),
+  },
+];
 export const workshopMock = [
+  http.get('*/api/v1/repair-logs', () => HttpResponse.json({ items: logs, next_cursor: null })),
+  http.get('*/api/v1/consumptions', () => HttpResponse.json({ items: used, next_cursor: null })),
+  http.get('*/api/v1/purchase-lines/:id/balance', () =>
+    HttpResponse.json({ received: 10, issued: 4, returned: 1, available: 7 }),
+  ),
+  http.post('*/api/v1/repair-logs', () => receipt(uuid(30_900))),
+  http.post('*/api/v1/consumptions', () => receipt(uuid(30_901))),
   http.get('*/api/v1/resources', () => HttpResponse.json({ items: resources, next_cursor: null })),
   http.get('*/api/v1/reservations', () => HttpResponse.json({ items: reservations(), next_cursor: null })),
   http.post('*/api/v1/resources', () => receipt(uuid(29_900))),
