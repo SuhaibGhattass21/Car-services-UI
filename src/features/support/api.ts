@@ -78,3 +78,73 @@ export const useCloseCase = (c: C) =>
       ),
     { refresh: [supportKeys.all] },
   );
+
+export type Warranty = RecordOf<'warranty'>;
+export type Claim = RecordOf<'claim'>;
+
+export const warrantiesQuery = () =>
+  queryOptions({
+    queryKey: [...supportKeys.all, 'warranties'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/warranties', { params: { query: { limit: 200 } }, signal })),
+    retry: false,
+  });
+export const warrantyQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...supportKeys.all, 'warranty', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/warranties/{id}', { params: { path: { id } }, signal })),
+    retry: false,
+  });
+export const claimsQuery = (key?: string) =>
+  queryOptions({
+    queryKey: [...supportKeys.all, 'claims', key ?? ''] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/claims', { params: { query: { limit: 200 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const claimQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...supportKeys.all, 'claim', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/claims/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+  });
+
+export interface NewWarranty {
+  line: string;
+  provider: string;
+  terms: string;
+  starts?: string;
+  ends?: string;
+  start_event: string;
+  exclusions?: string;
+  evidence?: string;
+}
+export const useRecordWarranty = () =>
+  useCommand(
+    (body: NewWarranty, headers) => unwrap(api.POST('/warranties', { params: { header: headers }, body })),
+    { refresh: [supportKeys.all] },
+  );
+export const useOpenClaim = () =>
+  useCommand(
+    (body: { support: string; coverage?: string; issue: string }, headers) =>
+      unwrap(api.POST('/claims', { params: { header: headers }, body })),
+    { refresh: [supportKeys.all] },
+  );
+export const useReviewClaim = (c: C) =>
+  useCommand(
+    (body: { eligibility: string }, h) =>
+      unwrap(api.POST('/claims/{id}/review', { params: { path: { id: c.id }, header: guard(c, h) }, body })),
+    { refresh: [supportKeys.all] },
+  );
+export const useDecideClaim = (c: C) =>
+  useCommand(
+    (
+      body: {
+        decision: 'accept' | 'reject';
+        eligibility: string;
+        resolution: string;
+        corrective_job?: string;
+      },
+      h,
+    ) =>
+      unwrap(api.POST('/claims/{id}/decide', { params: { path: { id: c.id }, header: guard(c, h) }, body })),
+    { refresh: [supportKeys.all] },
+  );

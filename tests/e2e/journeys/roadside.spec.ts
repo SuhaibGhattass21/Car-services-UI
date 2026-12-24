@@ -187,6 +187,7 @@ test('refusals: money cannot be allocated before the deposit is verified, and a 
   await go(page, baseURL!, 'Ops', `/jobs/${ids.job}`);
   await head(page, w.release).click();
   await confirm(page, w.release).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(head(page, w.close)).toBeVisible();
   await head(page, w.close).click();
   await confirm(page, w.close).click();

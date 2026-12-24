@@ -179,6 +179,7 @@ for (const look of [
     await go(page, baseURL!, 'Ops', `/jobs/${ids.job}`);
     await head(page, w.release).click();
     await confirm(page, w.release).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await head(page, w.close).click();
     await confirm(page, w.close).click();
     await expect(head(page, w.close)).toHaveCount(0);

@@ -25,3 +25,26 @@ test('who may assess, resolve and open a case', () => {
   expect(mayOpen(['Finance'])).toBe(true);
   expect(mayOpen(['Manager'])).toBe(false);
 });
+
+import { claimStep, mayDecideClaim, mayOpenClaim, mayRecordWarranty, termsOf } from './rules';
+
+test('a claim is reviewed, then decided, and a decided one is final', () => {
+  expect(claimStep({ decision: 'pending' })).toBe('review');
+  expect(claimStep({ decision: 'pending', reviewer: 'r', eligibility: 'Covered' })).toBe('decide');
+  expect(claimStep({ decision: 'accepted', reviewer: 'r' })).toBe('done');
+});
+
+test('terms are kept exactly as recorded; blank means none', () => {
+  expect(termsOf({ terms: '  12 months,\nparts only ' })).toBe('  12 months,\nparts only ');
+  expect(termsOf({ terms: '   ' })).toBeNull();
+  expect(termsOf(null)).toBeNull();
+});
+
+test('who may record terms, open a claim and decide it', () => {
+  expect(mayRecordWarranty(['Technical'])).toBe(true);
+  expect(mayRecordWarranty(['Finance'])).toBe(false);
+  expect(mayOpenClaim(['CS'])).toBe(true);
+  expect(mayOpenClaim(['Technical'])).toBe(false);
+  expect(mayDecideClaim(['Manager'])).toBe(true);
+  expect(mayDecideClaim(['CS'])).toBe(false);
+});

@@ -24,3 +24,17 @@ export const kinds = [
   'other',
 ] as const;
 export const CALLBACK_DAYS = 14;
+
+export const mayRecordWarranty = (roles: string[]) => roles.includes('CS') || roles.includes('Technical');
+export const mayOpenClaim = (roles: string[]) => roles.includes('CS');
+export const mayDecideClaim = (roles: string[]) => roles.includes('Manager');
+/** A claim is reviewed first, then decided. A decided claim is final. */
+export const claimStep = (c: {
+  decision: string;
+  reviewer?: string | null;
+  eligibility?: string | null;
+}): 'review' | 'decide' | 'done' =>
+  c.decision !== 'pending' ? 'done' : c.reviewer || c.eligibility ? 'decide' : 'review';
+/** The terms as recorded, untouched. Empty or whitespace-only terms count as none. */
+export const termsOf = (w: { terms?: string | null } | undefined | null) =>
+  w?.terms?.trim() ? w.terms : null;

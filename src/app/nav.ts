@@ -250,6 +250,8 @@ export const itemFor = (path: string) =>
 export const exceptions: { match: RegExp; roles: Role[] }[] = [
   // Restricted workshop feedback (R-12): readers are Operations Manager, Operations and Super Admin; writers Workshop and Technical.
   { match: /^\/work-orders\/[^/]+\/feedback$/, roles: ['Workshop', 'Technical', 'OpsManager', 'Ops', 'SA'] },
+  // Provider warranties are recorded by Technical as well as Customer Service (task 10.5).
+  { match: /^\/support\/warranties$/, roles: ['CS', 'Technical'] },
 ];
 
 /** A path with no menu item (for example /account) is open to every signed-in person. */

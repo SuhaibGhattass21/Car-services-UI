@@ -41,7 +41,56 @@ const cases = [
 ];
 const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
 
+export const warrantyIds = { terms: uuid(38_001) };
+export const claimIds = {
+  pending: uuid(38_101),
+  reviewed: uuid(38_102),
+  noCover: uuid(38_103),
+  done: uuid(38_104),
+};
+const claim = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  support: caseIds.callback,
+  coverage: warrantyIds.terms,
+  issue: 'Pads worn after two weeks',
+  decision: 'pending',
+  ...over,
+});
+const claims = [
+  claim(claimIds.pending),
+  claim(claimIds.reviewed, { reviewer: uuid(201), eligibility: 'Inside the provider period' }),
+  claim(claimIds.noCover, { coverage: undefined }),
+  claim(claimIds.done, {
+    decision: 'accepted',
+    reviewer: uuid(201),
+    eligibility: 'Covered',
+    resolution: 'Replaced under provider terms',
+  }),
+];
+const warranty = {
+  ...stamp,
+  id: warrantyIds.terms,
+  line: uuid(28_001),
+  provider: uuid(31_001),
+  terms: '12 months or 20,000 km,\nparts only.\nNo cover for wear items.',
+  start_event: 'Date of installation',
+  starts: '2026-12-01T00:00:00Z',
+  ends: '2027-12-01T00:00:00Z',
+  exclusions: 'Tyres',
+};
 export const supportMock = [
+  http.get('*/api/v1/warranties/:id', () => HttpResponse.json(warranty)),
+  http.get('*/api/v1/warranties', () => HttpResponse.json({ items: [warranty], next_cursor: null })),
+  http.get('*/api/v1/claims/:id', ({ params }) => {
+    const c = claims.find((x) => x.id === params.id);
+    return c ? HttpResponse.json(c) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/claims', () => HttpResponse.json({ items: claims, next_cursor: null })),
+  http.post('*/api/v1/claims/:id/review', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/claims/:id/decide', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/claims', () => receipt(uuid(38_900))),
+  http.post('*/api/v1/warranties', () => receipt(uuid(38_901))),
   http.get('*/api/v1/support-cases/:id', ({ params }) => {
     const c = cases.find((x) => x.id === params.id);
     return c ? HttpResponse.json(c) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });

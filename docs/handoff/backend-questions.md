@@ -517,3 +517,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a read for Manager and Finance, the window's start and end on the callback case, and how the communication record for closing is created (the contact log of 10.3 is not linked to a case).
 
 **Answer:**
+
+## Q65 Warranty and claims: terms, the quote line and the Manager's read (task 10.5)
+
+- **Contract today:** `POST /warranties` needs a `line:@quote_line` id and `GET /claims` is CS only while the Manager decides (G-08: Manager cannot read claims or jobs). There is no read of "the warranty of this job", so a job with no terms cannot be asked directly.
+- **Portal behaviour:** terms are stored and shown verbatim (whitespace kept, never edited or summarised). A claim shows the terms of its `coverage` next to the issue; with no coverage it says "No provider warranty recorded". The callback note (R-19) is shown and the callback window is never presented as cover. Review then decide are Manager-only buttons; on a 403 for the Manager the page shows the denied state. The quote line id is typed (no picker is readable for CS or Technical on this card).
+- **Please give** a way for the Manager to read a claim they must decide, a `GET /warranties?job=` (or the lines of a job) so a job's terms can be shown without a typed id, and whether `decide` with `accept` creates the corrective job or only links one.
+
+**Answer:**
