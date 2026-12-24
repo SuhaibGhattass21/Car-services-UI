@@ -128,3 +128,30 @@ export const chargeSourcesQuery = (job: string) =>
     },
     retry: false,
   });
+
+export type Allocation = RecordOf<'allocation'>;
+export interface Alloc {
+  invoice_line?: string;
+  component?: string;
+  amount: number;
+}
+
+export const allocationsQuery = (payment: string) =>
+  queryOptions({
+    queryKey: [...paymentKeys.all, payment, 'allocations'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/allocations', { params: { query: { payment, limit: 200 } }, signal })),
+    refetchInterval: poll.record,
+  });
+
+export const useAllocate = (p: Pick<Payment, 'id' | 'version'>) =>
+  useCommand(
+    (body: { allocations: Alloc[] }, headers) =>
+      unwrap(
+        api.POST('/payments/{id}/allocate', {
+          params: { path: { id: p.id }, header: { ...headers, ...ifMatch(p.version) } },
+          body,
+        }),
+      ),
+    { refresh: [paymentKeys.all, invoiceKeys.all] },
+  );

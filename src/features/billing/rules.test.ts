@@ -59,3 +59,25 @@ test('a correction shows what changed: totals and lines by description', () => {
     { path: 'total', before: 1500, now: 1300 },
   ]);
 });
+
+import { allocationsFrom, usedBy } from './rules';
+
+test('only rows with an amount are sent, each on its own kind of charge', () => {
+  expect(
+    allocationsFrom(
+      { a: 5_000, b: null, c: 0, d: 2_000 },
+      { a: 'invoice_line', b: 'invoice_line', c: 'component', d: 'component' },
+    ),
+  ).toEqual([
+    { invoice_line: 'a', amount: 5_000 },
+    { component: 'd', amount: 2_000 },
+  ]);
+});
+
+test('a charge paid by an allocation that was not reversed is used; a reversed one is free again', () => {
+  expect(
+    [
+      ...usedBy([{ component: 'f1' }, { invoice_line: 'l1', reversed_by: 'x' }, { invoice_line: 'l2' }]),
+    ].sort(),
+  ).toEqual(['f1', 'l2']);
+});

@@ -26,7 +26,13 @@ const all = [
   payment(1),
   payment(2, { transaction_ref: 'IP-SAME' }),
   payment(3, { transaction_ref: 'ip-same ' }),
-  payment(4, { state: 'verified', method: 'cash', transaction_ref: undefined, proof: undefined }),
+  payment(4, {
+    state: 'verified',
+    method: 'cash',
+    transaction_ref: undefined,
+    proof: undefined,
+    job: uuid(20_001),
+  }),
 ];
 export const invoiceIds = { draft: uuid(41_001), issued: uuid(41_002), revised: uuid(41_003) };
 const invoice = (id: string, over: Record<string, unknown> = {}) => ({
@@ -73,7 +79,27 @@ const invLines = [
   invLine(4, invoiceIds.revised, { component: uuid(9_002), description: 'Call-out', total: 50_000 }),
 ];
 const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
+const alloc = (n: number, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id: uuid(43_000 + n),
+  payment: paymentIds.verified,
+  amount: 20_000,
+  ...over,
+});
+export const allocationsFixture = [
+  alloc(1, { component: uuid(9_002) }),
+  alloc(2, { invoice_line: uuid(42_001), reversed_by: uuid(43_003) }),
+  alloc(3, { invoice_line: uuid(42_001), amount: -20_000 }),
+];
 export const billingMock = [
+  http.get('*/api/v1/allocations', ({ request }) => {
+    const p = new URL(request.url).searchParams.get('payment');
+    return HttpResponse.json({
+      items: allocationsFixture.filter((a) => !p || a.payment === p),
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/payments/:id/allocate', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/invoices/:id/summary', ({ params }) => {
     const i = invoices.find((x) => x.id === params.id);
     if (!i) return HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });

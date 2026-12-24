@@ -389,3 +389,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a read of un-invoiced approved charges per job (so the portal need not join quotes, offers and invoice lines), whether a correction may change the charge selection (today the portal re-sends the same), the `invoice.tax` rule, and whether `summary`'s `lines` include the discount per line.
 
 **Answer:**
+
+## Q49 Allocation: remainder, open charges and the refusal code (task 7.4)
+
+- **Contract today:** `POST /payments/{id}/allocate` takes `allocations:[{invoice_line?|component?|quote?, amount}]`. There is no field on a payment for what is still unallocated, and no read of open (unpaid) charges. `GET /payments/{id}` is not on this card, so the page finds the payment in the list.
+- **Portal behaviour:** the page lists the issued invoices' lines of the payment's job and the accepted fee components, with an amount box per charge (only rows with an amount are sent). A charge already paid by this payment's allocations (not reversed) shows "Used". The remainder is never calculated in the browser (R-01): the page says it comes from the server. Paid and outstanding per invoice come from `GET /invoices/{id}/summary`. A reversal is read from `reversed_by` on `GET /allocations`; the opposite entry is the allocation whose id is named there. The refusal for too much is assumed to be 422 with code `over_allocated`.
+- **Please give** `unallocated` on the payment (or in the allocate receipt), a read of open charges per job, the exact code for over-allocation, whether `quote` allocations are used by the portal at all, and how a reversal is made (no operation exists for it on this card).
+
+**Answer:**

@@ -46,3 +46,25 @@ export function invoiceDifference(
   });
   return diffValues(flat(before), flat(now));
 }
+
+/** Rows the person typed an amount on. Zero or empty means not allocated. The server decides whether the total fits. */
+export const allocationsFrom = (
+  amounts: Record<string, number | null>,
+  kinds: Record<string, 'invoice_line' | 'component'>,
+) =>
+  Object.entries(amounts)
+    .filter(([, v]) => v !== null && v > 0)
+    .map(([id, v]) => ({ [kinds[id]!]: id, amount: v as number }));
+
+/** Charges this payment already paid, so the screen can show them as used and not offer them twice.
+ *  A reversed allocation frees its charge, and so does the opposite entry that reversed it. */
+export function usedBy(
+  allocations: { id?: string; invoice_line?: string; component?: string; reversed_by?: string }[],
+) {
+  const opposites = new Set(allocations.map((a) => a.reversed_by).filter(Boolean));
+  return new Set(
+    allocations
+      .filter((a) => !a.reversed_by && !(a.id && opposites.has(a.id)))
+      .flatMap((a) => [a.invoice_line, a.component].filter(Boolean) as string[]),
+  );
+}

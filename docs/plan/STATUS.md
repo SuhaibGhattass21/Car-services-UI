@@ -67,7 +67,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 7.1 Inspection
 - [x] 7.2 Quality decision
 - [x] 7.3 Invoices
-- [ ] 7.4 Allocation
+- [x] 7.4 Allocation
 - [ ] 7.5 Finish a job
 - [ ] 7.6 Gate: roadside journey
 

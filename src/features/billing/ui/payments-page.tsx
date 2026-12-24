@@ -2,6 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import type { Route } from 'next';
+import Link from 'next/link';
 import { useState } from 'react';
 import { EvidenceGrid } from '@/shared/evidence/evidence-grid';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
@@ -21,6 +23,7 @@ import { duplicatesOf, paymentComplete } from '../rules';
 
 function Review({ payment, all, onClose }: { payment: Payment; all: Payment[]; onClose: () => void }) {
   const t = useTranslations('billing.payments');
+  const allocateLabel = useTranslations('invoices.allocate');
   const toast = useToast();
   const verify = useVerifyPayment(payment);
   const [acting, setActing] = useState<'verify' | 'reject' | null>(null);
@@ -44,6 +47,11 @@ function Review({ payment, all, onClose }: { payment: Payment; all: Payment[]; o
                 { label: t('request'), value: <Ref>{payment.request}</Ref> },
               ]}
             />
+            {payment.state === 'verified' && (
+              <Link className="text-sm underline" href={`/finance/payments/${payment.id}` as Route}>
+                {allocateLabel('apply')}
+              </Link>
+            )}
           </Section>
           <Section title={t('proofSide')}>
             {payment.proof ? (
