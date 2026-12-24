@@ -101,6 +101,26 @@ export const procurementMock = [
     const p = new URL(request.url).searchParams.get('purchase');
     return HttpResponse.json({ items: p ? [poLine(1, p)] : [], next_cursor: null });
   }),
+  http.get('*/api/v1/movements', ({ request }) => {
+    const line = new URL(request.url).searchParams.get('line');
+    return HttpResponse.json({
+      items: [
+        {
+          ...stamp,
+          id: uuid(34_001),
+          line,
+          kind: 'receive',
+          qty: 2,
+          source: 'supplier',
+          destination: 'stock',
+          receiver: uuid(201),
+          occurred: '2026-12-21T09:00:00Z',
+        },
+      ],
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/purchase-lines/:id/movements', () => receipt(uuid(34_900))),
   http.post('*/api/v1/purchases/:id/authorize', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/purchases/:id/order', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/purchases/:id/revise', ({ params }) => receipt(String(params.id))),

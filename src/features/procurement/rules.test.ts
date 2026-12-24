@@ -92,3 +92,30 @@ test('an internal order drops any quote line it was given', () => {
   expect(cleanFor('internal', lines)).toEqual([{ description: 'Oil', qty: 1, unit: 'l', cost: 10 }]);
   expect(cleanFor('job', lines)).toEqual(lines);
 });
+
+import { defaultsOf, marks, needsOriginal, needsReason, reversible } from './rules';
+
+test('a reversal points at its original and says why; a return says why', () => {
+  expect(needsOriginal('reverse_issue')).toBe(true);
+  expect(needsOriginal('issue')).toBe(false);
+  expect(needsReason('return')).toBe(true);
+  expect(needsReason('receive')).toBe(false);
+  expect(defaultsOf('issue')).toEqual({ source: 'stock', destination: 'work' });
+});
+
+test('only an issue that has not been reversed can be reversed', () => {
+  const m = [
+    { id: 'a', kind: 'issue' },
+    { id: 'b', kind: 'issue' },
+    { id: 'c', kind: 'reverse_issue', original: 'a' },
+    { id: 'd', kind: 'receive' },
+  ];
+  expect(reversible(m).map((x) => x.id)).toEqual(['b']);
+});
+
+test('unit marks never exceed the cap and never go below zero', () => {
+  expect(marks(3)).toBe(3);
+  expect(marks(40)).toBe(12);
+  expect(marks(-2)).toBe(0);
+  expect(marks(2.9)).toBe(2);
+});

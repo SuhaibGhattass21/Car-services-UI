@@ -187,6 +187,48 @@
     "open": "Open",
     "noLines": "No line.",
     "internalNote": "An order for the company. It is never charged to a customer.",
-    "jobNote": "An order for a job. Its cost is never shown to the customer."
+    "jobNote": "An order for a job. Its cost is never shown to the customer.",
+    "movements": "Parts movement"
+  },
+  "moves": {
+    "title": "Parts movement",
+    "line": "Line",
+    "received": "Received",
+    "issued": "Issued",
+    "returned": "Returned",
+    "available": "Available",
+    "bays": {
+      "stock": "In stock",
+      "work": "With the work",
+      "gone": "Returned"
+    },
+    "record": "Record a movement",
+    "recordTitle": "Record a movement",
+    "kind": "What happened",
+    "kinds": {
+      "receive": "Received from the supplier",
+      "issue": "Issued to a work order",
+      "return": "Returned to the supplier",
+      "replacement": "Replacement received",
+      "reverse_issue": "Reverse an issue"
+    },
+    "qty": "Quantity",
+    "work": "Work order id",
+    "workHelp": "The order the part goes to.",
+    "source": "From",
+    "destination": "To",
+    "original": "The issue being reversed",
+    "reason": "Reason",
+    "evidence": "Photo or document",
+    "history": "Movements",
+    "noHistory": "No movement yet.",
+    "done": "Movement recorded",
+    "refused": "There is not enough on this line for that. Record a replacement first, or a different quantity.",
+    "noLines": "This order has no line.",
+    "back": "Back to the order",
+    "pointsAt": "Reverses",
+    "when": "When",
+    "unit": "unit",
+    "ofLine": "{description}"
   }
 }

@@ -28,6 +28,7 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/workshop', as: ['Workshop'] },
   { path: '/procurement/partners', as: ['Proc'] },
   { path: '/procurement/orders', as: ['Proc'] },
+  { path: '/procurement/orders/00000000-0000-4000-8000-000000033002/movements', as: ['Proc'] },
   { path: '/procurement/orders/00000000-0000-4000-8000-000000033002', as: ['Proc'] },
   { path: '/procurement/parts', as: ['Proc'] },
   { path: '/procurement/parts/00000000-0000-4000-8000-000000032001', as: ['Proc'] },

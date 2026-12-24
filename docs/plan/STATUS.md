@@ -86,7 +86,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 9.3 Partner directory
 - [x] 9.4 Parts sourcing
 - [x] 9.5 Purchase orders
-- [ ] 9.6 Parts movement
+- [x] 9.6 Parts movement
 
 ## 10 Customers and support
 

@@ -2,6 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import type { Route } from 'next';
+import Link from 'next/link';
 import { useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
 import { ListPicker, PartnerPicker } from '@/shared/pickers/pickers';
@@ -379,6 +381,11 @@ function OrderView({
             : []),
         ]}
       />
+      {roles.includes('Proc') && ['ordered', 'partial', 'received'].includes(p.state) && (
+        <Button asChild>
+          <Link href={`/procurement/orders/${p.id}/movements` as Route}>{t('movements')}</Link>
+        </Button>
+      )}
       <Gates p={p} refused={refused} />
       <Section title={manager ? t('managerView') : t('lines')}>
         <Facts

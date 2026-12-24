@@ -477,3 +477,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a read of the gates for Procurement (met or open, with owners), a job and quote-line list readable by Procurement, whether `revise` clears the authorisation by itself, the refusal codes, and what the "customer OTP" step is in the customer's app (no screen here).
 
 **Answer:**
+
+## Q60 Parts movement: source and destination words, and the refusal (task 9.6)
+
+- **Contract today:** `POST /purchase-lines/{id}/movements` requires `source:t` and `destination:t` (free text); no list of allowed places is given. The refusal for a negative balance is not named. A reversal needs `original`; `GET /movements` filters by `original` but not by kind.
+- **Portal behaviour:** the page sends fixed words per kind (receive: supplier→stock; issue: stock→work; return: stock→supplier; replacement: supplier→stock; reverse issue: work→stock). Counts shown are the balance exactly as the server returns it, and the unit marks draw those counts (capped at 12 a bay); nothing is added or subtracted in the browser (R-01). An issue needs the work order id typed (no list readable for Procurement); a return and a reversal need a reason; a reversal chooses among issues that no later reversal already points at. The refusal is assumed `insufficient`, explained as "not enough on this line: record a replacement first".
+- **Please give** the allowed source and destination values (or a lookup), a movement filter by kind, the refusal code, and the list of work orders a line may be issued to.
+
+**Answer:**

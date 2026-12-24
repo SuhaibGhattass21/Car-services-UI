@@ -78,3 +78,29 @@ export const cleanFor = (
   kind === 'internal'
     ? lines.map((l) => ({ description: l.description, qty: l.qty, unit: l.unit, cost: l.cost }))
     : lines;
+
+export const movementKinds = ['receive', 'issue', 'return', 'replacement', 'reverse_issue'] as const;
+/** Kinds that must say why, and kinds that point at an earlier movement. */
+export const needsReason = (kind: string) => kind === 'return' || kind === 'reverse_issue';
+export const needsOriginal = (kind: string) => kind === 'reverse_issue';
+
+/** Which way goods go, as source and destination words the person does not have to invent. */
+export const defaultsOf = (kind: (typeof movementKinds)[number]) =>
+  ({
+    receive: { source: 'supplier', destination: 'stock' },
+    issue: { source: 'stock', destination: 'work' },
+    return: { source: 'stock', destination: 'supplier' },
+    replacement: { source: 'supplier', destination: 'stock' },
+    reverse_issue: { source: 'work', destination: 'stock' },
+  })[kind];
+
+/** Issues that can still be reversed: not themselves reversed already. */
+export const reversible = <M extends { id: string; kind: string; original?: string | null }>(
+  movements: M[],
+) => {
+  const reversed = new Set(movements.filter((m) => m.kind === 'reverse_issue').map((m) => m.original));
+  return movements.filter((m) => m.kind === 'issue' && !reversed.has(m.id));
+};
+
+/** Unit marks for the line: at most `cap` of each count, so a large line still fits. The counts are the server's. */
+export const marks = (n: number, cap = 12) => Math.min(Math.max(0, Math.floor(n)), cap);

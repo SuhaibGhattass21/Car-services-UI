@@ -423,3 +423,30 @@
     }
   }
 }
+
+/* 10. Unit marks: one small square per unit, in the bay the server says it is in. They settle in when the count changes. */
+.unit-mark {
+  display: inline-block;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: 3px;
+  background: var(--color-secondary);
+}
+.unit-mark[data-bay='work'] {
+  background: var(--color-primary);
+}
+.unit-mark[data-bay='gone'] {
+  background: transparent;
+  border: 2px solid var(--color-secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .unit-mark {
+    animation: unit-settle 0.25s ease-out;
+  }
+  @keyframes unit-settle {
+    from {
+      transform: translateY(-0.5rem);
+      opacity: 0;
+    }
+  }
+}

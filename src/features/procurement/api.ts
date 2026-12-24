@@ -247,3 +247,41 @@ export const useClosePurchase = (p: P) =>
       ),
     { refresh: [procKeys.all] },
   );
+
+export type Movement = RecordOf<'movement'>;
+export const balanceQuery = (line: string) =>
+  queryOptions({
+    queryKey: [...procKeys.all, 'balance', line] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/purchase-lines/{id}/balance', { params: { path: { id: line } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+export const movementsQuery = (line: string) =>
+  queryOptions({
+    queryKey: [...procKeys.all, 'movements', line] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/movements', { params: { query: { line, limit: 200 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
+export type MovementKind = Movement['kind'];
+export interface NewMovement {
+  kind: MovementKind;
+  qty: number;
+  work?: string;
+  source: string;
+  destination: string;
+  original?: string;
+  reason?: string;
+  evidence?: string[];
+}
+export const useMove = (line: string) =>
+  useCommand(
+    (body: NewMovement, headers) =>
+      unwrap(
+        api.POST('/purchase-lines/{id}/movements', { params: { path: { id: line }, header: headers }, body }),
+      ),
+    { refresh: [procKeys.all, ['workshop']] },
+  );
