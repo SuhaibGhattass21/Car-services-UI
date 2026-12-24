@@ -225,3 +225,54 @@ export const useSettleBatch = (b: Pick<CashBatch, 'id' | 'version'>) =>
       ),
     { refresh: [['cash-batches'], paymentKeys.all] },
   );
+
+export type Expense = RecordOf<'expense'>;
+export const expensesQuery = (state?: Expense['state'], key?: string) =>
+  queryOptions({
+    queryKey: ['expenses', 'list', key ?? state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/expenses', { params: { query: { state, limit: 200 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const expenseQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['expenses', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/expenses/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+  });
+export interface NewExpense {
+  job?: string;
+  provider?: string;
+  payee: string;
+  category: string;
+  amount: number;
+  incurred: string;
+  due?: string;
+  document?: string;
+  evidence?: string;
+}
+export const useAddExpense = () =>
+  useCommand(
+    (body: NewExpense, headers) => unwrap(api.POST('/expenses', { params: { header: headers }, body })),
+    { refresh: [['expenses']] },
+  );
+type E = Pick<Expense, 'id' | 'version'>;
+const gx = (e: E, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(e.version) });
+export const useApproveExpense = (e: E) =>
+  useCommand(
+    (_: void, h) =>
+      unwrap(api.POST('/expenses/{id}/approve', { params: { path: { id: e.id }, header: gx(e, h) } })),
+    { refresh: [['expenses']] },
+  );
+export const useDisputeExpense = (e: E) =>
+  useCommand(
+    (body: { reason: string }, h) =>
+      unwrap(api.POST('/expenses/{id}/dispute', { params: { path: { id: e.id }, header: gx(e, h) }, body })),
+    { refresh: [['expenses']] },
+  );
+export const useVoidExpense = (e: E) =>
+  useCommand(
+    (body: { reason: string }, h) =>
+      unwrap(api.POST('/expenses/{id}/void', { params: { path: { id: e.id }, header: gx(e, h) }, body })),
+    { refresh: [['expenses']] },
+  );

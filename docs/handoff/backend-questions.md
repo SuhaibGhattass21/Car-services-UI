@@ -597,3 +597,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** whether a reason is mandatory for a variance (and the refusal code if missing), the names of agents on a batch, and who works a disputed batch.
 
 **Answer:**
+
+## Q75 Expenses: the category family, scopes and duplicate documents (task 12.3)
+
+- **Contract today:** `expense.category` is a `@lookup` but its family name is not given (the portal reads `expense_category`); a job cost carries `job` and optionally `purchase` and `provider`, a company cost none, but the server's refusal for a job on a company cost is not named; duplicate recognition is done by `approve`, with no read to warn earlier. FinanceManager approves and voids but cannot read the list (G-08).
+- **Portal behaviour:** "Job cost" or "Company cost" is chosen first and locked; a company cost sends no job and shows that it is never charged to a customer. A repeated document number (compared without spaces and case) warns from the expenses already read; Finance decides. A draft or disputed amount is labelled provisional. Approve and void are the manager's, dispute is Finance's, each with a reason where the contract says so. The job is typed as an id (no job list for Finance here).
+- **Please give** the family name of expense categories, the refusal for scope mistakes, a duplicate check Finance can call before saving, and a list read for the manager.
+
+**Answer:**

@@ -136,7 +136,37 @@ const batches = [
   }),
   batch(uuid(45_003), { state: 'settled' }),
 ];
+export const expenseIds = { draft: uuid(46_001), approved: uuid(46_002), company: uuid(46_003) };
+const expense = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  job: uuid(20_001),
+  payee: 'Delta Garage',
+  category: uuid(9_300),
+  amount: 120_000,
+  incurred: '2026-12-20',
+  document: 'INV 77',
+  state: 'draft',
+  ...over,
+});
+const expenses = [
+  expense(expenseIds.draft),
+  expense(expenseIds.approved, { state: 'approved', payee: 'Alex Parts', document: 'A-1' }),
+  expense(expenseIds.company, { job: undefined, payee: 'Cleaning Co', document: undefined, state: 'draft' }),
+];
 export const billingMock = [
+  http.get('*/api/v1/expenses/:id', ({ params }) => {
+    const e = expenses.find((x) => x.id === params.id);
+    return e ? HttpResponse.json(e) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.get('*/api/v1/expenses', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({ items: expenses.filter((e) => !st || e.state === st), next_cursor: null });
+  }),
+  http.post('*/api/v1/expenses/:id/approve', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/expenses/:id/dispute', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/expenses/:id/void', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/expenses', () => receipt(uuid(46_900))),
   http.get('*/api/v1/cash-batches', ({ request }) => {
     const st = new URL(request.url).searchParams.get('state');
     return HttpResponse.json({ items: batches.filter((b) => !st || b.state === st), next_cursor: null });

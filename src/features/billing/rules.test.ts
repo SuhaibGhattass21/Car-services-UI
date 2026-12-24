@@ -131,3 +131,38 @@ test('Finance settles submitted or disputed batches, and disputes only a submitt
   expect(maySettleBatch(['CS'], 'submitted')).toBe(false);
   expect(mayDispute(['Finance'], 'disputed')).toBe(false);
 });
+
+import {
+  duplicateDocument,
+  mayApproveExpense,
+  mayAddExpense,
+  mayDisputeExpense,
+  mayVoidExpense,
+  provisionalExpense,
+  scopeOk,
+} from './rules';
+
+test('a repeated document number warns, ignoring spaces and case', () => {
+  const list = [{ id: 'a', document: 'INV 12' }, { id: 'b', document: 'X-9' }, { id: 'c' }];
+  expect(duplicateDocument(list, 'inv12').map((e) => e.id)).toEqual(['a']);
+  expect(duplicateDocument(list, 'inv12', 'a')).toEqual([]);
+  expect(duplicateDocument(list, '   ')).toEqual([]);
+});
+
+test('a company cost cannot carry a job, and a job cost needs one', () => {
+  expect(scopeOk('company', {})).toBe(true);
+  expect(scopeOk('company', { job: 'j' })).toBe(false);
+  expect(scopeOk('job', { job: 'j' })).toBe(true);
+  expect(scopeOk('job', {})).toBe(false);
+});
+
+test('who may act on an expense, by its state', () => {
+  expect(mayAddExpense(['Finance'])).toBe(true);
+  expect(mayDisputeExpense(['Finance'], 'draft')).toBe(true);
+  expect(mayDisputeExpense(['Finance'], 'approved')).toBe(false);
+  expect(mayApproveExpense(['FinanceManager'], 'disputed')).toBe(true);
+  expect(mayApproveExpense(['Finance'], 'draft')).toBe(false);
+  expect(mayVoidExpense(['FinanceManager'], 'approved')).toBe(false);
+  expect(provisionalExpense('draft')).toBe(true);
+  expect(provisionalExpense('approved')).toBe(false);
+});

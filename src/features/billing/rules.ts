@@ -90,3 +90,27 @@ export const maySettleBatch = (roles: string[], state: string) =>
   roles.includes('Finance') && ['submitted', 'disputed'].includes(state);
 export const mayDispute = (roles: string[], state: string) =>
   roles.includes('Finance') && state === 'submitted';
+
+/** A document number is compared without spaces or case, so "INV 12" and "inv12" are the same one. */
+const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+export const duplicateDocument = <E extends { id: string; document?: string | null }>(
+  expenses: E[],
+  document: string,
+  except?: string,
+) =>
+  document.trim()
+    ? expenses.filter((e) => e.id !== except && !!e.document && norm(e.document) === norm(document))
+    : [];
+
+export type CostScope = 'job' | 'company';
+/** A company cost carries no job or purchase; a job cost needs a job. */
+export const scopeOk = (scope: CostScope, v: { job?: string }) => (scope === 'company' ? !v.job : !!v.job);
+export const mayApproveExpense = (roles: string[], state: string) =>
+  roles.includes('FinanceManager') && ['draft', 'disputed'].includes(state);
+export const mayVoidExpense = (roles: string[], state: string) =>
+  roles.includes('FinanceManager') && ['draft', 'disputed'].includes(state);
+export const mayDisputeExpense = (roles: string[], state: string) =>
+  roles.includes('Finance') && state === 'draft';
+export const mayAddExpense = (roles: string[]) => roles.includes('Finance');
+/** A figure that can still change is provisional. */
+export const provisionalExpense = (state: string) => state === 'draft' || state === 'disputed';

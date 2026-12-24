@@ -162,5 +162,53 @@
     "needsWhy": "There is a difference. Explain it before settling.",
     "reasonFromAgent": "The collector said: {reason}",
     "all": "All states"
+  },
+  "expenses": {
+    "title": "Expenses",
+    "help": "A cost is recorded once, on the job it belongs to or on the company.",
+    "empty": "No expense in this state.",
+    "table": "Expenses",
+    "payee": "Payee",
+    "category": "Category",
+    "amount": "Amount",
+    "incurred": "Incurred",
+    "due": "Due",
+    "document": "Document number",
+    "evidence": "Document or photo",
+    "state": "State",
+    "states": {
+      "draft": "Waiting for approval",
+      "approved": "Approved",
+      "disputed": "Disputed",
+      "void": "Void"
+    },
+    "scope": "What is this cost?",
+    "scopes": {
+      "job": "Job cost",
+      "company": "Company cost"
+    },
+    "scopeFirst": "Choose first. It cannot change afterwards.",
+    "job": "Job id",
+    "jobHelp": "The job this cost belongs to.",
+    "companyNote": "A company cost is never charged to a customer and carries no job.",
+    "new": "Record an expense",
+    "newTitle": "Record an expense",
+    "added": "Expense recorded",
+    "duplicate": "This document number is already on another expense: {payees}. Check it is not the same cost.",
+    "provisional": "Provisional",
+    "approve": "Approve",
+    "approveTitle": "Approve this expense?",
+    "approveHelp": "Once approved the cost counts. Approving checks the evidence and that it is not counted twice.",
+    "approved": "Expense approved",
+    "dispute": "Dispute",
+    "disputeTitle": "Dispute this expense",
+    "disputed": "Expense disputed",
+    "void": "Void",
+    "voidTitle": "Void this expense",
+    "voidHelp": "Only an unapproved or disputed expense can be voided. Its history is kept.",
+    "voided": "Expense voided",
+    "reason": "Reason",
+    "open": "Open",
+    "original": "Payee"
   }
 }

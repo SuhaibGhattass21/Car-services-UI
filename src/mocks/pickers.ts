@@ -22,6 +22,8 @@ export const lookups = [
   lookup(162, 'service', 'battery', 'Battery jump', 'تشغيل البطارية'),
   lookup(141, 'category', 'towing', 'Towing', 'سحب'),
   lookup(151, 'bundle', 'winter', 'Winter pack', 'باقة الشتاء'),
+  lookup(171, 'expense_category', 'fuel', 'Fuel', 'وقود'),
+  lookup(172, 'expense_category', 'cleaning', 'Cleaning', 'نظافة'),
 ];
 export const staff = ['Mona Hassan', 'Mona Hassan', 'Omar Fathy'].map((full_name, i) => ({
   ...base,
