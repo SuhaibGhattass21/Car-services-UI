@@ -56,3 +56,12 @@ export const useClearHold = (hold: string) =>
       unwrap(api.POST('/job-holds/{id}/clear', { params: { path: { id: hold }, header: headers }, body })),
     refresh,
   );
+
+export const usePublishMilestone = (job: string, onDone?: (r: { id: string; version: number }) => void) =>
+  useCommand(
+    (
+      body: { code: string; message_ar: string; message_en: string; eta?: string; evidence?: string[] },
+      headers,
+    ) => unwrap(api.POST('/jobs/{id}/milestones', { params: { path: { id: job }, header: headers }, body })),
+    { refresh: [], onDone },
+  );

@@ -19,6 +19,7 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/requests', as: ['Ops'] },
   { path: '/jobs', as: ['Ops'] },
   { path: '/work-orders', as: ['Ops'] },
+  { path: '/jobs/00000000-0000-4000-8000-000000020001/updates', as: ['Ops'] },
   { path: '/quotes', as: ['Finance'] },
   { path: '/quotes/publish', as: ['Ops'] },
   { path: '/quotes/00000000-0000-4000-8000-000000027001', as: ['Finance'] },

@@ -134,4 +134,3 @@ test('a discount needs Super Admin, the amount and a reason', async () => {
   await waitFor(() => expect(sent.some((s) => s.path.endsWith('/discount'))).toBe(true));
   expect(sent.find((s) => s.path.endsWith('/discount'))!.body).toEqual({ amount: 15000, reason: 'Goodwill' });
 });
-

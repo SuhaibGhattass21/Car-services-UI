@@ -41,5 +41,7 @@
   "scope": "Scope",
   "closedAt": "Closed",
   "stoppedByHold": "The track stands still while a hold is open.",
-  "back": "All jobs"
+  "back": "All jobs",
+  "customerUpdate": "Customer",
+  "sendUpdate": "Send an update to the customer"
 }

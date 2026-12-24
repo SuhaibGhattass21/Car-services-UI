@@ -16,3 +16,23 @@ export function canClear(hold: { department: string; cleared?: string | null }, 
 
 export const openHolds = <H extends { cleared?: string | null }>(holds: H[]) =>
   holds.filter((h) => !h.cleared);
+
+/** Both languages are required: a customer reads whichever their app is set to. */
+export const bothLanguages = (m: { message_ar: string; message_en: string }) =>
+  !!m.message_ar.trim() && !!m.message_en.trim();
+
+/** What was sent, so a second identical send in a row can be questioned first. */
+export const signature = (m: {
+  code: string;
+  message_ar: string;
+  message_en: string;
+  eta?: string | null;
+  evidence?: string[];
+}) =>
+  JSON.stringify([
+    m.code.trim(),
+    m.message_ar.trim(),
+    m.message_en.trim(),
+    m.eta ?? '',
+    [...(m.evidence ?? [])].sort(),
+  ]);

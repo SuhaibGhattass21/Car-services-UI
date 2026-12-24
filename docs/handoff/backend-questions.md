@@ -349,3 +349,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** the quotation `version` and the revision's customer-facing `total` to the revision list, a way for SA to read what a discount applies to, and the line-level differences between two revisions in a Finance-safe form.
 
 **Answer:**
+
+## Q44 Customer updates: milestone codes, past updates, and evidence names (task 6.5)
+
+- **Contract today:** `POST /jobs/{id}/milestones` takes `code message_ar message_en eta? evidence?` and returns a receipt. G-05: staff cannot read published milestones (`GET /jobs/{id}/timeline` is for customers). Milestone codes are not listed.
+- **Portal behaviour:** the code is typed (a short word such as `arrived`); both messages are required; the preview shows the two languages as the customer will read them, with the file names of the evidence (names come from the files picked in this session, not from the server); after publishing only the receipt (reference and version) is shown, with no history list. Publishing an identical update twice in a row needs an explicit "send it again".
+- **Please give** the list of milestone codes (with an Arabic and English default text staff can start from), a staff read of what was published to a job (the receipt alone cannot prevent a contradicting update), and whether `evidence` must be images only.
+
+**Answer:**

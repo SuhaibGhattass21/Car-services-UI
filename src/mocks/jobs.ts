@@ -137,6 +137,9 @@ export const jobsMock = [
   http.post('*/api/v1/jobs/:id/work-orders', ({ params }) =>
     HttpResponse.json({ id: params.id, version: 1, correlation: crypto.randomUUID() }),
   ),
+  http.post('*/api/v1/jobs/:id/milestones', ({ params }) =>
+    HttpResponse.json({ id: params.id, version: 4, correlation: crypto.randomUUID() }),
+  ),
   http.post('*/api/v1/jobs/:id/hold', ({ params }) =>
     HttpResponse.json({ id: params.id, version: 2, correlation: crypto.randomUUID() }),
   ),

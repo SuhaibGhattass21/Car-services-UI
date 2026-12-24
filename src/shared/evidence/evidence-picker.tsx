@@ -43,6 +43,7 @@ export function EvidencePicker({
   maxBytes,
   label,
   onBusyChange,
+  onFilesChange,
   pollEvery,
 }: {
   value: string[];
@@ -54,6 +55,8 @@ export function EvidencePicker({
   maxBytes?: number;
   label: string;
   onBusyChange?: (busy: boolean) => void;
+  /** The clean files by name, so a screen can list what is about to be sent. */
+  onFilesChange?: (files: { id: string; name: string }[]) => void;
   pollEvery?: number;
 }) {
   const t = useTranslations('evidence');
@@ -73,6 +76,18 @@ export function EvidencePicker({
   useEffect(() => {
     onBusyChange?.(busy);
   }, [busy, onBusyChange]);
+  const cleanKey = items
+    .filter((i) => i.status === 'clean')
+    .map((i) => `${i.assetId}:${i.file.name}`)
+    .join('|');
+  useEffect(() => {
+    onFilesChange?.(
+      items
+        .filter((i) => i.status === 'clean' && i.assetId)
+        .map((i) => ({ id: i.assetId!, name: i.file.name })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleanKey]);
   useEffect(() => () => cancels.current.forEach((c) => c()), []);
 
   const patch = (key: string, change: Partial<Item>) =>

@@ -59,7 +59,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 6.2 Diagnosis
 - [x] 6.3 Pricing desk
 - [x] 6.4 Quote review and publication
-- [ ] 6.5 Customer updates
+- [x] 6.5 Customer updates
 - [ ] 6.6 Restricted feedback
 
 ## 7 Quality, invoice, close
