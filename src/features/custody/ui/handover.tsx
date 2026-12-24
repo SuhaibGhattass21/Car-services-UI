@@ -28,6 +28,7 @@ import {
   useCreateHandover,
   useSeal,
 } from '../api';
+import { VerifyPanel } from './verification';
 import { mayChange, sealNeeds, seats, stampOf } from '../rules';
 
 const kinds = ['pickup', 'workshop', 'partner', 'internal', 'return'] as const;
@@ -347,6 +348,7 @@ function HandoverView({ h }: { h: Handover }) {
           </dl>
         </Section>
       )}
+      {h.state === 'pending' && mayChange(roles) && <VerifyPanel h={h} seats={seatState} />}
       {open && (
         <Decision
           open

@@ -39,7 +39,14 @@ const legs = [
 ];
 const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
 
-export const handoverIds = { draft: uuid(23_501), sealed: uuid(23_502), changed: uuid(23_503) };
+export const handoverIds = {
+  draft: uuid(23_501),
+  sealed: uuid(23_502),
+  changed: uuid(23_503),
+  prior: uuid(23_504),
+  ret: uuid(23_505),
+  unsigned: uuid(23_506),
+};
 const handover = (id: string, over: Record<string, unknown> = {}) => ({
   pin_at: undefined as string | undefined,
   digest: undefined as string | undefined,
@@ -62,6 +69,27 @@ const handovers = [
     pin_at: '2026-12-20T09:01:00Z',
     digest: 'abcdef0123456789',
   }),
+  handover(handoverIds.prior, {
+    state: 'verified',
+    captured: '2026-12-19T09:00:00Z',
+    exterior: 'Clean',
+    mileage: 1000,
+    digest: '1111222233334444',
+  }),
+  handover(handoverIds.ret, {
+    custody: custodyIds.pending,
+    kind: 'return',
+    state: 'pending',
+    pin_at: '2026-12-20T09:01:00Z',
+    digest: 'aaaabbbbccccdddd',
+  }),
+  handover(handoverIds.unsigned, {
+    state: 'pending',
+    pin_at: '2026-12-20T09:01:00Z',
+    digest: '9999888877776666',
+    exterior: 'Scratch on door',
+    mileage: 1000,
+  }),
   handover(handoverIds.changed, {
     state: 'pending',
     pin_at: '2026-12-20T09:01:00Z',
@@ -81,6 +109,9 @@ const signature = (id: string, h: string, capacity: string, digest: string) => (
 const signatures = [
   signature(uuid(24_001), handoverIds.sealed, 'customer', 'abcdef0123456789'),
   signature(uuid(24_002), handoverIds.changed, 'customer', 'abcdef0123456789'),
+  signature(uuid(24_003), handoverIds.ret, 'customer', 'aaaabbbbccccdddd'),
+  signature(uuid(24_004), handoverIds.ret, 'field', 'aaaabbbbccccdddd'),
+  signature(uuid(24_005), handoverIds.unsigned, 'customer', '9999888877776666'),
 ];
 export const custodyMock = [
   http.get('*/api/v1/handovers', ({ request }) => {
@@ -109,6 +140,39 @@ export const custodyMock = [
     const h = new URL(request.url).searchParams.get('handover');
     return HttpResponse.json({ items: signatures.filter((s) => !h || s.handover === h), next_cursor: null });
   }),
+  http.get('*/api/v1/custodies/:id/release-check', ({ params }) =>
+    HttpResponse.json(
+      params.id === custodyIds.pending
+        ? { allowed: false, blockers: ['job_unsettled:Finance'], jobs: [uuid(20_003)] }
+        : { allowed: true, blockers: [], jobs: [] },
+    ),
+  ),
+  http.get('*/api/v1/attachments', () =>
+    HttpResponse.json({
+      items: [
+        {
+          ...stamp,
+          id: uuid(25_001),
+          asset: uuid(26_001),
+          target_type: 'handover',
+          target: handoverIds.unsigned,
+          purpose: 'handover_evidence',
+          visibility: 'operations',
+        },
+        {
+          ...stamp,
+          id: uuid(25_002),
+          asset: uuid(26_002),
+          target_type: 'handover',
+          target: handoverIds.prior,
+          purpose: 'handover_evidence',
+          visibility: 'operations',
+        },
+      ],
+      next_cursor: null,
+    }),
+  ),
+  http.post('*/api/v1/handovers/:id/verify', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/custodies/:id/handovers', () => receipt(handoverIds.draft)),
   http.post('*/api/v1/handovers/:id/submit', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/custodies', ({ request }) => {

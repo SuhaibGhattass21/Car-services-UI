@@ -47,3 +47,31 @@ export function seats(signatures: { capacity: string; digest: string }[], digest
 /** The first characters of the digest, for the stamp. */
 export const stampOf = (digest: string | undefined) => (digest ? digest.slice(0, 8) : '');
 export const sealed = (state: string) => state !== 'draft';
+
+const fields = ['exterior', 'interior', 'damage', 'belongings', 'keys', 'mileage', 'fuel_pct'] as const;
+export type CompareField = (typeof fields)[number];
+
+/** Section by section: what the car was like before, what it is like now, and whether they differ. */
+export function compare(
+  before: Partial<Record<CompareField, string | number | null | undefined>> | undefined,
+  now: Partial<Record<CompareField, string | number | null | undefined>>,
+) {
+  return fields.map((f) => {
+    const a = before?.[f] ?? null;
+    const b = now[f] ?? null;
+    return { field: f, before: a, now: b, changed: a !== b };
+  });
+}
+
+/** The last verified packet captured before this one. */
+export const previousOf = <H extends { id: string; captured: string }>(
+  current: { id: string; captured: string },
+  verified: H[],
+) =>
+  [...verified]
+    .filter((h) => h.id !== current.id && h.captured < current.captured)
+    .sort((a, b) => b.captured.localeCompare(a.captured))[0];
+
+/** Approving with a missing signature needs a documented exception with two approvers (R-05); the server decides. */
+export const verifyNeeds = (s: { customer: string; field: string }, exception: string) =>
+  (s.customer !== 'signed' || s.field !== 'signed') && !exception.trim() ? ('exception' as const) : null;

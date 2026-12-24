@@ -57,3 +57,36 @@ test('the stamp shows the first characters of the digest', () => {
   expect(stampOf('abcdef0123456789')).toBe('abcdef01');
   expect(stampOf(undefined)).toBe('');
 });
+
+import { compare, previousOf, verifyNeeds } from './rules';
+
+test('before and after are compared section by section and only the differing ones are marked', () => {
+  const rows = compare({ exterior: 'Clean', mileage: 100 }, { exterior: 'Scratch on door', mileage: 100 });
+  expect(rows.find((r) => r.field === 'exterior')).toMatchObject({
+    changed: true,
+    before: 'Clean',
+    now: 'Scratch on door',
+  });
+  expect(rows.find((r) => r.field === 'mileage')!.changed).toBe(false);
+  expect(compare(undefined, { keys: 'Two' }).find((r) => r.field === 'keys')).toMatchObject({
+    before: null,
+    now: 'Two',
+    changed: true,
+  });
+});
+
+test('the previous packet is the latest verified one captured before this one', () => {
+  const v = [
+    { id: 'a', captured: '2026-12-18T00:00:00Z' },
+    { id: 'b', captured: '2026-12-19T00:00:00Z' },
+    { id: 'c', captured: '2026-12-21T00:00:00Z' },
+  ];
+  expect(previousOf({ id: 'x', captured: '2026-12-20T00:00:00Z' }, v)?.id).toBe('b');
+  expect(previousOf({ id: 'x', captured: '2026-12-01T00:00:00Z' }, v)).toBeUndefined();
+});
+
+test('a missing signature needs the exception before approval', () => {
+  expect(verifyNeeds({ customer: 'signed', field: 'signed' }, '')).toBeNull();
+  expect(verifyNeeds({ customer: 'signed', field: 'waiting' }, '')).toBe('exception');
+  expect(verifyNeeds({ customer: 'invalid', field: 'signed' }, 'e1')).toBeNull();
+});

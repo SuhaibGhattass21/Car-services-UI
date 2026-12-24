@@ -421,3 +421,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the pin freshness limit (so the form can warn early), the exact codes, a read of exception records for Ops, whether a draft can be edited (there is no update operation on this card, so a change means a new draft), and whether `kind: return` needs the owner's signature before `verified`.
 
 **Answer:**
+
+## Q53 Verification: packet photos, the previous packet and the exception for a missing signature (task 8.3)
+
+- **Contract today:** a handover record carries no photo ids; `GET /attachments` lists by `asset` only (so there is no "photos of this packet" read); `POST /handovers/{id}/verify` takes `decision`, `reason?` and `exception?`; `release-check` returns `allowed`, `blockers[]` and `jobs[]` (blocker format not given).
+- **Portal behaviour:** the packet's photos are found by reading the visible attachments and keeping those whose `target` is the handover (first page only). The previous packet is the latest `verified` one of the same custody captured earlier. Blockers are read as `code` or `code:department` (first colon) and shown with the department (R-02). If a seat is not signed (or no longer valid), approving needs an exception id and shows the two empty approver seats; the server decides. Return packets show the release check as a preview and the server's own refusal is listed in full.
+- **Please give** a filter `target` on `GET /attachments` (or `evidence:ids` on the handover record), the blocker code names for release-check and verify, and how Ops obtains a two-seat exception for a missing signature (which operation creates it, and whether Ops reads its approval state).
+
+**Answer:**

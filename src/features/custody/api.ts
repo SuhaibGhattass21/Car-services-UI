@@ -163,3 +163,48 @@ export const useSeal = (h: Pick<Handover, 'id' | 'version'>) =>
       ),
     { refresh: [custodyKeys.all] },
   );
+
+import { attachmentsQuery } from '@/shared/evidence/api';
+
+/** Sealed packets waiting for a person to compare them and decide. */
+export const pendingHandoversQuery = (key?: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'inbox', key ?? ''] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/handovers', { params: { query: { state: 'pending', limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+/** The last verified packet of the same chain: what the car looked like before this one. */
+export const verifiedHandoversQuery = (custody: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, custody, 'verified'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/handovers', { params: { query: { custody, state: 'verified', limit: 50 } }, signal })),
+    retry: false,
+  });
+/** Preview only. The server checks again under lock when the handover is verified (R-17). */
+export const releaseCheckQuery = (custody: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, custody, 'release-check'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/custodies/{id}/release-check', { params: { path: { id: custody } }, signal })),
+    retry: false,
+  });
+/** Photos of one packet. The contract lists attachments by asset only, so the page filters the visible ones by target. */
+export const packetPhotosQuery = (handover: string) =>
+  queryOptions({
+    ...attachmentsQuery(),
+    select: (page) => page.items.filter((a) => a.target === handover),
+  });
+
+export const useVerify = (h: Pick<Handover, 'id' | 'version'>) =>
+  useCommand(
+    (body: { decision: 'approve' | 'return'; reason?: string; exception?: string }, headers) =>
+      unwrap(
+        api.POST('/handovers/{id}/verify', {
+          params: { path: { id: h.id }, header: { ...headers, ...ifMatch(h.version) } },
+          body,
+        }),
+      ),
+    { refresh: [custodyKeys.all, ['jobs']] },
+  );
