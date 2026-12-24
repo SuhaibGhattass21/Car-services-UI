@@ -30,6 +30,7 @@ import arTeams from './ar/teams.json';
 import arTasks from './ar/tasks.json';
 import arRequests from './ar/requests.json';
 import arScheduling from './ar/scheduling.json';
+import arTow from './ar/tow.json';
 import arStates from './ar/states.json';
 import enAccess from './en/access.json';
 import enAccount from './en/account.json';
@@ -62,6 +63,7 @@ import enTeams from './en/teams.json';
 import enTasks from './en/tasks.json';
 import enRequests from './en/requests.json';
 import enScheduling from './en/scheduling.json';
+import enTow from './en/tow.json';
 import enStates from './en/states.json';
 
 const en = {
@@ -96,6 +98,7 @@ const en = {
   record: enRecord,
   states: enStates,
   tasks: enTasks,
+  tow: enTow,
   teams: enTeams,
 };
 const ar: typeof en = {
@@ -130,6 +133,7 @@ const ar: typeof en = {
   record: arRecord,
   states: arStates,
   tasks: arTasks,
+  tow: arTow,
   teams: arTeams,
 };
 

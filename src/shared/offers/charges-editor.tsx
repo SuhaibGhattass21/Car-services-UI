@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/ui/button';
 import { MoneyInput, TextInput } from '@/shared/ui/controls';
 import { Field } from '@/shared/ui/field';
-import type { Charge } from '../api';
+import type { Charge } from './api';
 
 export interface Row {
   description: string;

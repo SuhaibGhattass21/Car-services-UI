@@ -204,3 +204,21 @@ export const useRecordDelay = () =>
     ) => unwrap(api.POST('/delays', { params: { header: headers }, body })),
     { refresh: [['dispatch-board']] },
   );
+
+export const useTowDecision = (report: string) =>
+  useCommand(
+    (body: { decision: 'approve' | 'reject'; reason: string }, headers) =>
+      unwrap(
+        api.POST('/field-reports/{id}/tow-decision', {
+          params: { path: { id: report }, header: headers },
+          body,
+        }),
+      ),
+    { refresh: [['jobs'], ['fee-offers'], ['requests']] },
+  );
+
+export const jobByIdQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['jobs', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/jobs/{id}', { params: { path: { id } }, signal })),
+  });

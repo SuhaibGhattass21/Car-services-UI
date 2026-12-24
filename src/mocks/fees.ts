@@ -37,7 +37,9 @@ export const offerIds = {
   rejected: uuid(14_004),
   revised: uuid(14_005),
 };
+const transportRequest = uuid(10_009);
 const offers = [
+  offer(6, transportRequest, { purpose: 'transport', state: 'draft', fees: 12_000, deposit: 0 }),
   offer(1, feeIds.draft),
   offer(2, feeIds.approved, { state: 'approved', approved_by: uuid(201) }),
   offer(3, feeIds.zero, { state: 'approved', fees: 0, deposit: 0 }),

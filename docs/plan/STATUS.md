@@ -51,7 +51,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 5.3 Fleet
 - [x] 5.4 Dispatch board
 - [x] 5.5 Live map
-- [ ] 5.6 Tow decision
+- [x] 5.6 Tow decision
 
 ## 6 Diagnosis and quote
 

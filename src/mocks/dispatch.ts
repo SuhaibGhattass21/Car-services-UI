@@ -183,6 +183,7 @@ export const dispatchMock = [
   http.get('*/api/v1/dispatches', () => HttpResponse.json({ items: attempts, next_cursor: null })),
   http.post('*/api/v1/jobs/:id/dispatch', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/delays', () => receipt('delay')),
+  http.post('*/api/v1/field-reports/:id/tow-decision', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/fleet-units', () => HttpResponse.json({ items: units, next_cursor: null })),
   http.get('*/api/v1/fleet-units/:id', ({ params }) => {
     const u = units.find((x) => x.id === params.id);

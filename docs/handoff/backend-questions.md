@@ -309,3 +309,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** a `kind` (unit or customer car) and a display name to the `live` record, and say whether `GET /jobs/{id}/location` should appear on the job page for CS as well.
 
 **Answer:**
+
+## Q39 Field report id, the repair line, and the transport offer (task 5.6)
+
+- **Contract today:** G-04: `GET /field-reports` is Engineer and Tech only, yet Operations decides with `POST /field-reports/{id}/tow-decision`. Nothing gives Operations the report's id or its recommendation text. The repair agreement lives on a quote acceptance, which this task does not read.
+- **Portal behaviour:** the page says "Report not available to Operations yet" and offers a field to enter a report id by hand. With an id, Operations approves or rejects with a reason (both need one). The transport charge is a separate `fee_offer` with `purpose: "transport"` (propose, Finance reviews, Operations publishes), and "Tow approved by customer" is true only when a transport offer is `accepted`. The "Repair approved by customer" line is shown apart and says it is decided separately on the quote; it is not read here (it is wired when quotes land, task 6.4).
+- **Please give** a read of the report's recommendation and id for Operations (or the report id on the job), whether the tow decision itself creates the transport offer draft, and the quote-acceptance read the repair line needs.
+
+**Answer:**

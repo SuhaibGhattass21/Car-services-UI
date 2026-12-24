@@ -20,6 +20,7 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/jobs', as: ['Ops'] },
   { path: '/dispatch/teams', as: ['Ops'] },
   { path: '/dispatch', as: ['Ops'] },
+  { path: '/jobs/00000000-0000-4000-8000-000000020001/tow', as: ['Ops'] },
   { path: '/map', as: ['Ops'] },
   { path: '/dispatch/fleet', as: ['Fleet'] },
   { path: '/dispatch/fleet/00000000-0000-4000-8000-000000009801', as: ['Fleet'] },
