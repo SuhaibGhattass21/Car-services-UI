@@ -1,0 +1,26 @@
+{
+  "title": "Districts",
+  "list": "Districts",
+  "map": "Map of district boundaries",
+  "empty": "No districts yet. Upload the first boundary below.",
+  "code": "Code",
+  "name": "Name",
+  "active": "Active",
+  "inactive": "Not active",
+  "points": "{count} boundary points",
+  "upload": "Upload a boundary",
+  "uploadHelp": "A GeoJSON file with one Polygon or MultiPolygon. It is shown on the map before it is saved. There is no drawing tool.",
+  "file": "GeoJSON file",
+  "save": "Save district",
+  "saved": "District saved",
+  "replaceHelp": "Saving a code that already exists replaces its boundary with the new one.",
+  "problem": {
+    "json": "The file is not valid JSON.",
+    "type": "The file is not GeoJSON, or a coordinate is not a pair of numbers.",
+    "not_polygon": "The file must hold a Polygon or MultiPolygon, not another shape.",
+    "not_closed": "A boundary ring must end where it starts.",
+    "too_few": "A boundary needs at least four points, the last repeating the first.",
+    "range": "A coordinate is outside the world: longitude is -180 to 180, latitude -90 to 90."
+  },
+  "preview": "Preview"
+}

@@ -7,9 +7,11 @@ import arCatalog from './ar/catalog.json';
 import arCommon from './ar/common.json';
 import arDecision from './ar/decision.json';
 import arDynamic from './ar/dynamic.json';
+import arDistricts from './ar/districts.json';
 import arEvidence from './ar/evidence.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
+import arMap from './ar/map.json';
 import arNav from './ar/nav.json';
 import arPage from './ar/page.json';
 import arPeopleAccess from './ar/people-access.json';
@@ -28,9 +30,11 @@ import enCatalog from './en/catalog.json';
 import enCommon from './en/common.json';
 import enDecision from './en/decision.json';
 import enDynamic from './en/dynamic.json';
+import enDistricts from './en/districts.json';
 import enEvidence from './en/evidence.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
+import enMap from './en/map.json';
 import enNav from './en/nav.json';
 import enPage from './en/page.json';
 import enPeopleAccess from './en/people-access.json';
@@ -51,9 +55,11 @@ const en = {
   common: enCommon,
   decision: enDecision,
   dynamic: enDynamic,
+  districts: enDistricts,
   evidence: enEvidence,
   form: enForm,
   identity: enIdentity,
+  map: enMap,
   nav: enNav,
   page: enPage,
   peopleAccess: enPeopleAccess,
@@ -74,9 +80,11 @@ const ar: typeof en = {
   common: arCommon,
   decision: arDecision,
   dynamic: arDynamic,
+  districts: arDistricts,
   evidence: arEvidence,
   form: arForm,
   identity: arIdentity,
+  map: arMap,
   nav: arNav,
   page: arPage,
   peopleAccess: arPeopleAccess,

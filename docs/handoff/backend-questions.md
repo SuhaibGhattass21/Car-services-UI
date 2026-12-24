@@ -213,3 +213,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm** the id used by `disable`, and that a delegate never fills a sensitive seat.
 
 **Answer:**
+
+## Q27 Replacing a district boundary (task 3.7)
+
+- **Contract today:** `POST /districts` takes `code name boundary active`; there is no update operation and nothing says what a repeated `code` does.
+- **Portal assumption:** posting an existing `code` replaces its boundary (the card says "replace the boundaries"). `boundary` is a GeoJSON Polygon or MultiPolygon in WGS84 (longitude, latitude), closed rings, no holes check. The portal never edits a district's name or `active` after creation.
+- **Please confirm** the replace-by-code behaviour (or add `PATCH /districts/{id}`), whether holes and overlaps are validated by the server, and how a district is deactivated.
+
+**Answer:**
