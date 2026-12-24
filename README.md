@@ -1,0 +1,84 @@
+# AutoServe · staff portal
+
+Next.js portal for operations, customer service, workshop, quality, purchasing, finance and HR. Arabic and English, light and dark. The customer and field apps are separate Flutter projects.
+
+## Start
+
+Node 22.18 or newer.
+
+```bash
+corepack enable && pnpm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+pnpm exec playwright install chromium
+```
+
+```bash
+pnpm dev
+```
+
+Open http://localhost:3000/identity. It runs on mock data until `API_ORIGIN` is set.
+
+## Where things stand
+
+The foundation is done: design tokens, brand components, API client, contract index, tests. The screens are planned in 83 small tasks. `pnpm task list` shows progress.
+
+## Build it with an agent
+
+Open this folder in your coding agent. It reads `AGENTS.md` by itself. You do not paste documents, colours or endpoints: `pnpm task` gives it everything one task needs in about a page. Copy these messages as they are.
+
+**1. First session**
+
+```text
+Read AGENTS.md and docs/patterns.md. Run `pnpm verify` and tell me in five lines what is ready. Do not change anything yet.
+```
+
+**2. Every task** (the message you will use most)
+
+```text
+Do the next task. Follow the work loop in AGENTS.md.
+```
+
+**3. Several tasks in a row**
+
+```text
+Do the next 3 tasks, one after another. Finish each with `pnpm task done <id>` before you start the next. Stop at the first one you cannot finish as written.
+```
+
+**4. Something looks or works wrong**
+
+```text
+Task 4.2 is not right: <what you see, on which page, in which language and theme>. Run `pnpm task 4.2`, write a test that shows the problem, fix it, then run `pnpm verify`.
+```
+
+**5. End of a phase**
+
+```text
+Phase 2 is done. Check it against its cards without changing code: run `pnpm task 2.1` to the last one, open every new page in Arabic dark and English light, and list what is missing or differs from docs/brand/identity.md, most important first.
+```
+
+**6. The backend sends its real openapi.json** (put it at `contracts/openapi.json` first)
+
+```text
+The official contract replaced contracts/openapi.json. Run `pnpm api:types`, `pnpm task check` and `pnpm verify`. Fix the types and mocks that changed. List every operation that is missing or different, and do not work around any of them.
+```
+
+**7. A question in the gaps list is answered**
+
+```text
+G-02 is answered: <the answer>. Update its line in docs/contract/gaps.md and the task cards that cite it. Do not build anything.
+```
+
+Start a new session after each task or phase: the files hold the progress, so nothing is lost and the agent reads less. A task is ticked only when types, lint, unit and browser tests pass. Do not tick `STATUS.md` by hand.
+
+## Read
+
+- `docs/brand/identity.md`: colour, type, motion, wording
+- `docs/architecture.md`: layers and folders
+- `docs/plan/README.md`: phases and how a task card works
+- `docs/contract/gaps.md`: open questions for the backend team and the business

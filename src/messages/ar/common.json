@@ -1,0 +1,11 @@
+{
+  "appName": "AutoServe",
+  "theme": {
+    "label": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "حسب النظام"
+  },
+  "language": "English",
+  "hazard": "خطر على الطريق"
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Identity gallery",
+  "intro": "Every shared component is shown here, in both languages and both themes. If it is not here, it does not exist.",
+  "colours": "Colour roles",
+  "type": "Type",
+  "states": "Record states",
+  "loading": "Loading requests",
+  "display": "Your car is in safe hands",
+  "body": "The driver reached the car at 14:20 and saved the pin. Tow to the workshop is waiting for the owner to approve the fee.",
+  "progress": "Job progress",
+  "stops": {
+    "confirmed": "Confirmed",
+    "dispatched": "Dispatched",
+    "arrived": "Arrived",
+    "workshop": "In workshop",
+    "repair": "In repair",
+    "qc": "Quality passed",
+    "ready": "Ready",
+    "done": "Completed"
+  },
+  "live": "Live, 8 seconds ago",
+  "stale": "Last seen 14 minutes ago",
+  "unavailable": "No location source",
+  "buttons": "Buttons",
+  "button": {
+    "primary": "Accept request",
+    "secondary": "Assign team",
+    "quiet": "Cancel",
+    "danger": "Decline request",
+    "busy": "Accept request",
+    "dark": "Open the map"
+  },
+  "data": "Data",
+  "track": "Job track",
+  "position": "Live position",
+  "loader": "Loader",
+  "logo": "Logo"
+}

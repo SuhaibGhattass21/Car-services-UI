@@ -1,0 +1,32 @@
+'use client';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'motion/react';
+import { Direction } from 'radix-ui';
+import { type ReactNode, useState } from 'react';
+import { ApiProblem } from '@/shared/api/problem';
+import { MockGate } from './mock-gate';
+
+const makeClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 10_000,
+        // Reads retry only on 429 and 503. Commands never retry by themselves (see use-command.ts).
+        retry: (count, error) => count < 2 && error instanceof ApiProblem && error.isRetryable,
+      },
+    },
+  });
+
+export function Providers({ dir, children }: { dir: 'rtl' | 'ltr'; children: ReactNode }) {
+  const [client] = useState(makeClient);
+  return (
+    <QueryClientProvider client={client}>
+      <Direction.Provider dir={dir}>
+        <MotionConfig reducedMotion="user">
+          <MockGate>{children}</MockGate>
+        </MotionConfig>
+      </Direction.Provider>
+    </QueryClientProvider>
+  );
+}

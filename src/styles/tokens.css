@@ -1,0 +1,111 @@
+/* The ONLY file that may contain raw colours.
+   Part 1 repeats the AutoServe design system document, section 11: same names, same values. Change it only when
+   the document changes. Part 2 gives those values a role in the portal, in both themes. Components use roles.
+   light-dark(light, dark) follows color-scheme, so components never need a dark: variant.
+   src/styles/tokens.test.ts checks part 1 against the document and recomputes every contrast pair of part 2. */
+
+/* 1. Brand */
+:root {
+  --color-primary: #072b49; /* deep navy */
+  --color-secondary: #079b91; /* automotive teal */
+  --color-teal-light: #e8f5f3;
+
+  --color-background: #f5f8fa;
+  --color-surface: #ffffff;
+  --color-border: #e5ecf2;
+
+  --color-text-primary: #072b49;
+  --color-text-secondary: #526477;
+  --color-text-muted: #94a3b8; /* 2.6:1 on white: never for words people must read */
+
+  --color-success: #16865d;
+  --color-warning: #b7791f;
+  --color-danger: #d64545;
+  --color-info: #347fc4;
+
+  --font-family: 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 16px;
+  --radius-lg: 18px;
+
+  --shadow-card: 0 2px 12px light-dark(#072b490d, #00000059);
+  --shadow-hover: 0 8px 24px light-dark(#072b491a, #00000073);
+}
+
+/* 2. Roles */
+:root {
+  color-scheme: light dark;
+
+  /* surfaces */
+  --canvas: light-dark(var(--color-background), #06192a);
+  --surface: light-dark(var(--color-surface), #0b2740);
+  --raised: light-dark(var(--color-surface), #113250);
+  --sunken: light-dark(#edf2f6, #041421);
+  --line: light-dark(var(--color-border), #1b3d58);
+  --line-strong: light-dark(#788a9c, #6885a0);
+  --accent-soft: light-dark(var(--color-teal-light), #0f3d4b);
+
+  /* text */
+  --ink: light-dark(var(--color-text-primary), #eaf2f8);
+  --muted: light-dark(var(--color-text-secondary), #a9bdce);
+  --subtle: light-dark(#5b6d80, #8fa7bb);
+  --link: light-dark(#05756e, #4fd1c5);
+
+  /* teal as a shape: logo, icons, focus, progress. 3:1, so never as text */
+  --brand: light-dark(var(--color-secondary), #35c9bb);
+  --brand-on-nav: #35c9bb;
+  --focus: light-dark(var(--color-secondary), #4fd1c5);
+
+  /* action: white on the brand teal is 3.4:1 and fails AA, so the fill is one step deeper */
+  --action: light-dark(#067f77, #0a857c);
+  --action-hover: light-dark(#05635d, #067169);
+  --on-action: #ffffff;
+
+  /* navigation: navy in both themes */
+  --nav: var(--color-primary);
+  --nav-active: #0d4d5f;
+  --nav-ink: #ffffff;
+  --nav-muted: #b3c4d3;
+
+  /* status tones: always paired with an icon and a word */
+  --neutral-bg: light-dark(#edf2f6, #17344d);
+  --neutral-fg: light-dark(var(--color-text-secondary), #b7c8d6);
+  --scheduled-bg: light-dark(#dfe8f0, #23466a);
+  --scheduled-fg: light-dark(var(--color-primary), #dbe8f4);
+  --progress-bg: light-dark(#e3f0fc, #11375c);
+  --progress-fg: light-dark(#1f5f9b, #8cc3f5);
+  --waiting-bg: light-dark(#fdf1d9, #3a2c0c);
+  --waiting-fg: light-dark(#855710, #f0c36a);
+  --success-bg: light-dark(#e0f5ea, #0c3a30);
+  --success-fg: light-dark(#0f6b49, #6fd9ab);
+  --danger-bg: light-dark(#fde7e7, #451c26);
+  --danger-fg: light-dark(#b02c2c, #ff9d9d);
+  --hazard: #c93a3a;
+  --on-hazard: #ffffff;
+  --live: light-dark(var(--color-info), #6db1ec);
+
+  /* charts: fixed order, never cycled. A 7th series becomes "Other" */
+  --chart-1: light-dark(var(--color-secondary), #17a99d);
+  --chart-2: light-dark(#2b4f8f, #6f8fe0);
+  --chart-3: light-dark(#c4851a, #cf8f22);
+  --chart-4: light-dark(#8a56b3, #a878d0);
+  --chart-5: light-dark(#78a02c, #7ba63f);
+  --chart-6: light-dark(#b83a66, #dd6b8f);
+
+  --shadow-float: var(--shadow-hover), 0 0 0 1px var(--line);
+
+  /* motion */
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 120ms;
+  --move: 220ms;
+  --travel: 700ms;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}

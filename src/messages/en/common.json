@@ -1,0 +1,11 @@
+{
+  "appName": "AutoServe",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": "العربية",
+  "hazard": "Road hazard"
+}

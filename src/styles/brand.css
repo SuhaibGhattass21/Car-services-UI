@@ -1,0 +1,242 @@
+/* Brand elements. When to use which: docs/brand/identity.md */
+
+/* Figures line up in tables; references, plates, phones and money stay readable inside Arabic text. */
+.ltr-data {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1. Car line: the logo as one stroke that draws itself, then drives off. The only loader. */
+.car-line {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.car-line > path:first-child {
+  opacity: 0.25;
+}
+.car-line > path:last-child {
+  stroke-dasharray: 100 100;
+  animation: car-line 1.5s var(--ease-brand) infinite;
+}
+@keyframes car-line {
+  from {
+    stroke-dashoffset: 100;
+  }
+  60% {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* 2. Track: progress of one job. Done stops are ticked, the current one is a ring, the line fills between them. */
+.track-box {
+  container-type: inline-size;
+}
+.track {
+  display: grid;
+}
+.track-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding-block-end: 20px;
+  font-size: 0.875rem;
+  line-height: 24px;
+  color: var(--subtle);
+}
+.track-stop:last-child {
+  padding-block-end: 0;
+}
+.track-dot {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--surface);
+  transition:
+    background-color var(--move),
+    border-color var(--move);
+}
+.track-stop[data-state='done'] {
+  color: var(--muted);
+}
+.track-stop[data-state='done'] > .track-dot {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+.track-stop[data-state='now'] {
+  font-weight: 600;
+  color: var(--ink);
+}
+.track-stop[data-state='now'] > .track-dot {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.track-stop[data-state='now'] > .track-dot::after {
+  content: '';
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+/* the line from this stop to the next: ::before is the rest, ::after the part already travelled */
+.track-stop:not(:last-child)::before,
+.track-stop:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block: 24px 0;
+  inset-inline-start: 11px;
+  inline-size: 2px;
+  background: var(--line);
+}
+.track-stop:not(:last-child)::after {
+  background: var(--action);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--travel) var(--ease-brand);
+}
+.track-stop[data-state='done']::after {
+  transform: none;
+}
+.track[data-moving='true'] > [data-state='now']:not(:last-child)::before {
+  background: linear-gradient(transparent, var(--brand), transparent) 0 -60% / 100% 60% no-repeat var(--line);
+  animation: track-run 1.6s linear infinite;
+}
+@keyframes track-run {
+  to {
+    background-position: var(--run, 0 260%);
+  }
+}
+@container (min-width: 44rem) {
+  .track {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .track-stop {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    justify-items: center;
+    padding: 0;
+    text-align: center;
+    line-height: 20px;
+  }
+  .track-stop:not(:last-child)::before,
+  .track-stop:not(:last-child)::after {
+    inset-block: 11px auto;
+    inset-inline: calc(50% + 12px) calc(-50% + 12px);
+    inline-size: auto;
+    block-size: 2px;
+  }
+  .track-stop:not(:last-child)::after {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  [dir='rtl'] .track-stop:not(:last-child)::after {
+    transform-origin: right;
+  }
+  .track-stop[data-state='done']:not(:last-child)::after {
+    transform: none;
+  }
+  .track[data-moving='true'] > [data-state='now']:not(:last-child)::before {
+    --run: 260% 0;
+    background: linear-gradient(90deg, transparent, var(--brand), transparent) -160% 0 / 60% 100% no-repeat
+      var(--line);
+  }
+  [dir='rtl'] .track[data-moving='true'] > [data-state='now']:not(:last-child)::before {
+    animation-direction: reverse;
+  }
+}
+
+/* 3. Live dot: a ring spreads ONLY while a position is live. Blue, the document's colour for tracking. */
+.live-dot {
+  position: relative;
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  margin: 4px;
+  border-radius: 50%;
+}
+.live-dot[data-status='live'] {
+  background: var(--live);
+}
+.live-dot[data-status='live']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--live);
+  animation: live-ring 1.8s var(--ease-brand) infinite;
+}
+.live-dot[data-status='stale'] {
+  border: 2px solid var(--waiting-fg);
+}
+.live-dot[data-status='unavailable'] {
+  block-size: 2px;
+  margin-block: 8px;
+  border-radius: 0;
+  background: var(--subtle);
+  transform: rotate(-45deg);
+}
+@keyframes live-ring {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* 4. Openable: a row or card that leads somewhere turns pale teal and grows a teal edge on the reading side. */
+.openable {
+  position: relative;
+  transition: background-color var(--move) var(--ease-brand);
+}
+.openable::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  background: var(--brand);
+  transform: scaleY(0);
+  transition: transform var(--move) var(--ease-brand);
+}
+.openable:hover,
+.openable:focus-within {
+  background-color: var(--accent-soft);
+}
+.openable:hover::before,
+.openable:focus-within::before {
+  transform: none;
+}
+
+/* Plate: the blue strip along the top edge is what makes it read as a number plate. */
+.plate {
+  background-image: linear-gradient(var(--live) 0 0);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

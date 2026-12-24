@@ -1,0 +1,171 @@
+{
+  "manifestVersion": 3,
+  "name": "AutoServe design system",
+  "namespace": "AutoServe",
+  "files": [
+    "assets/Logos/README.md",
+    "components/Button/README.md",
+    "components/DataText/README.md",
+    "components/Field/README.md",
+    "components/Hazard/README.md",
+    "components/JobPage/README.md",
+    "components/LiveDot/README.md",
+    "components/Loader/README.md",
+    "components/Openable/README.md",
+    "components/RequestQueue/README.md",
+    "components/SignIn/README.md",
+    "components/Status/README.md",
+    "components/Track/README.md",
+    "components/bundle.css",
+    "fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2",
+    "fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
+    "fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2",
+    "fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2",
+    "fonts/inter-latin-wght-normal.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Controls",
+      "summary": "Says the verb of what happens next."
+    },
+    {
+      "name": "DataText",
+      "group": "Status and data",
+      "summary": "References, phone numbers and amounts keep their own direction inside Arabic text, with Latin digits that line up in columns."
+    },
+    {
+      "name": "Field",
+      "group": "Controls",
+      "summary": "One value with its label above it and one line of help below it."
+    },
+    {
+      "name": "Hazard",
+      "group": "Status and data",
+      "summary": "Marks a car that stands in a dangerous place."
+    },
+    {
+      "name": "JobPage",
+      "group": "Sample screens",
+      "summary": "One job from start to handover, shown in English with invented data."
+    },
+    {
+      "name": "LiveDot",
+      "group": "Brand elements",
+      "summary": "Says how fresh a position is."
+    },
+    {
+      "name": "Loader",
+      "group": "Brand elements",
+      "summary": "The car line of the logo as one stroke that draws itself."
+    },
+    {
+      "name": "Openable",
+      "group": "Brand elements",
+      "summary": "Marks a row or card you can open."
+    },
+    {
+      "name": "RequestQueue",
+      "group": "Sample screens",
+      "summary": "A department's queue, shown in Arabic with invented data."
+    },
+    {
+      "name": "SignIn",
+      "group": "Sample screens",
+      "summary": "The welcome panel: navy, one teal band, and the logo's mark so large that it runs off the edge."
+    },
+    {
+      "name": "Status",
+      "group": "Status and data",
+      "summary": "Shows the state of a record."
+    },
+    {
+      "name": "Track",
+      "group": "Brand elements",
+      "summary": "Shows how far one job has come."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "logo-light.svg",
+        "logo-dark.svg",
+        "mark.svg",
+        "icon-navy.svg",
+        "icon-teal.svg",
+        "icon-white.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/logo-light.svg",
+          "id": "50c8b35430f249f4cb767082015147e1"
+        },
+        {
+          "path": "assets/Logos/logo-dark.svg",
+          "id": "30727d6293aae1de91187583ff30eb55"
+        },
+        {
+          "path": "assets/Logos/mark.svg",
+          "id": "0000f4b4fbc896e5f215b222db971344"
+        },
+        {
+          "path": "assets/Logos/icon-navy.svg",
+          "id": "2f85208e34add52c3377252a4f6db1f8"
+        },
+        {
+          "path": "assets/Logos/icon-teal.svg",
+          "id": "0eda963e6c4f9bce852747113ea4ddea"
+        },
+        {
+          "path": "assets/Logos/icon-white.svg",
+          "id": "00dc1f69ff1a41079cfdf1fdb22e302c"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Logos/icon-navy.svg": {
+        "store": "blob",
+        "id": "2f85208e34add52c3377252a4f6db1f8",
+        "bytes": 686,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/icon-teal.svg": {
+        "store": "blob",
+        "id": "0eda963e6c4f9bce852747113ea4ddea",
+        "bytes": 683,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/icon-white.svg": {
+        "store": "blob",
+        "id": "00dc1f69ff1a41079cfdf1fdb22e302c",
+        "bytes": 683,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/logo-dark.svg": {
+        "store": "blob",
+        "id": "30727d6293aae1de91187583ff30eb55",
+        "bytes": 4164,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/logo-light.svg": {
+        "store": "blob",
+        "id": "50c8b35430f249f4cb767082015147e1",
+        "bytes": 4167,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/mark.svg": {
+        "store": "blob",
+        "id": "0000f4b4fbc896e5f215b222db971344",
+        "bytes": 581,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 10964
+  }
+}

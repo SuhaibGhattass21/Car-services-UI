@@ -1,0 +1,9 @@
+.next
+pnpm-lock.yaml
+contracts
+docs
+src/shared/api/schema.d.ts
+playwright-report
+test-results
+public
+AGENTS.md
