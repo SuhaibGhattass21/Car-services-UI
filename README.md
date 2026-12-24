@@ -22,7 +22,7 @@ pnpm exec playwright install chromium
 pnpm dev
 ```
 
-Open http://localhost:3000/identity. It runs on mock data until `API_ORIGIN` is set.
+Open http://localhost:3004/identity. It runs on mock data until `API_ORIGIN` is set.
 
 ## Where things stand
 
