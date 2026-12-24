@@ -31,6 +31,26 @@
   stroke-dasharray: none;
   animation: none;
 }
+/* drawn once and left whole: a check-in that happened (task 11.6) */
+.car-line-once > path:first-child {
+  display: none;
+}
+.car-line-once > path:last-child {
+  animation: car-line-once 0.9s var(--ease-brand) 1 both;
+}
+@keyframes car-line-once {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-line-once > path:last-child {
+    animation: none;
+  }
+}
 @keyframes car-line {
   from {
     stroke-dashoffset: 100;

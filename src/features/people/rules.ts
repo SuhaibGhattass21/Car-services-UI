@@ -106,3 +106,29 @@ export const mayEvaluate = (roles: string[]) => roles.includes('Manager');
 
 /** An evaluation whose period has not ended yet shows a figure that can still grow: provisional (R-24). */
 export const provisionalPeriod = (e: { ends: string }, today: string) => e.ends >= today;
+
+/** How far the device's clock is from the server's, from one answer: add this to the device clock to get the server's. */
+export const clockOffset = (c: { serverMs: number; deviceMs: number }) => c.serverMs - c.deviceMs;
+export const serverNow = (offset: number, deviceNow: number) => deviceNow + offset;
+
+/** The shift to act on today: the one that has not ended yet and starts soonest. */
+export function currentShift<S extends { starts: string; ends: string; state: string }>(
+  shifts: S[],
+  now: number,
+) {
+  return [...shifts]
+    .filter((s) => ['planned', 'active'].includes(s.state) && new Date(s.ends).getTime() > now)
+    .sort((a, b) => a.starts.localeCompare(b.starts))[0];
+}
+
+/** The one button for today: check in when no attendance is open for the shift, check out when one is. */
+export function checkAction(
+  shift: { id: string; state: string } | undefined,
+  open: { id: string; shift: string; check_out?: string | null } | undefined,
+) {
+  if (open && !open.check_out) return { kind: 'check-out' as const, id: open.id };
+  if (shift && shift.state === 'planned') return { kind: 'check-in' as const, id: shift.id };
+  return null;
+}
+
+export const isReturned = (a: { state: string }) => a.state === 'returned';

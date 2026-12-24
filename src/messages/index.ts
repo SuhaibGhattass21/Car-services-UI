@@ -22,6 +22,7 @@ import arIdentity from './ar/identity.json';
 import arIntake from './ar/intake.json';
 import arInvoices from './ar/invoices.json';
 import arJobs from './ar/jobs.json';
+import arMe from './ar/me.json';
 import arMap from './ar/map.json';
 import arNav from './ar/nav.json';
 import arPage from './ar/page.json';
@@ -69,6 +70,7 @@ import enIdentity from './en/identity.json';
 import enIntake from './en/intake.json';
 import enInvoices from './en/invoices.json';
 import enJobs from './en/jobs.json';
+import enMe from './en/me.json';
 import enMap from './en/map.json';
 import enNav from './en/nav.json';
 import enPage from './en/page.json';
@@ -119,6 +121,7 @@ const en = {
   invoices: enInvoices,
   jobs: enJobs,
   map: enMap,
+  me: enMe,
   nav: enNav,
   page: enPage,
   peopleAccess: enPeopleAccess,
@@ -168,6 +171,7 @@ const ar: typeof en = {
   invoices: arInvoices,
   jobs: arJobs,
   map: arMap,
+  me: arMe,
   nav: arNav,
   page: arPage,
   peopleAccess: arPeopleAccess,

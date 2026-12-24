@@ -164,3 +164,31 @@ test('grouping keeps each key once, and an open period is provisional', () => {
   expect(provisionalPeriod({ ends: '2026-12-31' }, '2026-12-24')).toBe(true);
   expect(provisionalPeriod({ ends: '2026-12-01' }, '2026-12-24')).toBe(false);
 });
+
+import { checkAction, clockOffset, currentShift, serverNow } from './rules';
+
+test('the time shown is the server’s: the device clock plus its offset', () => {
+  const offset = clockOffset({ serverMs: 10_000, deviceMs: 4_000 });
+  expect(offset).toBe(6_000);
+  expect(serverNow(offset, 5_000)).toBe(11_000);
+});
+
+test('today’s shift is the soonest one not yet over', () => {
+  const shifts = [
+    { starts: '2026-12-24T08:00:00Z', ends: '2026-12-24T10:00:00Z', state: 'completed' },
+    { starts: '2026-12-24T12:00:00Z', ends: '2026-12-24T20:00:00Z', state: 'planned' },
+    { starts: '2026-12-25T08:00:00Z', ends: '2026-12-25T16:00:00Z', state: 'planned' },
+  ];
+  expect(currentShift(shifts, Date.parse('2026-12-24T11:00:00Z'))).toBe(shifts[1]);
+  expect(currentShift(shifts, Date.parse('2026-12-26T00:00:00Z'))).toBeUndefined();
+});
+
+test('there is one button: check in, or check out once an interval is open', () => {
+  expect(checkAction({ id: 's', state: 'planned' }, undefined)).toEqual({ kind: 'check-in', id: 's' });
+  expect(checkAction({ id: 's', state: 'active' }, { id: 'a', shift: 's' })).toEqual({
+    kind: 'check-out',
+    id: 'a',
+  });
+  expect(checkAction({ id: 's', state: 'active' }, { id: 'a', shift: 's', check_out: 'x' })).toBeNull();
+  expect(checkAction(undefined, undefined)).toBeNull();
+});

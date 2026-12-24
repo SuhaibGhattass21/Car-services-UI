@@ -51,7 +51,7 @@ export function RecordHeader({
 }) {
   const t = useTranslations('record');
   return (
-    <header className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
+    <header className="grid min-w-0 gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="grid min-w-0 gap-2">
           <Heading className="text-2xl font-bold">
@@ -143,7 +143,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
+    <section className="grid min-w-0 gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{title}</h2>
         {action}

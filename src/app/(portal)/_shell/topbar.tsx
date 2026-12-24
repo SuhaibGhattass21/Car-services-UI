@@ -21,14 +21,14 @@ export function Topbar() {
   const signOut = useSignOut();
   const item = itemFor(path);
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas px-6 print:hidden">
-      <p className="truncate text-lg font-semibold">{item ? t(`items.${item.id}`) : c('appName')}</p>
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas px-3 md:px-6 print:hidden">
+      <p className="min-w-0 truncate text-lg font-semibold">{item ? t(`items.${item.id}`) : c('appName')}</p>
+      <div className="flex shrink-0 items-center gap-1 md:gap-2">
         <LanguageToggle />
         <ThemeToggle />
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
-            <Button aria-label={t('account')}>
+            <Button aria-label={t('account')} className="max-md:px-2">
               <UserRound aria-hidden className="size-5" />
               <ChevronDown aria-hidden className="size-4" />
             </Button>

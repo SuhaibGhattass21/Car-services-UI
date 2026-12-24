@@ -33,7 +33,7 @@ export function Sidebar({ collapsed: initial }: { collapsed: boolean }) {
     <aside
       className={cn(
         'sticky top-0 flex h-dvh shrink-0 flex-col bg-nav text-nav-ink transition-[width] duration-(--move) ease-brand print:hidden',
-        collapsed ? 'w-[72px]' : 'w-[248px]',
+        collapsed ? 'w-[72px]' : 'w-[248px] max-md:w-[72px]',
       )}
     >
       <div className={cn('flex h-16 items-center px-4', collapsed && 'justify-center px-0')}>
@@ -51,7 +51,9 @@ export function Sidebar({ collapsed: initial }: { collapsed: boolean }) {
           {navFor(session).map(({ group, items }) => (
             <div key={group} className="grid gap-1">
               {!collapsed && (
-                <p className="px-3 pb-1 text-xs font-semibold text-nav-muted">{t(`groups.${group}`)}</p>
+                <p className="px-3 pb-1 text-xs font-semibold text-nav-muted max-md:hidden">
+                  {t(`groups.${group}`)}
+                </p>
               )}
               {items.map((item) => {
                 const Icon = item.icon;
@@ -67,11 +69,12 @@ export function Sidebar({ collapsed: initial }: { collapsed: boolean }) {
                     className={cn(
                       'relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-semibold transition-colors duration-(--quick)',
                       collapsed && 'justify-center px-0',
+                      'max-md:justify-center max-md:px-0',
                       current ? 'text-nav-ink' : 'text-nav-muted hover:text-nav-ink',
                     )}
                   >
                     <Icon aria-hidden className={cn('size-5 shrink-0', current && 'text-brand-on-nav')} />
-                    {!collapsed && <span className="truncate">{label}</span>}
+                    {!collapsed && <span className="truncate max-md:sr-only">{label}</span>}
                   </Link>
                 );
               })}

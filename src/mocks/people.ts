@@ -146,7 +146,55 @@ const evaluations = () => [
     comments: 'Good start.',
   },
 ];
+/** The server's own clock for "my time": fixed, and an hour away from any device, so a test can tell which one the page shows. */
+export const serverClock = 'Thu, 24 Dec 2026 10:00:00 GMT';
+export const myIds = {
+  shift: '00000000-0000-4000-8000-000000045001',
+  returned: '00000000-0000-4000-8000-000000045101',
+  training: '00000000-0000-4000-8000-000000045201',
+  leave: '00000000-0000-4000-8000-000000045301',
+};
 export const peopleMock = [
+  http.get('*/api/v1/me/roster', () =>
+    HttpResponse.json(
+      {
+        items: [
+          { id: myIds.shift, starts: '2026-12-24T09:00:00Z', ends: '2026-12-24T17:00:00Z', state: 'planned' },
+        ],
+        next_cursor: null,
+      },
+      { headers: { Date: serverClock } },
+    ),
+  ),
+  http.get('*/api/v1/me/attendance', () =>
+    HttpResponse.json({
+      items: [
+        {
+          id: myIds.returned,
+          version: 3,
+          shift: myIds.shift,
+          check_in: '2026-12-23T07:05:00Z',
+          check_out: '2026-12-23T15:00:00Z',
+          state: 'returned',
+        },
+      ],
+      next_cursor: null,
+    }),
+  ),
+  http.get('*/api/v1/me/training', () =>
+    HttpResponse.json({
+      items: [
+        { id: myIds.training, version: 1, category: 'training', skill: 'Fire safety', state: 'assigned' },
+      ],
+      next_cursor: null,
+    }),
+  ),
+  http.post('*/api/v1/shifts/:id/check-in', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/attendance/:id/check-out', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/attendance/:id/correct', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/leave-requests/:id/withdraw', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/leave-requests', () => receipt('00000000-0000-4000-8000-000000045999')),
+  http.post('*/api/v1/trainings/:id/complete', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/trainings', () => HttpResponse.json({ items: trainings, next_cursor: null })),
   http.post('*/api/v1/trainings/:id/verify', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/trainings', () => receipt('00000000-0000-4000-8000-000000044999')),

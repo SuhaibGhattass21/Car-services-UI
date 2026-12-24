@@ -17,6 +17,7 @@ export function LanguageToggle() {
   return (
     <Button
       variant="quiet"
+      className="max-md:px-2"
       lang={locale === 'ar' ? 'en' : 'ar'}
       onClick={() => {
         const next = locale === 'ar' ? 'en' : 'ar';
@@ -27,7 +28,7 @@ export function LanguageToggle() {
       }}
     >
       <Languages aria-hidden className="size-5" />
-      {t('language')}
+      <span className="max-md:sr-only">{t('language')}</span>
     </Button>
   );
 }
@@ -40,7 +41,7 @@ export function ThemeToggle() {
   return (
     <Select
       aria-label={t('label')}
-      className="w-36"
+      className="w-36 max-md:w-24 max-md:px-2"
       bare
       value={theme}
       onChange={(next) => {

@@ -573,3 +573,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the refusal codes for verification, a read of trainings for the Manager's own team, and the rule that moves a record to `expired` (a date, a job, or both).
 
 **Answer:**
+
+## Q72 My time: the server clock, my staff id and the shape of the `me` reads (task 11.6)
+
+- **Contract today:** `GET /me/roster`, `/me/attendance` and `/me/training` are described only as lists of `shift`, `attendance` and `training` fields; there is no field or operation for the server's time; `POST /leave-requests` needs `staff:@staff` but a plain employee cannot read the staff list or their own staff id (`GET /staff` is HR only); `GET /leave-requests` is listed for Employee without saying it is limited to one's own.
+- **Portal behaviour:** the time on the page is the server's: read from the `Date` header of the roster answer, held as an offset from the device clock, never from the device alone. The one button is Check in (the soonest unfinished planned shift) or Check out (an open attendance). A returned attendance opens for correction with a reason. Leave is requested **with the signed-in login's id as `staff`** (an assumption: it is the only id the employee has) and a pending request can be withdrawn. Training is completed with a date and optional proof. The menu is an icon rail on phones and the top bar's controls are compact so the page does not scroll sideways at 375px.
+- **Please give** the employee's own staff id (in `/auth/me` or a `/me` read) so leave can be filed against it, a server-time field (or confirm the `Date` header is reliable behind the gateway), and confirmation that the three `me` reads return `{ items }` like every other list.
+
+**Answer:**

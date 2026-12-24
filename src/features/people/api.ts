@@ -175,3 +175,99 @@ export const useWriteEvaluation = () =>
       unwrap(api.POST('/evaluations', { params: { header: headers }, body })),
     { refresh: [peopleKeys.all] },
   );
+
+export interface Clock {
+  items: { id: string; starts: string; ends: string; state: string }[];
+  /** The server's clock at the moment the answer arrived, from the response's own Date header. */
+  serverMs: number;
+  /** The device's clock at that same moment, so the two can be compared. */
+  deviceMs: number;
+}
+/** My shifts for a window. Also tells the time as the server knows it: the page shows that, never the device's. */
+export const myRosterQuery = (starts: string, ends: string) =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'me', 'roster', starts, ends] as const,
+    queryFn: async ({ signal }): Promise<Clock> => {
+      const { data, response } = await api.GET('/me/roster', { params: { query: { starts, ends } }, signal });
+      const date = Date.parse(response.headers.get('date') ?? '');
+      const items = (data as { items?: Clock['items'] } | Clock['items'] | undefined) ?? [];
+      return {
+        items: Array.isArray(items) ? items : (items.items ?? []),
+        serverMs: Number.isNaN(date) ? Date.now() : date,
+        deviceMs: Date.now(),
+      };
+    },
+    refetchInterval: poll.live,
+    refetchIntervalInBackground: false,
+  });
+export const myAttendanceQuery = () =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'me', 'attendance'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/me/attendance', { signal })),
+    refetchInterval: poll.record,
+  });
+export const myTrainingQuery = () =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'me', 'training'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/me/training', { signal })),
+  });
+export const myLeaveQuery = () =>
+  queryOptions({
+    queryKey: [...peopleKeys.all, 'me', 'leave'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/leave-requests', { params: { query: { limit: 100 } }, signal })),
+    refetchInterval: poll.record,
+  });
+
+const mine = { refresh: [peopleKeys.all] };
+export const useCheckIn = () =>
+  useCommand(
+    (shift: string, headers) =>
+      unwrap(api.POST('/shifts/{id}/check-in', { params: { path: { id: shift }, header: headers } })),
+    mine,
+  );
+export const useCheckOut = () =>
+  useCommand(
+    (id: string, headers) =>
+      unwrap(api.POST('/attendance/{id}/check-out', { params: { path: { id }, header: headers } })),
+    mine,
+  );
+export const useCorrect = (a: { id: string; version: number }) =>
+  useCommand(
+    (body: { check_in: string; check_out: string; reason: string }, headers) =>
+      unwrap(
+        api.POST('/attendance/{id}/correct', {
+          params: { path: { id: a.id }, header: { ...headers, ...ifMatch(a.version) } },
+          body,
+        }),
+      ),
+    mine,
+  );
+export const useRequestLeave = () =>
+  useCommand(
+    (body: { staff: string; starts: string; ends: string; category: string; reason?: string }, headers) =>
+      unwrap(api.POST('/leave-requests', { params: { header: headers }, body })),
+    mine,
+  );
+export const useWithdraw = (l: { id: string; version: number }) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(
+        api.POST('/leave-requests/{id}/withdraw', {
+          params: { path: { id: l.id }, header: { ...headers, ...ifMatch(l.version) } },
+          body,
+        }),
+      ),
+    mine,
+  );
+export const useCompleteTraining = (t: { id: string; version: number }) =>
+  useCommand(
+    (body: { proof?: string; completed: string }, headers) =>
+      unwrap(
+        api.POST('/trainings/{id}/complete', {
+          params: { path: { id: t.id }, header: { ...headers, ...ifMatch(t.version) } },
+          body,
+        }),
+      ),
+    mine,
+  );
