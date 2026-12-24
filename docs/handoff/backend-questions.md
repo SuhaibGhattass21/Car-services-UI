@@ -157,3 +157,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** `target_type` and `target` filters to `GET /transitions`, and give the 422 shape that lists the steps that must finish first, with the department that owns each.
 
 **Answer:**
+
+## Q20 Reading votes, and a list of what waits for my seat (task 2.7)
+
+- **Contract today:** `GET /approvals` is open to Manager and SA only and filters by `department` and `voter`; Finance, Technical, Ops and QC can `POST /approvals` but cannot read votes. There is no "waiting for me" operation. `action` strings and the revision of a record are not listed.
+- **Portal behaviour:** it loads up to 500 votes and groups them in the browser. A decision waits for my seat when its latest revision has exactly one vote (an approval) and it is not mine. A role that may vote but not read sees the vote buttons and a note instead of the seats. Voter is compared with the session's `actor_id` (see Q18). Votes by manager, acting, technical, finance, operations and qc all fill the "relevant manager" seat; `super` fills the Super Admin seat.
+- **Please give:** `target_type` and `target` filters on `GET /approvals`, either read access to the votes on a record for the roles that vote or a `seats` summary on the record itself, a "waiting for my capacity" list, and the list of `action` strings per sensitive record kind. Please also confirm that a vote is bound to `revision` (record `version`) so a new revision starts empty.
+
+**Answer:**

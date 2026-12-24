@@ -23,7 +23,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 2.4 Shell
 - [x] 2.5 My work
 - [x] 2.6 Team queue
-- [ ] 2.7 Approvals and exceptions
+- [x] 2.7 Approvals and exceptions
 
 ## 3 Settings
 

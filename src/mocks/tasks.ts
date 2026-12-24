@@ -30,6 +30,7 @@ const seed = (): Task[] => [
 let tasks = seed();
 export const resetTasks = () => {
   tasks = seed();
+  resetApprovals();
 };
 
 export const tasksMock = [
@@ -106,6 +107,100 @@ export const tasksMock = [
       next_cursor: null,
     }),
   ),
+  http.get('*/api/v1/approvals', () => HttpResponse.json({ items: approvals, next_cursor: null })),
+  http.post('*/api/v1/approvals', async ({ request, cookies }) => {
+    const b = (await request.json()) as Omit<
+      Approval,
+      'id' | 'version' | 'created_at' | 'updated_at' | 'voter' | 'capacity' | 'department' | 'voted_at'
+    >;
+    const roles = decodeURIComponent(cookies['mock-roles'] ?? 'SA').split(',');
+    approvals.push({
+      ...b,
+      id: crypto.randomUUID(),
+      version: 1,
+      created_at: now,
+      updated_at: now,
+      department: uuid(400),
+      voter: ME,
+      capacity: roles.includes('SA') ? 'super' : 'manager',
+      voted_at: new Date().toISOString(),
+    });
+    return receipt('approval');
+  }),
+  http.get('*/api/v1/exception-records', ({ request }) => {
+    const state = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({
+      items: exceptions.filter((e) => !state || e.state === state),
+      next_cursor: null,
+    });
+  }),
+  http.post('*/api/v1/exception-records', () => receipt('exception')),
+  http.post('*/api/v1/exception-records/:id/apply', ({ params }) => {
+    const e = exceptions.find((x) => x.id === params.id);
+    if (e) Object.assign(e, { state: 'applied', version: e.version + 1 });
+    return receipt(String(params.id));
+  }),
 ];
+
 export const otherPerson = OTHER;
 const receipt = (id: string) => HttpResponse.json({ id, version: 2, correlation: crypto.randomUUID() });
+
+type Approval = RecordOf<'approval'>;
+type ExceptionRecord = RecordOf<'exception_record'>;
+const now = '2026-12-21T08:00:00Z';
+const vote = (n: number, over: Partial<Approval>): Approval => ({
+  id: uuid(7000 + n),
+  version: 1,
+  created_at: now,
+  updated_at: now,
+  target_type: 'adjustment',
+  target: uuid(7100),
+  revision: 1,
+  action: 'refund',
+  department: uuid(400),
+  voter: OTHER,
+  capacity: 'manager',
+  decision: 'approve',
+  voted_at: now,
+  ...over,
+});
+let approvals: Approval[] = [vote(1, {})];
+let exceptions: ExceptionRecord[] = [];
+const seedExceptions = (): ExceptionRecord[] => [
+  {
+    id: uuid(7200),
+    version: 1,
+    created_at: now,
+    updated_at: now,
+    target_type: 'handover',
+    target: uuid(7300),
+    revision: 1,
+    action: 'missing_pin',
+    requester: OTHER,
+    reason: 'The customer has no signal at the roadside.',
+    state: 'pending',
+  },
+  {
+    id: uuid(7201),
+    version: 1,
+    created_at: now,
+    updated_at: now,
+    target_type: 'handover',
+    target: uuid(7301),
+    revision: 1,
+    action: 'missing_photo',
+    requester: OTHER,
+    reason: 'Camera broken.',
+    state: 'approved',
+  },
+];
+exceptions = seedExceptions();
+export const resetApprovals = () => {
+  approvals = [vote(1, {})];
+  exceptions = seedExceptions();
+};
+export const seedVotes = (...v: Partial<Approval>[]) => {
+  approvals = v.map((x, i) => vote(10 + i, x));
+};
+export const exceptionApproved = uuid(7201);
+export const exceptionPending = uuid(7200);

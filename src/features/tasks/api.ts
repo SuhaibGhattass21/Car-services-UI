@@ -118,3 +118,64 @@ export const useParallel = (task: Pick<Task, 'id' | 'version'>) =>
       ),
     { refresh: [key, ['transitions']] },
   );
+
+export type Approval = RecordOf<'approval'>;
+export type ExceptionRecord = RecordOf<'exception_record'>;
+
+/** The contract filters votes by department and voter only; one record's votes are picked out in the browser (Q20). */
+export const approvalsQuery = () =>
+  queryOptions({
+    queryKey: ['approvals', 'all'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/approvals', { params: { query: { limit: 500 } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
+export interface Vote {
+  target_type: string;
+  target: string;
+  revision: number;
+  action: string;
+  decision: 'approve' | 'reject';
+  reason?: string;
+}
+
+export const useVote = () =>
+  useCommand((body: Vote, headers) => unwrap(api.POST('/approvals', { params: { header: headers }, body })), {
+    refresh: [['approvals'], ['exception-records']],
+  });
+
+export const exceptionsQuery = (state?: ExceptionRecord['state']) =>
+  queryOptions({
+    queryKey: ['exception-records', 'list', state ?? null] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/exception-records', { params: { query: { state, limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+
+export const useCreateException = () =>
+  useCommand(
+    (
+      body: {
+        target_type: string;
+        target: string;
+        revision: number;
+        action: string;
+        reason: string;
+        evidence?: string;
+      },
+      headers,
+    ) => unwrap(api.POST('/exception-records', { params: { header: headers }, body })),
+    { refresh: [['exception-records']] },
+  );
+
+export const useApplyException = (record: Pick<ExceptionRecord, 'id' | 'version'>) =>
+  useCommand(
+    (_: void, headers) =>
+      unwrap(
+        api.POST('/exception-records/{id}/apply', {
+          params: { path: { id: record.id }, header: { ...headers, ...ifMatch(record.version) } },
+        }),
+      ),
+    { refresh: [['exception-records'], ['approvals']] },
+  );

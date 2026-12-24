@@ -8,6 +8,8 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/work/00000000-0000-4000-8000-000000005001', as: ['SA'] },
   { path: '/account', as: ['SA'] },
   { path: '/team', as: ['SA'] },
+  { path: '/approvals', as: ['SA'] },
+  { path: '/approvals/exceptions', as: ['SA'] },
   { path: '/sign-in', as: ['none'] },
   { path: '/recover', as: ['none'] },
   { path: '/activate#invitation=demo', as: ['none'] },
