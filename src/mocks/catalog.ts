@@ -73,9 +73,50 @@ export const resetTemplates = () => {
   templates = seedTemplates();
   questions = seedQuestions();
 };
+export const activePolicy = uuid(8201);
+export const draftPolicy = uuid(8202);
+const seedPolicies = () => [
+  {
+    ...stamp,
+    id: activePolicy,
+    family: 'pricing',
+    scope: 'tow',
+    revision: 1,
+    values: { fixed_minor: 10000, minimum_minor: 5000, rate: 0.1, rounding_method: 'nearest_5' },
+    effective_at: '2026-12-01T00:00:00Z',
+    state: 'approved' as const,
+  },
+  {
+    ...stamp,
+    id: draftPolicy,
+    family: 'pricing',
+    scope: 'tow',
+    revision: 2,
+    values: {
+      fixed_minor: 12000,
+      minimum_minor: 5000,
+      rate: 0.1,
+      rounding_method: 'nearest_10',
+      eligible_components: ['labor'],
+    },
+    state: 'draft' as const,
+  },
+];
+let policies = seedPolicies();
+export const resetPolicies = () => {
+  policies = seedPolicies();
+};
 let counter = 0;
 
 export const catalog = [
+  http.get('*/api/v1/policies', () => HttpResponse.json({ items: policies, next_cursor: null })),
+  http.get('*/api/v1/policies/:id', ({ params }) => {
+    const p = policies.find((x) => x.id === params.id);
+    return p ? HttpResponse.json(p) : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
+  http.post('*/api/v1/policies', () => receipt(uuid(9900 + ++counter))),
+  http.post('*/api/v1/policies/:id/approve', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/policies/:id/retire', ({ params }) => receipt(String(params.id))),
   http.get('*/api/v1/templates', ({ request }) => {
     const state = new URL(request.url).searchParams.get('state');
     return HttpResponse.json({

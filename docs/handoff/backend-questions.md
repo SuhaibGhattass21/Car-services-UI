@@ -181,3 +181,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please add** update and delete for questions of a draft (or `PATCH` position), confirm that a new revision is made by creating a template with `revision + 1`, give the label source for choice options (`{ code, label_en, label_ar }` is what the portal reads), and give the exact rules shape.
 
 **Answer:**
+
+## Q23 Policy value shapes and who sees what (task 3.3)
+
+- **Contract today:** `policy.values` for pricing is `fixed_minor minimum_minor rate eligible_components rounding_method`; no types, units or allowed rounding methods. The family name for pricing is not given.
+- **Portal assumption:** family `pricing`; `*_minor` are integer piastres; `rate` is a number; `eligible_components` is a list of strings; `rounding_method` is free text. Nothing is prefilled (R-22). Other families take any JSON object.
+- **Please give** the allowed `family` and `scope` values, the unit and range of `rate`, the allowed `rounding_method` and component codes, and the value shapes of every other family (SLA, deposit timeout, workload limits, cancellation charges, refund method, tax).
+
+**Answer:**

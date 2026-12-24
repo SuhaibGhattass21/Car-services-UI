@@ -195,3 +195,57 @@ export const useNewRevision = (from: Template, questions: Question[]) =>
     },
     { refresh: [templateKeys.all, ['questions']] },
   );
+
+export type Policy = RecordOf<'policy'>;
+export const policyKeys = { all: ['policies'] as const };
+
+export const policiesQuery = () =>
+  queryOptions({
+    queryKey: [...policyKeys.all, 'list'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/policies', { params: { query: { limit: 500 } }, signal })),
+  });
+
+export const policyQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...policyKeys.all, id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/policies/{id}', { params: { path: { id } }, signal })),
+  });
+
+export const useCreatePolicy = () =>
+  useCommand(
+    (
+      body: {
+        family: string;
+        scope: string;
+        revision: number;
+        values: Record<string, unknown>;
+        effective_at?: string;
+      },
+      headers,
+    ) => unwrap(api.POST('/policies', { params: { header: headers }, body })),
+    { refresh: [policyKeys.all] },
+  );
+
+export const useApprovePolicy = (p: Pick<Policy, 'id' | 'version'>) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(
+        api.POST('/policies/{id}/approve', {
+          params: { path: { id: p.id }, header: { ...headers, ...ifMatch(p.version) } },
+          body,
+        }),
+      ),
+    { refresh: [policyKeys.all] },
+  );
+
+export const useRetirePolicy = (p: Pick<Policy, 'id' | 'version'>) =>
+  useCommand(
+    (body: { reason: string }, headers) =>
+      unwrap(
+        api.POST('/policies/{id}/retire', {
+          params: { path: { id: p.id }, header: { ...headers, ...ifMatch(p.version) } },
+          body,
+        }),
+      ),
+    { refresh: [policyKeys.all] },
+  );

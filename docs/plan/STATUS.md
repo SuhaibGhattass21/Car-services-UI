@@ -29,7 +29,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 
 - [x] 3.1 Reference lists
 - [x] 3.2 Form builder
-- [ ] 3.3 Policies
+- [x] 3.3 Policies
 - [ ] 3.4 Service catalogue
 - [ ] 3.5 Departments and roles
 - [ ] 3.6 People access

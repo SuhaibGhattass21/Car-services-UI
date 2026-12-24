@@ -64,3 +64,17 @@ test('workflow rules must be JSON with steps whose predecessors exist', () => {
   expect(parseRules('{"steps":[{"x":1}]}')).toEqual({ ok: false, error: 'shape' });
   expect(parseRules('3')).toEqual({ ok: false, error: 'shape' });
 });
+
+import { diffValues } from './rules';
+
+test('a comparison lists every changed, added and removed value', () => {
+  const before = { fixed_minor: 10000, rate: '0.1', nested: { a: 1, b: 2 }, gone: true };
+  const now = { fixed_minor: 12000, rate: '0.1', nested: { a: 1, b: 3 }, added: ['x'] };
+  expect(diffValues(before, now)).toEqual([
+    { path: 'added', before: undefined, now: ['x'] },
+    { path: 'fixed_minor', before: 10000, now: 12000 },
+    { path: 'gone', before: true, now: undefined },
+    { path: 'nested.b', before: 2, now: 3 },
+  ]);
+  expect(diffValues({ a: 1 }, { a: 1 })).toEqual([]);
+});
