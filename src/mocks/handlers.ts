@@ -16,6 +16,7 @@ import { quotesMock } from './quotes';
 import { requestsMock } from './requests';
 import { schedulingMock } from './scheduling';
 import { technicalMock } from './technical';
+import { workshopMock } from './workshop';
 import { trackingMock } from './tracking';
 import { session } from './session';
 
@@ -40,4 +41,5 @@ export const handlers: RequestHandler[] = [
   ...quotesMock,
   ...qualityMock,
   ...custodyMock,
+  ...workshopMock,
 ];

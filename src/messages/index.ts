@@ -33,6 +33,7 @@ import arQueue from './ar/queue.json';
 import arQuotes from './ar/quotes.json';
 import arRecord from './ar/record.json';
 import arTeams from './ar/teams.json';
+import arWorkshop from './ar/workshop.json';
 import arUpdates from './ar/updates.json';
 import arWork from './ar/work.json';
 import arTasks from './ar/tasks.json';
@@ -75,6 +76,7 @@ import enQueue from './en/queue.json';
 import enQuotes from './en/quotes.json';
 import enRecord from './en/record.json';
 import enTeams from './en/teams.json';
+import enWorkshop from './en/workshop.json';
 import enUpdates from './en/updates.json';
 import enWork from './en/work.json';
 import enTasks from './en/tasks.json';
@@ -125,6 +127,7 @@ const en = {
   tasks: enTasks,
   tow: enTow,
   updates: enUpdates,
+  workshop: enWorkshop,
   work: enWork,
   teams: enTeams,
 };
@@ -169,6 +172,7 @@ const ar: typeof en = {
   tasks: arTasks,
   tow: arTow,
   updates: arUpdates,
+  workshop: arWorkshop,
   work: arWork,
   teams: arTeams,
 };

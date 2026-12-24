@@ -437,3 +437,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a date filter on deliveries, the exact refusal codes, and whether `fail` should also notify the owner (the portal does not).
 
 **Answer:**
+
+## Q55 Workshop board: conflicts, the day filter and who the workshop is (task 9.1)
+
+- **Contract today:** `GET /reservations` cannot filter by day or time; a reservation cannot be moved (only created, released or cancelled); `POST /resources` needs `workshop:@provider` but nothing says which provider the signed-in Workshop user belongs to; the conflict refusal is not specified.
+- **Portal behaviour:** the page reads every reservation and places those of the chosen Cairo day on the grid (08:00–20:00). Dragging across free slots, or choosing one, only prefills the booking form: since a booking cannot be moved, drag is a shortcut for the form and nothing else. The conflict is read as `slot_taken:<order ref>` and worded "already booked for WO-… at that time" (R-02). New resources ask for the workshop with the partner picker.
+- **Please give** day and resource filters on reservations, the conflict code and its detail format, the workshop of the signed-in user (so the picker is not needed), and an operation to move a booking if drag is to move bars.
+
+**Answer:**

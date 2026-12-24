@@ -54,3 +54,9 @@ export function utcToCairo(iso: string): string {
   const p = Object.fromEntries(cairoParts.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
+
+/** The Cairo calendar day ("2026-12-22") and the hour with minutes as a fraction (14.5) of an instant. */
+export function cairoDayHour(iso: string): { day: string; hour: number } {
+  const p = Object.fromEntries(cairoParts.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, hour: (Number(p.hour) % 24) + Number(p.minute) / 60 };
+}
