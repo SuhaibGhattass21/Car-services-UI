@@ -146,3 +146,104 @@ export const useAddOffer = (part: string) =>
     ) => unwrap(api.POST('/supplier-offers', { params: { header: headers }, body: { part, ...body } })),
     { refresh: [procKeys.all] },
   );
+
+export type Purchase = RecordOf<'purchase'>;
+export type PurchaseLine = RecordOf<'purchase_line'>;
+export interface OrderLine {
+  quote_line?: string;
+  description: string;
+  qty: number;
+  unit: string;
+  cost: number;
+}
+
+export const purchasesQuery = (state?: Purchase['state'], key?: string) =>
+  queryOptions({
+    queryKey: [...procKeys.all, 'purchases', key ?? state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/purchases', { params: { query: { state, limit: 100 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const purchaseQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...procKeys.all, 'purchase', id] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/purchases/{id}', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+/** The approver's own read: cost and authority before review. ProcManager has no other read (G-08). */
+export const managerViewQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...procKeys.all, 'purchase', id, 'manager'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/purchases/{id}/manager-view', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+export const purchaseLinesQuery = (purchase: string) =>
+  queryOptions({
+    queryKey: [...procKeys.all, 'purchase', purchase, 'lines'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/purchase-lines', { params: { query: { purchase, limit: 200 } }, signal })),
+    retry: false,
+  });
+export const departmentOptionsQuery = () =>
+  queryOptions({
+    queryKey: [...procKeys.all, 'departments'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/departments', { params: { query: { limit: 200 } }, signal })),
+    retry: false,
+  });
+
+export interface NewPurchase {
+  kind: 'job' | 'internal';
+  job?: string;
+  department?: string;
+  provider: string;
+  location: string;
+  terms: string;
+  lines: OrderLine[];
+}
+export const useCreatePurchase = () =>
+  useCommand(
+    (body: NewPurchase, headers) => unwrap(api.POST('/purchases', { params: { header: headers }, body })),
+    { refresh: [procKeys.all] },
+  );
+
+type P = Pick<Purchase, 'id' | 'version'>;
+const guard = (p: P, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(p.version) });
+export const useAuthorize = (p: P) =>
+  useCommand(
+    (_: void, h) =>
+      unwrap(api.POST('/purchases/{id}/authorize', { params: { path: { id: p.id }, header: guard(p, h) } })),
+    { refresh: [procKeys.all] },
+  );
+export const useOrder = (p: P) =>
+  useCommand(
+    (_: void, h) =>
+      unwrap(api.POST('/purchases/{id}/order', { params: { path: { id: p.id }, header: guard(p, h) } })),
+    { refresh: [procKeys.all] },
+  );
+export const useRevise = (p: P) =>
+  useCommand(
+    (body: { lines: OrderLine[]; reason: string }, h) =>
+      unwrap(
+        api.POST('/purchases/{id}/revise', { params: { path: { id: p.id }, header: guard(p, h) }, body }),
+      ),
+    { refresh: [procKeys.all] },
+  );
+export const useCancelPurchase = (p: P) =>
+  useCommand(
+    (body: { reason: string }, h) =>
+      unwrap(
+        api.POST('/purchases/{id}/cancel', { params: { path: { id: p.id }, header: guard(p, h) }, body }),
+      ),
+    { refresh: [procKeys.all] },
+  );
+export const useClosePurchase = (p: P) =>
+  useCommand(
+    (body: { reason?: string }, h) =>
+      unwrap(
+        api.POST('/purchases/{id}/close', { params: { path: { id: p.id }, header: guard(p, h) }, body }),
+      ),
+    { refresh: [procKeys.all] },
+  );

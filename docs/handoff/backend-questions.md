@@ -469,3 +469,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** which hold a request owns (so the page can name it), whether `offer` is required for `available`, and the refusal when the specification is not valid.
 
 **Answer:**
+
+## Q59 Purchase orders: the gates, the job, and what ProcManager reads (task 9.5)
+
+- **Contract today:** `POST /purchases/{id}/order` "rechecks PO, customer OTP and deposit gates"; Procurement cannot read the customer's approval or the deposit (payments are Finance's); `GET /jobs` is not readable by Proc; `lines:orders` carries an optional `quote_line`. ProcManager reads only `manager-view` (G-08).
+- **Portal behaviour:** a job order shows the three gates: authorisation is read from the order's state; the customer's approval and the deposit read "Checked when you order" until the server names one in a 422 (assumed codes `customer`, `deposit`, `authorization`, with the owning department), which then shows as Open. The job and each quote line are typed as ids (no readable list for Procurement). The kind is chosen first and then locked; an internal order sends no job and no quote line and never shows a customer or a quote. A ProcManager without the Proc role reads the manager view only, with cost before review. A revision states that a higher cost or a substitute reopens approval and whose.
+- **Please give** a read of the gates for Procurement (met or open, with owners), a job and quote-line list readable by Procurement, whether `revise` clears the authorisation by itself, the refusal codes, and what the "customer OTP" step is in the customer's app (no screen here).
+
+**Answer:**

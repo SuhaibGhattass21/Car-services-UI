@@ -44,3 +44,51 @@ test('an offer is valid until its end date', () => {
   expect(stillValid({ valid_until: '2026-12-23T00:00:00Z' }, now)).toBe(true);
   expect(stillValid({ valid_until: '2026-12-21T00:00:00Z' }, now)).toBe(false);
 });
+
+import {
+  cleanFor,
+  gates,
+  mayAuthorize,
+  mayCancelPurchase,
+  mayClose,
+  mayOrder,
+  mayRevise,
+  readsManagerView,
+} from './rules';
+
+test('a job purchase has three gates, an internal one has none', () => {
+  expect(gates({ kind: 'internal', state: 'draft' }, [])).toBeNull();
+  expect(gates({ kind: 'job', state: 'draft' }, [])).toEqual({
+    customer: 'unknown',
+    deposit: 'unknown',
+    authorization: 'open',
+  });
+  expect(gates({ kind: 'job', state: 'approved' }, ['deposit:Finance'])).toEqual({
+    customer: 'unknown',
+    deposit: 'open',
+    authorization: 'met',
+  });
+  expect(gates({ kind: 'job', state: 'ordered' }, [])).toEqual({
+    customer: 'met',
+    deposit: 'met',
+    authorization: 'met',
+  });
+});
+
+test('who may do what to an order, by its state', () => {
+  expect(mayAuthorize(['ProcManager'], 'draft')).toBe(true);
+  expect(mayAuthorize(['Proc'], 'draft')).toBe(false);
+  expect(mayOrder(['Proc'], 'approved')).toBe(true);
+  expect(mayOrder(['Proc'], 'draft')).toBe(false);
+  expect(mayRevise(['Proc'], 'ordered')).toBe(false);
+  expect(mayCancelPurchase(['ProcManager'], 'approved')).toBe(false);
+  expect(mayClose(['Proc'], 'partial')).toBe(true);
+  expect(readsManagerView(['ProcManager'])).toBe(true);
+  expect(readsManagerView(['ProcManager', 'Proc'])).toBe(false);
+});
+
+test('an internal order drops any quote line it was given', () => {
+  const lines = [{ quote_line: 'q', description: 'Oil', qty: 1, unit: 'l', cost: 10 }];
+  expect(cleanFor('internal', lines)).toEqual([{ description: 'Oil', qty: 1, unit: 'l', cost: 10 }]);
+  expect(cleanFor('job', lines)).toEqual(lines);
+});

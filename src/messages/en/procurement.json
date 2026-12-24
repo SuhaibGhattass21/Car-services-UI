@@ -101,5 +101,92 @@
     "technicianNote": "You see the request and whether it is available. Costs are Procurement’s.",
     "open": "Open",
     "chosen": "Offer to rely on"
+  },
+  "orders": {
+    "title": "Purchase orders",
+    "help": "Two kinds that are never mixed: for a job, or for the company.",
+    "empty": "No order matches these filters.",
+    "table": "Orders",
+    "ref": "Order",
+    "kind": "Kind",
+    "kinds": {
+      "job": "For a job",
+      "internal": "For the company"
+    },
+    "state": "State",
+    "states": {
+      "draft": "Draft",
+      "approved": "Authorised",
+      "ordered": "Ordered",
+      "partial": "Part received",
+      "received": "Received",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "total": "Total",
+    "new": "New order",
+    "newTitle": "New purchase order",
+    "kindFirst": "Choose the kind first. It cannot change afterwards.",
+    "job": "Job id",
+    "jobHelp": "The job this order buys for.",
+    "department": "Department",
+    "provider": "Supplier",
+    "location": "Delivery place",
+    "terms": "Terms",
+    "lines": "Lines",
+    "addLine": "Add a line",
+    "description": "Item",
+    "qty": "Quantity",
+    "unit": "Unit",
+    "cost": "Cost",
+    "quoteLine": "Quote line id",
+    "quoteLineHelp": "The accepted quote line this item is for.",
+    "created": "Order created",
+    "gates": "Gates before ordering",
+    "gate": {
+      "customer": "Customer approval",
+      "deposit": "Deposit",
+      "authorization": "Authorisation"
+    },
+    "gateState": {
+      "met": "Met",
+      "open": "Open",
+      "unknown": "Checked when you order"
+    },
+    "gateHelp": "Nothing is ordered until all three are met. The server checks again when you order.",
+    "authorize": "Authorise",
+    "authorizeTitle": "Authorise this order?",
+    "authorized": "Order authorised",
+    "authorizeHelp": "Checks scope and cost against the approved lines. An overrun needs a new approval.",
+    "order": "Place the order",
+    "orderTitle": "Place this order?",
+    "ordered": "Order placed",
+    "orderHelp": "The server rechecks the customer’s approval, the deposit and the authorisation.",
+    "revise": "Revise",
+    "reviseTitle": "Revise this order",
+    "revised": "Order revised",
+    "reviseHelp": "A higher cost or a substitute part reopens the approval. {who} must approve it again.",
+    "who": {
+      "job": "The Procurement manager and the customer",
+      "internal": "The Procurement manager"
+    },
+    "reason": "Reason",
+    "cancel": "Cancel the order",
+    "cancelTitle": "Cancel this draft?",
+    "cancelled": "Order cancelled",
+    "close": "Close",
+    "closeTitle": "Close this order?",
+    "closed": "Order closed",
+    "blocked": {
+      "customer": "The customer has not approved the quote yet",
+      "deposit": "The deposit is not verified yet",
+      "authorization": "The order is not authorised yet"
+    },
+    "managerView": "For your review",
+    "revision": "Revision {n}",
+    "open": "Open",
+    "noLines": "No line.",
+    "internalNote": "An order for the company. It is never charged to a customer.",
+    "jobNote": "An order for a job. Its cost is never shown to the customer."
   }
 }

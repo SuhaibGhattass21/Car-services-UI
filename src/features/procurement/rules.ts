@@ -35,3 +35,46 @@ export const maySource = (roles: string[]) => roles.includes('Proc');
 /** An offer is valid today when it has no end date or the date has not passed. The server decides at ordering. */
 export const stillValid = (offer: { valid_until?: string | null }, now: number) =>
   !offer.valid_until || new Date(offer.valid_until).getTime() >= now;
+
+export type Gate = 'customer' | 'deposit' | 'authorization';
+export type GateState = 'met' | 'open' | 'unknown';
+
+/**
+ * The three gates of a job purchase. Authorisation is read from the order's own state. The other two are the
+ * customer's and Finance's: Procurement cannot read them, so they stay "checked when you order" until the server
+ * names one in a refusal (R-20).
+ */
+export function gates(
+  purchase: { kind: string; state: string },
+  refused: string[],
+): Record<Gate, GateState> | null {
+  if (purchase.kind !== 'job') return null;
+  const named = (g: Gate) => refused.some((r) => r.split(':')[0] === g);
+  const ordered = ['ordered', 'partial', 'received', 'closed'].includes(purchase.state);
+  return {
+    customer: ordered ? 'met' : named('customer') ? 'open' : 'unknown',
+    deposit: ordered ? 'met' : named('deposit') ? 'open' : 'unknown',
+    authorization: purchase.state !== 'draft' ? 'met' : 'open',
+  };
+}
+
+export const mayAuthorize = (roles: string[], state: string) =>
+  roles.includes('ProcManager') && state === 'draft';
+export const mayOrder = (roles: string[], state: string) => roles.includes('Proc') && state === 'approved';
+export const mayRevise = (roles: string[], state: string) =>
+  roles.includes('Proc') && ['draft', 'approved'].includes(state);
+export const mayCancelPurchase = (roles: string[], state: string) =>
+  roles.includes('ProcManager') && state === 'draft';
+export const mayClose = (roles: string[], state: string) =>
+  roles.includes('Proc') && ['ordered', 'partial', 'received'].includes(state);
+/** ProcManager reads through the manager view only, unless they also hold the base role (G-08). */
+export const readsManagerView = (roles: string[]) => !roles.includes('Proc') && roles.includes('ProcManager');
+
+/** An internal order carries no customer, job or quote line. */
+export const cleanFor = (
+  kind: 'job' | 'internal',
+  lines: { quote_line?: string; description: string; qty: number; unit: string; cost: number }[],
+) =>
+  kind === 'internal'
+    ? lines.map((l) => ({ description: l.description, qty: l.qty, unit: l.unit, cost: l.cost }))
+    : lines;
