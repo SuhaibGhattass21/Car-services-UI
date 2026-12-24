@@ -35,3 +35,27 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm:** that the record `GET` always returns the new `version` and that `current_version` is present on every 412.
 
 **Answer:**
+
+## Q5 Checksum format for `/files/start` and `/files/{id}/complete` (task 1.8)
+
+- **Contract today:** `checksum:t`, no algorithm or encoding named.
+- **Portal assumption:** SHA-256 of the file bytes, lowercase hex, no prefix (64 characters), computed in the browser.
+- **Please confirm or give** the algorithm and encoding (hex or base64, any `sha256:` prefix).
+
+**Answer:**
+
+## Q6 Why a file was rejected (task 1.8)
+
+- **Contract today:** `GET /files/{id}/status` returns only `id` and `state` (`rejected` among others). No reason.
+- **Portal behaviour:** it can only say "turned down by the safety check, choose a different file". The card asks that a rejected file says why.
+- **Please add** a `reason` code to the status answer (for example `malware`, `type_not_allowed`, `too_large`, `checksum_mismatch`, `unreadable`), and list the codes so they can be translated.
+
+**Answer:**
+
+## Q7 Upload limits and the status polling budget (task 1.8)
+
+- **Contract today:** OP-09 says size limits and photo minimums come from templates and policies; no operation or field was found that returns them for the picker (`accept`, `maxBytes`).
+- **Portal behaviour:** the picker takes `accept` and `maxBytes` from the caller and refuses nothing when they are absent (R-22: no invented limits). The server still decides.
+- **Please say** which operation returns the allowed types and size for a given `purpose`, and how often the portal may poll `GET /files/{id}/status` (it uses every 1.5 seconds until `clean` or `rejected`) and for how long.
+
+**Answer:**

@@ -121,5 +121,11 @@
     "e2": "Team assigned",
     "e3": "Waiting for the owner to approve the tow fee"
   },
-  "recordTitle": "Record page"
+  "recordTitle": "Record page",
+  "evidenceDemo": {
+    "picker": "Photos and documents",
+    "video": "Engine sound",
+    "pdf": "Tow receipt"
+  },
+  "evidenceTitle": "Evidence"
 }

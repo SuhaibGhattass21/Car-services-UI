@@ -17,3 +17,13 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+
+// msw cannot read the bytes of a jsdom Blob, so a test upload sends the PUT without its body. Nothing reads it.
+const send = XMLHttpRequest.prototype.send;
+XMLHttpRequest.prototype.send = function (body) {
+  return send.call(this, body instanceof Blob ? null : body);
+};
+
+// Vitest's createObjectURL cannot read a jsdom Blob. A preview address is all the components need.
+URL.createObjectURL = () => 'blob:mock-preview';
+URL.revokeObjectURL = () => {};

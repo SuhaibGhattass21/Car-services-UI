@@ -1,0 +1,21 @@
+{
+  "drop": "Drop files here, paste, or",
+  "choose": "choose files",
+  "hashing": "Preparing {name}",
+  "uploading": "Uploading {name}",
+  "checking": "Checking {name}",
+  "clean": "{name} is ready",
+  "rejected": "{name} was turned down by the safety check. Choose a different file.",
+  "failed": "{name} could not be sent.",
+  "tooBig": "{name} is larger than {max}.",
+  "wrongType": "{name} is not a type accepted here.",
+  "cancel": "Cancel",
+  "remove": "Remove {name}",
+  "retry": "Try again",
+  "busy": "Files are still being checked",
+  "open": "Open {name}",
+  "close": "Close",
+  "zoom": "Zoom",
+  "loadFailed": "This file could not be opened. Try again.",
+  "mb": "{value} MB"
+}
