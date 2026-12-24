@@ -113,7 +113,42 @@ const signatures = [
   signature(uuid(24_004), handoverIds.ret, 'field', 'aaaabbbbccccdddd'),
   signature(uuid(24_005), handoverIds.unsigned, 'customer', '9999888877776666'),
 ];
+export const deliveryIds = { planned: uuid(27_001), failed: uuid(27_002), done: uuid(27_003) };
+const delivery = (id: string, over: Record<string, unknown> = {}) => ({
+  ...stamp,
+  id,
+  custody: custodyIds.held,
+  job: uuid(20_003),
+  method: 'home',
+  location: 'Smouha, Alexandria',
+  recipient: 'Karim Adel',
+  planned: '2026-12-22T10:00:00Z',
+  state: 'planned',
+  ...over,
+});
+const deliveries = [
+  delivery(deliveryIds.planned),
+  delivery(deliveryIds.failed, {
+    state: 'failed',
+    planned: '2026-12-21T10:00:00Z',
+    method: 'collection',
+    recipient: 'Sara Nabil',
+    reason: 'Owner did not arrive',
+  }),
+  delivery(deliveryIds.done, {
+    state: 'completed',
+    planned: '2026-12-20T10:00:00Z',
+    recipient: 'Mona Hany',
+    return_event: handoverIds.ret,
+  }),
+];
 export const custodyMock = [
+  http.get('*/api/v1/deliveries', ({ request }) => {
+    const st = new URL(request.url).searchParams.get('state');
+    return HttpResponse.json({ items: deliveries.filter((d) => !st || d.state === st), next_cursor: null });
+  }),
+  http.post('*/api/v1/deliveries/:id/outcome', ({ params }) => receipt(String(params.id))),
+  http.post('*/api/v1/deliveries', () => receipt(uuid(27_900))),
   http.get('*/api/v1/handovers', ({ request }) => {
     const c = new URL(request.url).searchParams.get('custody');
     return HttpResponse.json({ items: handovers.filter((h) => !c || h.custody === c), next_cursor: null });

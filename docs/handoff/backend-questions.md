@@ -429,3 +429,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** a filter `target` on `GET /attachments` (or `evidence:ids` on the handover record), the blocker code names for release-check and verify, and how Ops obtains a two-seat exception for a missing signature (which operation creates it, and whether Ops reads its approval state).
 
 **Answer:**
+
+## Q54 Delivery: completing against a return, and the day (task 8.4)
+
+- **Contract today:** `POST /deliveries/{id}/outcome` takes `event` and an optional `handover:u` ("Require verified return for completion"); `GET /deliveries` cannot filter by day, only by custody, job, leg, return event and state.
+- **Portal behaviour:** the list is grouped by Cairo day on the client (the read has no date filter, G-10); the state filter is the contract's. Complete offers the verified `return` packets of the chain and sends the chosen one; with none the select says a return is needed and the server's refusal (assumed `return_not_verified`) is worded with its department. A failed delivery says the car stays in custody and that we hold it; only Reschedule is offered. No storage or fee text appears anywhere (OP-03).
+- **Please give** a date filter on deliveries, the exact refusal codes, and whether `fail` should also notify the owner (the portal does not).
+
+**Answer:**

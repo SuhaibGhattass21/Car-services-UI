@@ -90,3 +90,28 @@ test('a missing signature needs the exception before approval', () => {
   expect(verifyNeeds({ customer: 'signed', field: 'waiting' }, '')).toBe('exception');
   expect(verifyNeeds({ customer: 'invalid', field: 'signed' }, 'e1')).toBeNull();
 });
+
+import { byDay, outcomesOf } from './rules';
+
+test('a failed delivery can only be rescheduled, a completed one has nothing left', () => {
+  expect(outcomesOf('planned')).toEqual(['complete', 'reschedule', 'fail']);
+  expect(outcomesOf('failed')).toEqual(['reschedule']);
+  expect(outcomesOf('completed')).toEqual([]);
+  expect(outcomesOf('unknown')).toEqual([]);
+});
+
+test('deliveries are listed by day, earliest first', () => {
+  const g = byDay(
+    [
+      { planned: '2026-12-22T10:00:00Z' },
+      { planned: '2026-12-21T12:00:00Z' },
+      { planned: '2026-12-21T08:00:00Z' },
+    ],
+    (iso) => iso.slice(0, 10),
+  );
+  expect(g.map((x) => [x.day, x.items.length])).toEqual([
+    ['2026-12-21', 2],
+    ['2026-12-22', 1],
+  ]);
+  expect(g[0]!.items[0]!.planned).toBe('2026-12-21T08:00:00Z');
+});

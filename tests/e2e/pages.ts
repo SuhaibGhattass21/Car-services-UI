@@ -22,6 +22,7 @@ export const pages: { path: string; as: string[] }[] = [
   { path: '/custody/00000000-0000-4000-8000-000000021000/handover/new', as: ['Ops'] },
   { path: '/handovers/00000000-0000-4000-8000-000000023502', as: ['Ops'] },
   { path: '/custody/verify', as: ['Ops'] },
+  { path: '/custody/deliveries', as: ['CS'] },
   { path: '/handovers/00000000-0000-4000-8000-000000023506', as: ['Ops'] },
   { path: '/handovers/00000000-0000-4000-8000-000000023505', as: ['Ops'] },
   { path: '/quality', as: ['QC'] },

@@ -75,3 +75,26 @@ export const previousOf = <H extends { id: string; captured: string }>(
 /** Approving with a missing signature needs a documented exception with two approvers (R-05); the server decides. */
 export const verifyNeeds = (s: { customer: string; field: string }, exception: string) =>
   (s.customer !== 'signed' || s.field !== 'signed') && !exception.trim() ? ('exception' as const) : null;
+
+export type Outcome = 'reschedule' | 'fail' | 'complete';
+const outcomes: Record<string, Outcome[]> = {
+  planned: ['complete', 'reschedule', 'fail'],
+  rescheduled: ['complete', 'reschedule', 'fail'],
+  failed: ['reschedule'],
+  completed: [],
+};
+/** What can still be done to a delivery. A failed one can only be rescheduled; the car stays in custody. */
+export const outcomesOf = (state: string): Outcome[] => outcomes[state] ?? [];
+
+/** Deliveries grouped by the day they are planned for, earliest day first. The day is the one in Cairo. */
+export function byDay<D extends { planned: string }>(
+  items: D[],
+  day: (iso: string) => string,
+): { day: string; items: D[] }[] {
+  const groups = new Map<string, D[]>();
+  for (const d of [...items].sort((a, b) => a.planned.localeCompare(b.planned))) {
+    const k = day(d.planned);
+    groups.set(k, [...(groups.get(k) ?? []), d]);
+  }
+  return [...groups].map(([k, v]) => ({ day: k, items: v }));
+}

@@ -178,5 +178,53 @@
       "signature_missing": "A signature is missing",
       "pin_stale": "The pin is not fresh"
     }
+  },
+  "deliveries": {
+    "title": "Deliveries",
+    "help": "When and how each owner gets the car.",
+    "empty": "No delivery is planned.",
+    "all": "All states",
+    "state": "State",
+    "states": {
+      "planned": "Planned",
+      "rescheduled": "Rescheduled",
+      "failed": "Failed",
+      "completed": "Completed"
+    },
+    "method": "How",
+    "methods": {
+      "collection": "Collected by the owner",
+      "home": "Delivered to the owner"
+    },
+    "place": "Place",
+    "recipient": "Recipient",
+    "time": "Time",
+    "new": "Plan a delivery",
+    "newTitle": "Plan a delivery",
+    "chain": "Car",
+    "job": "Job",
+    "planned": "Planned for",
+    "created": "Delivery planned",
+    "events": {
+      "complete": "Complete",
+      "reschedule": "Reschedule",
+      "fail": "Mark as failed"
+    },
+    "titles": {
+      "complete": "Complete this delivery?",
+      "reschedule": "Reschedule this delivery",
+      "fail": "Mark this delivery as failed?"
+    },
+    "packet": "Verified return packet",
+    "packetNone": "There is no verified return packet yet. A delivery cannot be completed without one.",
+    "reason": "Reason",
+    "done": "Delivery updated",
+    "blockers": {
+      "return_not_verified": "The return is not verified yet",
+      "job_unsettled": "A linked job is not settled"
+    },
+    "failedNote": "The delivery failed. The car stays in custody: we hold it, and it can be rescheduled.",
+    "completedNote": "Delivered with a verified return.",
+    "why": "Reason given"
   }
 }

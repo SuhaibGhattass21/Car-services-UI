@@ -208,3 +208,61 @@ export const useVerify = (h: Pick<Handover, 'id' | 'version'>) =>
       ),
     { refresh: [custodyKeys.all, ['jobs']] },
   );
+
+export type Delivery = RecordOf<'delivery'>;
+export const deliveriesQuery = (state?: Delivery['state'], key?: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'deliveries', key ?? state ?? 'all'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/deliveries', { params: { query: { state, limit: 200 } }, signal })),
+    refetchInterval: poll.queue,
+  });
+export const custodyHeldQuery = () =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, 'held'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/custodies', { params: { query: { state: 'held', limit: 200 } }, signal })),
+  });
+/** Verified return packets of a chain: a delivery can only be completed against one. */
+export const returnPacketsQuery = (custody: string) =>
+  queryOptions({
+    queryKey: [...custodyKeys.all, custody, 'returns'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/handovers', { params: { query: { custody, state: 'verified', limit: 50 } }, signal })),
+    retry: false,
+  });
+
+export interface NewDelivery {
+  custody: string;
+  job: string;
+  method: Delivery['method'];
+  location: string;
+  recipient: string;
+  planned: string;
+}
+export const useCreateDelivery = () =>
+  useCommand(
+    (body: NewDelivery, headers) => unwrap(api.POST('/deliveries', { params: { header: headers }, body })),
+    {
+      refresh: [custodyKeys.all],
+    },
+  );
+export const useOutcome = (d: Pick<Delivery, 'id' | 'version'>) =>
+  useCommand(
+    (
+      body: {
+        event: 'reschedule' | 'fail' | 'complete';
+        planned?: string;
+        handover?: string;
+        reason?: string;
+      },
+      headers,
+    ) =>
+      unwrap(
+        api.POST('/deliveries/{id}/outcome', {
+          params: { path: { id: d.id }, header: { ...headers, ...ifMatch(d.version) } },
+          body,
+        }),
+      ),
+    { refresh: [custodyKeys.all, ['jobs']] },
+  );
