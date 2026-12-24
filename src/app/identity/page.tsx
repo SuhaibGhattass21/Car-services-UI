@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { Age, Money, Plate, Ref } from '@/shared/ui/data';
 import { HazardFlag, StatusBadge } from '@/shared/ui/status';
 
+import { RecordDemo } from './record-demo';
 import { QueueDemo } from './queue-demo';
 import { DecisionDemo } from './decision-demo';
 import { FormDemo } from './form-demo';
@@ -103,6 +104,9 @@ export default async function IdentityPage() {
         <Suspense>
           <QueueDemo />
         </Suspense>
+      </Section>
+      <Section title={t('recordTitle')}>
+        <RecordDemo />
       </Section>
       <Section title={t('data')}>
         <div className="flex flex-wrap items-center gap-4">

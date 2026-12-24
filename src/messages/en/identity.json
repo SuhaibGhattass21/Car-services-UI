@@ -105,5 +105,21 @@
     "hazard": "Hazard",
     "age": "Received"
   },
-  "queueTitle": "Queue"
+  "queueTitle": "Queue",
+  "recordDemo": {
+    "primary": "Assign team",
+    "hold": "Put on hold",
+    "cancel": "Cancel job",
+    "facts": "Details",
+    "coordinator": "Coordinator",
+    "amount": "Initial fee",
+    "vehicle": "Vehicle",
+    "who": "Mona Hassan",
+    "system": "System",
+    "history": "History",
+    "e1": "Request received",
+    "e2": "Team assigned",
+    "e3": "Waiting for the owner to approve the tow fee"
+  },
+  "recordTitle": "Record page"
 }

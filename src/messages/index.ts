@@ -6,6 +6,7 @@ import arIdentity from './ar/identity.json';
 import arPage from './ar/page.json';
 import arProblems from './ar/problems.json';
 import arQueue from './ar/queue.json';
+import arRecord from './ar/record.json';
 import arStates from './ar/states.json';
 import enCommon from './en/common.json';
 import enDecision from './en/decision.json';
@@ -14,6 +15,7 @@ import enIdentity from './en/identity.json';
 import enPage from './en/page.json';
 import enProblems from './en/problems.json';
 import enQueue from './en/queue.json';
+import enRecord from './en/record.json';
 import enStates from './en/states.json';
 
 const en = {
@@ -24,6 +26,7 @@ const en = {
   page: enPage,
   problems: enProblems,
   queue: enQueue,
+  record: enRecord,
   states: enStates,
 };
 const ar: typeof en = {
@@ -34,6 +37,7 @@ const ar: typeof en = {
   page: arPage,
   problems: arProblems,
   queue: arQueue,
+  record: arRecord,
   states: arStates,
 };
 

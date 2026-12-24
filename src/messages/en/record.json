@@ -1,0 +1,17 @@
+{
+  "more": "More actions",
+  "tabs": "Sections",
+  "timeline": "History",
+  "stage": {
+    "label": "Job progress",
+    "confirmed": "Confirmed",
+    "active": "In progress",
+    "received": "In our custody",
+    "repair": "In repair",
+    "ready": "Ready",
+    "released": "Released",
+    "closed": "Closed",
+    "terminated": "Terminated",
+    "reopened": "Reopened"
+  }
+}
