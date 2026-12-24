@@ -9,7 +9,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 1.3 Form controls
 - [x] 1.4 Page states
 - [x] 1.5 Decisions
-- [ ] 1.6 Queue
+- [x] 1.6 Queue
 - [ ] 1.7 Record page
 - [ ] 1.8 Evidence
 - [ ] 1.9 Dynamic forms

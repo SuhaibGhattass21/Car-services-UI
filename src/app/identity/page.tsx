@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { machines } from '@/domain/states';
@@ -9,6 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { Age, Money, Plate, Ref } from '@/shared/ui/data';
 import { HazardFlag, StatusBadge } from '@/shared/ui/status';
 
+import { QueueDemo } from './queue-demo';
 import { DecisionDemo } from './decision-demo';
 import { FormDemo } from './form-demo';
 import { StatesDemo } from './states-demo';
@@ -96,6 +98,11 @@ export default async function IdentityPage() {
       </Section>
       <Section title={t('decisionTitle')}>
         <DecisionDemo />
+      </Section>
+      <Section title={t('queueTitle')}>
+        <Suspense>
+          <QueueDemo />
+        </Suspense>
       </Section>
       <Section title={t('data')}>
         <div className="flex flex-wrap items-center gap-4">

@@ -91,5 +91,19 @@
     "drawerBody": "سجل بجانب القائمة.",
     "who": "منى حسن"
   },
-  "decisionTitle": "القرارات"
+  "decisionTitle": "القرارات",
+  "queueDemo": {
+    "state": "الحالة",
+    "states": {
+      "submitted": "تم التقديم",
+      "confirmed": "تم القبول"
+    },
+    "simulate": "محاكاة طلبين جديدين",
+    "table": "الطلبات",
+    "empty": "لا توجد طلبات تطابق هذه التصفية.",
+    "reference": "المرجع",
+    "hazard": "الخطر",
+    "age": "وقت الاستلام"
+  },
+  "queueTitle": "قائمة الطلبات"
 }

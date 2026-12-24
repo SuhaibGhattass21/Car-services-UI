@@ -1,0 +1,10 @@
+{
+  "filters": "Filters",
+  "all": "All",
+  "new": "New",
+  "newRows": "{count, plural, one {# new row} other {# new rows}}",
+  "show": "Show",
+  "next": "Next",
+  "back": "Back",
+  "pager": "Pages"
+}

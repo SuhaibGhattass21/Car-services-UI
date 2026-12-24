@@ -91,5 +91,19 @@
     "drawerBody": "A record beside the list.",
     "who": "Mona Hassan"
   },
-  "decisionTitle": "Decisions"
+  "decisionTitle": "Decisions",
+  "queueDemo": {
+    "state": "State",
+    "states": {
+      "submitted": "Submitted",
+      "confirmed": "Accepted"
+    },
+    "simulate": "Simulate two new requests",
+    "table": "Requests",
+    "empty": "No requests match these filters.",
+    "reference": "Reference",
+    "hazard": "Hazard",
+    "age": "Received"
+  },
+  "queueTitle": "Queue"
 }
