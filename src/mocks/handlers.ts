@@ -3,6 +3,7 @@ import { access } from './access';
 import { catalog } from './catalog';
 import { dispatchMock } from './dispatch';
 import { intake } from './intake';
+import { feesMock } from './fees';
 import { files } from './files';
 import { pickers } from './pickers';
 import { tasksMock } from './tasks';
@@ -20,4 +21,5 @@ export const handlers: RequestHandler[] = [
   ...dispatchMock,
   ...intake,
   ...requestsMock,
+  ...feesMock,
 ];

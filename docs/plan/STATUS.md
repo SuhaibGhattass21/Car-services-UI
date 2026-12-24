@@ -40,7 +40,7 @@ Only `pnpm task done <id>` ticks a task, and only after every check passes. Do n
 - [x] 4.1 Emergency call
 - [x] 4.2 Requests
 - [x] 4.3 Review
-- [ ] 4.4 First charge
+- [x] 4.4 First charge
 - [ ] 4.5 Deposit and confirmation
 - [ ] 4.6 Scheduled requests and visits
 

@@ -9,6 +9,7 @@ import arDecision from './ar/decision.json';
 import arDynamic from './ar/dynamic.json';
 import arDistricts from './ar/districts.json';
 import arEvidence from './ar/evidence.json';
+import arFees from './ar/fees.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
 import arIntake from './ar/intake.json';
@@ -34,6 +35,7 @@ import enDecision from './en/decision.json';
 import enDynamic from './en/dynamic.json';
 import enDistricts from './en/districts.json';
 import enEvidence from './en/evidence.json';
+import enFees from './en/fees.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
 import enIntake from './en/intake.json';
@@ -61,6 +63,7 @@ const en = {
   dynamic: enDynamic,
   districts: enDistricts,
   evidence: enEvidence,
+  fees: enFees,
   form: enForm,
   identity: enIdentity,
   intake: enIntake,
@@ -88,6 +91,7 @@ const ar: typeof en = {
   dynamic: arDynamic,
   districts: arDistricts,
   evidence: arEvidence,
+  fees: arFees,
   form: arForm,
   identity: arIdentity,
   intake: arIntake,

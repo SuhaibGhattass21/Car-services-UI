@@ -27,5 +27,7 @@
   "make": "Make",
   "model": "Model",
   "district": "district",
-  "districts": "districts"
+  "districts": "districts",
+  "policy": "pricing policy",
+  "policies": "pricing policies"
 }

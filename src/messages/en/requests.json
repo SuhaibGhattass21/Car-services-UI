@@ -117,5 +117,6 @@
     "unknown": "Not set",
     "needDistrict": "Choose a district.",
     "needServices": "Choose at least one service."
-  }
+  },
+  "openFees": "Open the first charge"
 }

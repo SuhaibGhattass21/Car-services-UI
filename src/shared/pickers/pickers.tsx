@@ -4,6 +4,7 @@ import { type UseQueryResult, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
+import type { RecordOf } from '@/shared/api/types';
 import type { Page } from '@/shared/api/types';
 import { Loader } from '@/shared/brand/loader';
 import { formatDate } from '@/shared/lib/time';
@@ -13,6 +14,7 @@ import { Ref } from '@/shared/ui/data';
 import {
   customersQuery,
   districtOptionsQuery,
+  policyOptionsQuery,
   lookupQuery,
   partnersQuery,
   staffQuery,
@@ -61,7 +63,7 @@ function IdField({
 }
 
 /** Loads a list, shows it in the combobox, and falls back to the id field on 403. */
-function ListPicker<T>({
+export function ListPicker<T>({
   query,
   options,
   thing,
@@ -292,6 +294,24 @@ export function DistrictPicker(props: Common) {
       thing={t('district')}
       things={t('districts')}
       options={(items) => items.map((d) => ({ value: d.id, label: d.name, hint: d.code }))}
+    />
+  );
+}
+
+/** The approved pricing policy a charge is made under. */
+export function PolicyPicker(props: Common) {
+  const t = useTranslations('pickers');
+  return (
+    <ListPicker
+      {...props}
+      query={useQuery(policyOptionsQuery())}
+      thing={t('policy')}
+      things={t('policies')}
+      options={(items) =>
+        (items as RecordOf<'policy'>[])
+          .filter((p) => p.state === 'approved')
+          .map((p) => ({ value: p.id, label: `${p.family} · ${p.scope}`, hint: `r${p.revision}` }))
+      }
     />
   );
 }

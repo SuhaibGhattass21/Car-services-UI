@@ -62,3 +62,15 @@ export const districtOptionsQuery = () =>
     staleTime: 5 * 60_000,
     retry: false,
   });
+
+/** Approved pricing policies for a new offer. Finance and SA read them; Operations types the policy id. */
+export const policyOptionsQuery = () =>
+  queryOptions({
+    queryKey: ['policies', 'picker'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/policies', { params: { query: { limit: PAGE } }, signal })) as Promise<{
+        items: RecordOf<'policy'>[];
+      }>,
+    staleTime: 60_000,
+    retry: false,
+  });

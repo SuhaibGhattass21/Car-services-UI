@@ -67,6 +67,13 @@ function Waiting({ id, state }: { id: string; state: string }) {
           )}
         </div>
       )}
+      {hasRole(session, 'Ops', 'Finance') && ['review', 'fees', 'held'].includes(state) && (
+        <div>
+          <Button asChild>
+            <Link href={`/requests/${id}/fees` as Route}>{t('openFees')}</Link>
+          </Button>
+        </div>
+      )}
       {open.length > 0 && (
         <div className="grid gap-1">
           <h3 className="text-sm font-semibold">{t('holds')}</h3>

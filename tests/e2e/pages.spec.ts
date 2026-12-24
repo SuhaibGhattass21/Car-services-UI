@@ -17,6 +17,7 @@ const pages: { path: string; as: string[] }[] = [
   { path: '/settings/districts', as: ['SA'] },
   { path: '/requests/emergency', as: ['CS'] },
   { path: '/requests', as: ['Ops'] },
+  { path: '/requests/00000000-0000-4000-8000-000000010002/fees', as: ['Ops'] },
   { path: '/requests/00000000-0000-4000-8000-000000010004', as: ['Ops'] },
   { path: '/settings/access/people', as: ['SA'] },
   { path: '/settings/services/00000000-0000-4000-8000-000000008301', as: ['SA'] },

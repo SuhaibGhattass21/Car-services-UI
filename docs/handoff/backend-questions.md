@@ -245,3 +245,11 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the 422 codes for no district, no local team and not covered, whether `district` can be set by CS from a name (a public districts list), and whether `classify` moves the request state.
 
 **Answer:**
+
+## Q31 First charge: revisions, returning, and the policy Operations needs (task 4.4)
+
+- **Contract today:** `POST /requests/{id}/offers` takes `policy:u`, but `GET /policies` is Finance and SA only. `POST /fee-offers/{id}/review` with `return` "preserves proposed values; revision on edit" without saying what the new state or revision looks like. The offer total `fees` is returned by the server; the portal never adds items up (R-01).
+- **Portal assumption:** after a return the older revision is `rejected` and a newer revision exists with the changed values; the page shows the two side by side (components read through `GET /fee-components?offer=`). Publish is offered only for `approved`. A zero charge (no items, `fees` 0) and a zero deposit are valid.
+- **Please give:** how Operations learns the approved pricing `policy` id (a public read, or a default on the request), what exactly a return creates, and whether `deposit:m` may be zero.
+
+**Answer:**
