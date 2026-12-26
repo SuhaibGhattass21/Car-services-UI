@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Named } from '@/shared/names/named';
 import { LookupPicker, MakeModelPicker } from '@/shared/pickers/pickers';
 import { toE164 } from '@/shared/lib/phone';
 import { useSession } from '@/shared/session';
@@ -13,6 +14,7 @@ import { Checkbox, Select, TextArea, TextInput } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -121,7 +123,7 @@ export function PartnersPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayWrite(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('add')}
@@ -184,8 +186,8 @@ function Compat({ provider, write }: { provider: string; write: boolean }) {
           <ul className="grid gap-1 text-sm">
             {page.items.map((c) => (
               <li key={c.id} className="flex gap-2">
-                <Ref>{c.make.slice(0, 8)}</Ref>
-                {c.model && <Ref>{c.model.slice(0, 8)}</Ref>}
+                <Named id={c.make} />
+                {c.model && <Named id={c.model} />}
                 {c.specification && <span className="text-muted">{c.specification}</span>}
               </li>
             ))}
@@ -236,7 +238,7 @@ function Commercial({ id }: { id: string }) {
               { label: t('terms'), value: c.terms ?? t('none') },
               {
                 label: t('contract'),
-                value: c.contract ? <Ref>{c.contract.slice(0, 8)}</Ref> : t('noContract'),
+                value: c.contract ? <Named id={c.contract} /> : t('noContract'),
               },
             ]}
           />

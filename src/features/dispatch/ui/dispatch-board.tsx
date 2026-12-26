@@ -1,16 +1,21 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useWord } from '@/shared/i18n/word';
+import { Named, Thumb } from '@/shared/names/named';
 import { PartnerPicker, StaffPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
-import { Checkbox, DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
+import { Checkbox, DateTimeInput, Segmented, Select, TextInput } from '@/shared/ui/controls';
 import { Age, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { HazardFlag, ToneBadge } from '@/shared/ui/status';
@@ -22,11 +27,22 @@ import {
   dispatchesQuery,
   districtsQuery,
   eligibleQuery,
+  type DispatchEvent,
+  useMoveDispatch,
   useRecordDelay,
   useSendDispatch,
   waitingJobsQuery,
 } from '../api';
-import { allReady, attemptsOf, boardGroups, readinessItems, skillsOf, statusTone } from '../rules';
+import {
+  allReady,
+  attemptsOf,
+  boardGroups,
+  eventNeedsReason,
+  nextEvents,
+  readinessItems,
+  skillsOf,
+  statusTone,
+} from '../rules';
 
 type EligibleTeam = {
   id: string;
@@ -43,6 +59,9 @@ const attemptTone = {
   cancelled: 'neutral',
 } as const;
 
+/** Attempts that are still happening. The finished ones wait behind one line. */
+const running: Dispatch['state'][] = ['assigned', 'accepted', 'arrived', 'failed'];
+
 function Delay({ job, dispatch, onClose }: { job: string; dispatch?: string; onClose: () => void }) {
   const t = useTranslations('dispatch');
   const toast = useToast();
@@ -55,7 +74,7 @@ function Delay({ job, dispatch, onClose }: { job: string; dispatch?: string; onC
       open
       onOpenChange={(o) => !o && onClose()}
       title={t('delayTitle')}
-      facts={[{ label: t('version'), value: <Ref>{job.slice(0, 8)}</Ref> }]}
+      facts={[{ label: t('version'), value: <Named id={job} /> }]}
       confirm={t('delay')}
       reason={{ label: t('reason'), required: true }}
       command={delay}
@@ -91,6 +110,45 @@ function Delay({ job, dispatch, onClose }: { job: string; dispatch?: string; onC
   );
 }
 
+function Move({ attempt, onClose }: { attempt: Dispatch; onClose: () => void }) {
+  const t = useTranslations('dispatch');
+  const toast = useToast();
+  const move = useMoveDispatch(attempt);
+  const events = nextEvents(attempt.state);
+  const [event, setEvent] = useState<DispatchEvent>(events[0]!);
+  const [captured, setCaptured] = useState<string | null>(() => new Date().toISOString());
+  return (
+    <Decision
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('moveTitle')}
+      facts={[
+        { label: t('team'), value: <Named id={attempt.team} link={false} /> },
+        { label: t('now'), value: t(`states.${attempt.state}`) },
+      ]}
+      confirm={t(`events.${event}`)}
+      danger={eventNeedsReason(event)}
+      reason={{ label: t('reason'), required: eventNeedsReason(event) }}
+      command={move}
+      input={(reason) => ({ event, captured: captured!, ...(reason ? { reason } : {}) })}
+      ready={!!captured}
+      onDone={() => toast(t('moved'))}
+    >
+      <Field label={t('what')} required>
+        <Segmented
+          label={t('what')}
+          value={event}
+          onChange={(e) => setEvent(e as DispatchEvent)}
+          options={events.map((e) => ({ value: e, label: t(`events.${e}`) }))}
+        />
+      </Field>
+      <Field label={t('when')} required>
+        <DateTimeInput value={captured} onChange={setCaptured} />
+      </Field>
+    </Decision>
+  );
+}
+
 function Send({
   job,
   team,
@@ -121,7 +179,7 @@ function Send({
       title={t('sendTitle', { team: team.name })}
       facts={[
         { label: t('district'), value: districtName },
-        { label: t('vehicle'), value: <Ref>{job.vehicle.slice(0, 8)}</Ref> },
+        { label: t('vehicle'), value: <Named id={job.vehicle} /> },
         { label: t('version'), value: job.version },
       ]}
       confirm={t('send')}
@@ -142,7 +200,7 @@ function Send({
       ready={!!eta && !!text.origin.trim() && allReady(ready)}
       onDone={() => toast(t('sent'))}
     >
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('engineer')}>
           <StaffPicker value={crew.engineer} onChange={(engineer) => setCrew({ ...crew, engineer })} />
         </Field>
@@ -153,11 +211,7 @@ function Send({
           <StaffPicker value={crew.driver} onChange={(driver) => setCrew({ ...crew, driver })} />
         </Field>
         <Field label={t('unit')}>
-          <TextInput
-            dir="ltr"
-            value={text.unit}
-            onChange={(e) => setText({ ...text, unit: e.target.value })}
-          />
+          <RecordPicker kind="unit" value={text.unit} onChange={(unit) => setText({ ...text, unit })} />
         </Field>
         <Field label={t('towProvider')}>
           <PartnerPicker value={partner} onChange={setPartner} />
@@ -197,6 +251,7 @@ function Send({
 /** Jobs on the left by district, eligible teams on the right, attempts below. No other district's team is ever offered. */
 export function DispatchBoard() {
   const t = useTranslations('dispatch');
+  const word = useWord();
   const ops = useSession().roles.includes('Ops');
   const jobs = useQuery(waitingJobsQuery());
   const requests = useQuery(confirmedRequestsQuery());
@@ -222,7 +277,7 @@ export function DispatchBoard() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-label={t('waiting')} className="grid content-start gap-4">
           <h2 className="text-xl font-semibold">{t('waiting')}</h2>
@@ -251,9 +306,15 @@ export function DispatchBoard() {
                             j.id === selected ? 'border-brand' : 'border-line',
                           )}
                         >
-                          <span className="flex items-center gap-2 font-semibold">
-                            <Ref>{j.ref}</Ref>
-                            {requestOf.get(j.request)?.hazard && <HazardFlag />}
+                          <Thumb id={j.vehicle} />
+                          <span className="grid min-w-0 flex-1 gap-0.5">
+                            <span className="flex flex-wrap items-center gap-2 font-semibold">
+                              <Ref>{j.ref}</Ref>
+                              {requestOf.get(j.request)?.hazard && <HazardFlag />}
+                            </span>
+                            <span className="truncate text-sm text-muted">
+                              {requestOf.get(j.request)?.address ?? ''}
+                            </span>
                           </span>
                           <Age at={j.created_at} />
                         </button>
@@ -304,7 +365,9 @@ export function DispatchBoard() {
                             <ToneBadge tone={statusTone[c.status]}>{t(`statuses.${c.status}`)}</ToneBadge>
                           </span>
                           <span className="text-sm text-muted">
-                            {skills.length ? t('skills', { skills: skills.join(', ') }) : t('noSkills')}
+                            {skills.length
+                              ? t('skills', { skills: skills.map(word).join(', ') })
+                              : t('noSkills')}
                           </span>
                           <div className="flex flex-wrap items-center gap-2">
                             {ops && (
@@ -350,15 +413,36 @@ export function DispatchBoard() {
 
       <Section title={t('attempts')}>
         <QueryView query={attempts} empty={t('noAttempts')}>
-          {(page) => (
-            <ul className="grid gap-2">
-              {[...page.items]
-                .sort((a, b) => b.assigned.localeCompare(a.assigned))
-                .map((a) => (
-                  <Attempt key={a.id} attempt={a} />
-                ))}
-            </ul>
-          )}
+          {(page) => {
+            const sorted = [...page.items].sort((a, b) => b.assigned.localeCompare(a.assigned));
+            const now = sorted.filter((a) => running.includes(a.state));
+            const before = sorted.filter((a) => !running.includes(a.state));
+            return (
+              <div className="grid gap-4">
+                <ul className="grid gap-2 lg:grid-cols-2">
+                  {now.map((a) => (
+                    <Attempt key={a.id} attempt={a} />
+                  ))}
+                </ul>
+                {before.length > 0 && (
+                  <details className="group">
+                    <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 font-semibold">
+                      <ChevronDown
+                        aria-hidden
+                        className="size-4 transition-transform duration-(--quick) group-open:rotate-180"
+                      />
+                      {t('earlier', { count: before.length })}
+                    </summary>
+                    <ul className="mt-2 grid gap-2 lg:grid-cols-2">
+                      {before.map((a) => (
+                        <Attempt key={a.id} attempt={a} />
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            );
+          }}
         </QueryView>
       </Section>
 
@@ -390,20 +474,34 @@ function NoTeam({ district, onEta, canAct }: { district: string; onEta: () => vo
 
 function Attempt({ attempt }: { attempt: Dispatch }) {
   const t = useTranslations('dispatch');
+  const ops = useSession().roles.includes('Ops');
+  const [moving, setMoving] = useState(false);
   return (
     <li className="grid gap-1 rounded-md border border-line bg-surface p-3">
       <span className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2">
-          <Ref>{attempt.job.slice(0, 8)}</Ref> <Ref>{attempt.team.slice(0, 8)}</Ref>
+        <span className="flex min-w-0 items-center gap-3">
+          <Thumb id={attempt.job} />
+          <span className="grid min-w-0">
+            <Named id={attempt.team} picture={false} />
+            <span className="text-sm text-muted">
+              <Named id={attempt.job} detail picture={false} />
+            </span>
+          </span>
         </span>
         <ToneBadge tone={attemptTone[attempt.state]}>{t(`states.${attempt.state}`)}</ToneBadge>
       </span>
-      <span className="text-sm text-muted">
+      <span className="flex items-center justify-between gap-3 text-sm text-muted">
         <Age at={attempt.assigned} />
+        {ops && nextEvents(attempt.state).length > 0 && (
+          <Button size="sm" onClick={() => setMoving(true)}>
+            {t('move')}
+          </Button>
+        )}
       </span>
       {attempt.state === 'failed' && attempt.reason && (
         <span className="text-sm text-danger-fg">{t('failedReason', { reason: attempt.reason })}</span>
       )}
+      {moving && <Move attempt={attempt} onClose={() => setMoving(false)} />}
     </li>
   );
 }

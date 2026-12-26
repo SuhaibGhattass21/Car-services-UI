@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/button';
 import { Checkbox, Select } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { StatusBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
@@ -58,9 +59,8 @@ export function AttendancePage() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="text-muted">{t('help')}</p>
-      <Field label={t('state')}>
+      <PageTitle>{t('title')}</PageTitle>
+      <Field label={t('state')} filter>
         <Select
           bare
           value={state}
@@ -101,79 +101,82 @@ export function AttendancePage() {
                 <span className="text-sm text-muted">{t('selected', { n: picked.length })}</span>
               </div>
             )}
-            <table className="w-full text-start" aria-label={t('title')}>
-              <thead>
-                <tr className="text-sm text-muted">
-                  <th className="p-2 text-start font-semibold">
-                    <span className="sr-only">{t('select', { name: '' })}</span>
-                  </th>
-                  <th className="p-2 text-start font-semibold">{t('person')}</th>
-                  <th className="p-2 text-start font-semibold">{t('planned')}</th>
-                  <th className="p-2 text-start font-semibold">{t('actual')}</th>
-                  <th className="p-2 text-start font-semibold">{t('diff')}</th>
-                  <th className="p-2 text-start font-semibold" />
-                </tr>
-              </thead>
-              <tbody>
-                {page.items.map((a) => {
-                  const s = shiftOf(a);
-                  return (
-                    <tr key={a.id} className="border-t border-line align-top">
-                      <td className="p-2">
-                        {may && state === 'submitted' && (
-                          <Checkbox
-                            label={t('select', { name: nameOf(a) })}
+            <div className="overflow-x-auto rounded-card border border-line bg-surface p-2 shadow-card">
+              <table className="stack w-full text-start" aria-label={t('title')}>
+                <thead>
+                  <tr className="text-sm text-muted">
+                    <th className="p-2 text-start font-semibold">
+                      <span className="sr-only">{t('select', { name: '' })}</span>
+                    </th>
+                    <th className="p-2 text-start font-semibold">{t('person')}</th>
+                    <th className="p-2 text-start font-semibold">{t('planned')}</th>
+                    <th className="p-2 text-start font-semibold">{t('actual')}</th>
+                    <th className="p-2 text-start font-semibold">{t('diff')}</th>
+                    <th className="p-2 text-start font-semibold" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {page.items.map((a) => {
+                    const s = shiftOf(a);
+                    return (
+                      <tr key={a.id} className="border-t border-line align-top">
+                        <td className="p-2">
+                          {may && state === 'submitted' && (
+                            <Checkbox
+                              hideLabel
+                              label={t('select', { name: nameOf(a) })}
 
-                            checked={picked.includes(a.id)}
-                            onChange={(on) => toggle(a.id, on)}
-                          />
-                        )}
-                      </td>
-                      <th scope="row" className="p-2 text-start font-semibold">
-                        {nameOf(a)}
-                        <span className="block">
-                          <StatusBadge entity="attendance" state={a.state} />
-                        </span>
-                      </th>
-                      <td className="p-2 text-sm">
-                        {s ? (
-                          <>
-                            {formatDateTime(s.starts, locale)}
-                            <br />
-                            {formatDateTime(s.ends, locale)}
-                          </>
-                        ) : (
-                          t('noShift')
-                        )}
-                      </td>
-                      <td className="p-2 text-sm">
-                        {formatDateTime(a.check_in, locale)}
-                        <br />
-                        {a.check_out ? formatDateTime(a.check_out, locale) : t('stillOpen')}
-                      </td>
-                      <td className="p-2 text-sm" dir="ltr">
-                        {s ? (
-                          <>
-                            {t('minutes', { n: minutesBetween(s.starts, a.check_in) })}
-                            <br />
-                            {a.check_out ? t('minutes', { n: minutesBetween(s.ends, a.check_out) }) : '—'}
-                          </>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                      <td className="p-2">
-                        {may && a.state === 'submitted' && (
-                          <Button size="sm" variant="danger" onClick={() => setReturning(a)}>
-                            {t('return')}
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                              checked={picked.includes(a.id)}
+                              onChange={(on) => toggle(a.id, on)}
+                            />
+                          )}
+                        </td>
+                        <th data-label={t('person')} scope="row" className="p-2 text-start font-semibold">
+                          {nameOf(a)}
+                          <span className="block">
+                            <StatusBadge entity="attendance" state={a.state} />
+                          </span>
+                        </th>
+                        <td data-label={t('planned')} className="p-2 text-sm">
+                          {s ? (
+                            <>
+                              {formatDateTime(s.starts, locale)}
+                              <br />
+                              {formatDateTime(s.ends, locale)}
+                            </>
+                          ) : (
+                            t('noShift')
+                          )}
+                        </td>
+                        <td data-label={t('actual')} className="p-2 text-sm">
+                          {formatDateTime(a.check_in, locale)}
+                          <br />
+                          {a.check_out ? formatDateTime(a.check_out, locale) : t('stillOpen')}
+                        </td>
+                        <td data-label={t('diff')} className="p-2 text-sm" dir="ltr">
+                          {s ? (
+                            <>
+                              {t('minutes', { n: minutesBetween(s.starts, a.check_in) })}
+                              <br />
+                              {a.check_out ? t('minutes', { n: minutesBetween(s.ends, a.check_out) }) : '—'}
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                        <td className="p-2">
+                          {may && a.state === 'submitted' && (
+                            <Button size="sm" onClick={() => setReturning(a)}>
+                              {t('return')}
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </QueryView>

@@ -12,6 +12,7 @@
     "settings": "Settings"
   },
   "items": {
+    "home": "Home",
     "work": "My work",
     "team": "Team queue",
     "approvals": "Approvals",
@@ -42,6 +43,7 @@
     "customers": "Customers",
     "vehicles": "Vehicles",
     "support": "Support",
+    "teamAccess": "Team access",
     "people": "Personnel",
     "roster": "Roster",
     "attendance": "Attendance",

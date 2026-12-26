@@ -5,9 +5,12 @@ import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { targetRoute } from '@/domain/targets';
+import { useWord } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
-import { Ref } from '@/shared/ui/data';
+import { Empty } from '@/shared/ui/page-state';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { RouteTabs } from '@/shared/ui/record';
 import { type Approval, approvalsQuery } from '@/shared/approvals/api';
@@ -64,16 +67,17 @@ export function Tabs() {
 
 export function ApprovalsPage() {
   const t = useTranslations('approvals');
+  const word = useWord();
   const me = useSession().actor_id;
   const query = useQuery(approvalsQuery());
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Tabs />
       <QueryView query={query} empty={t('emptyWaiting')}>
         {(page) => {
           const rows = waitingFor(page.items, me);
-          if (!rows.length) return <p className="text-muted">{t('emptyWaiting')}</p>;
+          if (!rows.length) return <Empty>{t('emptyWaiting')}</Empty>;
           return (
             <ul className="grid gap-2">
               {rows.map((r) => {
@@ -81,15 +85,20 @@ export function ApprovalsPage() {
                 return (
                   <li
                     key={r.key}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface p-4"
+                    className="rise flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface p-4 shadow-card"
                   >
-                    <div className="grid gap-1">
-                      <span className="font-semibold">{r.action}</span>
-                      <span className="text-sm text-muted">
-                        <Ref>{`${r.target_type} ${r.target}`}</Ref> · {t('revision', { n: r.revision })} ·{' '}
-                        {t('by')} <Ref>{r.by}</Ref>
-                      </span>
+                    <div className="grid min-w-0 gap-3">
+                      <div className="grid gap-0.5">
+                        <span className="text-lg font-semibold">{word(r.action)}</span>
+                        <span className="text-sm text-muted">
+                          {word(r.target_type)} · {t('revision', { n: r.revision })}
+                        </span>
+                      </div>
+                      <Named id={r.target} detail />
                     </div>
+                    <span className="ms-auto flex items-center gap-2 text-sm text-muted">
+                      {t('by')} <Named id={r.by} className="text-ink" />
+                    </span>
                     {route && (
                       <Button asChild>
                         <Link href={route as Route}>{t('review')}</Link>

@@ -10,8 +10,10 @@ import type { ReactNode } from 'react';
 import { stageOf, type StageInput } from '@/domain/stage';
 import { JobTrack } from '@/shared/brand/job-track';
 import { cn } from '@/shared/lib/cn';
+import { Cover, SubjectName } from '@/shared/names/named';
 import { Button } from './button';
 import { Age, Plate, Ref } from './data';
+import { InSection } from './page-state';
 import { HazardFlag } from './status';
 
 export interface MenuAction {
@@ -27,6 +29,7 @@ export interface MenuAction {
  */
 export function RecordHeader({
   reference,
+  subject,
   status,
   hazard,
   plate,
@@ -37,6 +40,8 @@ export function RecordHeader({
   heading: Heading = 'h1',
 }: {
   reference: string;
+  /** The car, the job or the person this record is about, by id: its photo and its name stand beside the reference. */
+  subject?: string;
   status?: ReactNode;
   hazard?: boolean;
   plate?: string;
@@ -53,10 +58,13 @@ export function RecordHeader({
   return (
     <header className="grid min-w-0 gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="grid min-w-0 gap-2">
-          <Heading className="text-2xl font-bold">
-            <Ref>{reference}</Ref>
+        {subject && <Cover id={subject} />}
+        <div className="grid min-w-0 flex-1 gap-2">
+          <Heading className="text-xl font-bold md:text-2xl">
+            {/* A reference reads left to right. A name in Arabic keeps its own direction. */}
+            {/[\u0600-\u06ff]/.test(reference) ? <bdi>{reference}</bdi> : <Ref>{reference}</Ref>}
           </Heading>
+          {subject && <SubjectName id={subject} besides={reference} />}
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
             {status}
             {hazard && <HazardFlag />}
@@ -64,7 +72,7 @@ export function RecordHeader({
             {at && <Age at={at} />}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 empty:hidden max-md:w-full max-md:justify-end">
           {primary}
           {actions.length > 0 && (
             <DropdownMenu.Root>
@@ -76,7 +84,7 @@ export function RecordHeader({
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
                   align="end"
-                  className="z-50 min-w-48 rounded-md border border-line bg-raised p-1 shadow-float"
+                  className="pop z-50 min-w-48 rounded-md border border-line bg-raised p-1 shadow-float"
                 >
                   {actions.map((a) => (
                     <DropdownMenu.Item
@@ -122,9 +130,9 @@ export function JobStage(input: StageInput) {
 /** Label and value pairs. Values arrive formatted: the page never calculates them. */
 export function Facts({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="sm:grid-cols-2 grid gap-x-6 gap-y-3 lg:grid-cols-3">
+    <dl className="grid gap-x-6 gap-y-3 md:grid-cols-2 lg:grid-cols-3">
       {items.map((f) => (
-        <div key={f.label} className="grid gap-0.5">
+        <div key={f.label} className="grid min-w-0 content-start gap-1">
           <dt className="text-sm text-muted">{f.label}</dt>
           <dd className="font-semibold">{f.value}</dd>
         </div>
@@ -148,7 +156,7 @@ export function Section({
         <h2 className="text-lg font-semibold">{title}</h2>
         {action}
       </div>
-      {children}
+      <InSection value>{children}</InSection>
     </section>
   );
 }

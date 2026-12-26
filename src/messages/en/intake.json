@@ -1,7 +1,6 @@
 {
   "emergency": {
     "title": "Emergency call",
-    "intro": "Fill it in as the caller talks, from the top down.",
     "caller": "Caller",
     "phone": "Phone number",
     "name": "Name",
@@ -19,7 +18,12 @@
     "risk": "Safety questions",
     "riskHelp": "Press Y for yes, N for no, U for unknown, A for not applicable.",
     "progress": "{done} of {total} answered",
-    "answers": { "yes": "Yes", "no": "No", "unknown": "Unknown", "na": "Not applicable" },
+    "answers": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Unknown",
+      "na": "Not applicable"
+    },
     "questions": {
       "starts": "Does the car start?",
       "smoke": "Is there smoke?",
@@ -29,7 +33,12 @@
       "road_hazard": "Is the car a hazard on the road?"
     },
     "preference": "What does the caller prefer?",
-    "preferences": { "onsite": "Repair here", "tow": "Tow", "unknown": "Unknown", "na": "Not applicable" },
+    "preferences": {
+      "onsite": "Repair here",
+      "tow": "Tow",
+      "unknown": "Unknown",
+      "na": "Not applicable"
+    },
     "notes": "Notes",
     "services": "Services needed",
     "servicesEmpty": "No services are available to choose.",

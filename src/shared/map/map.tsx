@@ -1,9 +1,10 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { Boundary } from '@/domain/geo';
+import { alexandria, places } from './alexandria';
 
 export interface MapMark {
   id: string;
@@ -33,9 +34,61 @@ function token(name: string) {
   return colour;
 }
 
+/** Part of one token over another. The map wants plain rgb, so the browser paints one pixel and reads it back. */
+function mix(name: string, percent: number, over: string) {
+  const probe = document.createElement('span');
+  probe.style.color = `color-mix(in srgb, var(${name}) ${percent}%, var(${over}))`;
+  document.body.append(probe);
+  const colour = getComputedStyle(probe).color;
+  probe.remove();
+  const brush = document.createElement('canvas').getContext('2d');
+  if (!brush) return token(over);
+  brush.fillStyle = colour;
+  brush.fillRect(0, 0, 1, 1);
+  const [red, green, blue] = brush.getImageData(0, 0, 1, 1).data;
+  return `rgb(${red},${green},${blue})`;
+}
+
+/** The drawing of Alexandria in the theme's colours. */
+const drawing = () => ({
+  version: 8 as const,
+  sources: Object.fromEntries(
+    Object.entries(alexandria).map(([id, data]) => [id, { type: 'geojson' as const, data: data as never }]),
+  ),
+  layers: [
+    {
+      id: 'sea',
+      type: 'background' as const,
+      paint: { 'background-color': mix('--brand', 16, '--surface') },
+    },
+    {
+      id: 'land',
+      type: 'fill' as const,
+      source: 'land',
+      paint: { 'fill-color': mix('--ink', 3, '--surface') },
+    },
+    {
+      id: 'lake',
+      type: 'fill' as const,
+      source: 'lake',
+      paint: { 'fill-color': mix('--brand', 16, '--surface') },
+    },
+    ...(['small', 'main'] as const).map((id) => ({
+      id,
+      type: 'line' as const,
+      source: id,
+      layout: { 'line-cap': 'round' as const, 'line-join': 'round' as const },
+      paint: {
+        'line-color': mix('--ink', id === 'main' ? 24 : 13, '--surface'),
+        'line-width': id === 'main' ? 3 : 1.5,
+      },
+    })),
+  ],
+});
+
 /**
  * The only map in the portal. maplibre-gl is loaded here, in the browser, when the map is first shown; no other
- * route imports this file. The style comes from NEXT_PUBLIC_MAP_STYLE, otherwise a plain background in the theme's colour.
+ * route imports this file. The style comes from NEXT_PUBLIC_MAP_STYLE, otherwise it is the drawing in `alexandria.ts`.
  * If the browser has no WebGL the map says so and the list beside it still carries every fact.
  */
 export function Map({
@@ -50,6 +103,7 @@ export function Map({
   label: string;
 }) {
   const t = useTranslations('map');
+  const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const shapesRef = useRef(shapes);
   const handle = useRef<{
@@ -80,21 +134,26 @@ export function Map({
     void import('maplibre-gl')
       .then((maplibre) => {
         if (dead || !box.current) return;
-        const style = process.env.NEXT_PUBLIC_MAP_STYLE || {
-          version: 8 as const,
-          sources: {},
-          layers: [
-            { id: 'plain', type: 'background' as const, paint: { 'background-color': token('--sunken') } },
-          ],
-        };
+        // The bundler gives the worker its own address; without it the library looks beside a file that is not there.
+        maplibre.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
+        const own = process.env.NEXT_PUBLIC_MAP_STYLE;
         const map = new maplibre.Map({
           container: box.current,
-          style,
+          style: own || drawing(),
           center: [29.92, 31.2],
           zoom: 9.5,
           attributionControl: false,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
+        if (!own)
+          for (const p of places) {
+            const el = document.createElement('span');
+            el.className = 'map-place';
+            el.setAttribute('aria-hidden', 'true');
+            if (p.water) el.dataset.water = '';
+            el.textContent = locale === 'ar' ? p.ar : p.en;
+            new maplibre.Marker({ element: el }).setLngLat(p.at).addTo(map);
+          }
         const draw = (list: MapShape[]) => {
           for (const kind of ['saved', 'preview'] as const) {
             const features = list
@@ -151,7 +210,7 @@ export function Map({
             }
           >();
           const car =
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-6h9L18 17M7 11l1-3h8l1 3M8 17v2M16 17v2"/><circle cx="8" cy="14" r="0.6"/><circle cx="16" cy="14" r="0.6"/></svg>';
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>';
           const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
           const place = (list: MapMark[]) => {
             const seen = new Set(list.map((m) => m.id));
@@ -230,11 +289,18 @@ export function Map({
       handle.current = null;
       remove();
     };
-  }, []);
+  }, [locale]);
 
   return (
-    <div className="relative h-96 overflow-hidden rounded-card border border-line bg-sunken">
-      <div ref={box} role="group" aria-label={label} className="size-full" />
+    <div className="relative h-96 overflow-hidden rounded-card border border-line bg-sunken shadow-card lg:h-auto lg:min-h-128">
+      <div className="absolute inset-0">
+        <div ref={box} role="group" aria-label={label} className="size-full" />
+      </div>
+      {!process.env.NEXT_PUBLIC_MAP_STYLE && !failed && (
+        <p className="absolute start-2 bottom-2 rounded-sm bg-surface/85 px-2 py-1 text-xs text-muted">
+          {t('drawing')}
+        </p>
+      )}
       {failed && (
         <p role="status" className="absolute inset-0 grid place-items-center p-6 text-center text-muted">
           {t('unavailable')}

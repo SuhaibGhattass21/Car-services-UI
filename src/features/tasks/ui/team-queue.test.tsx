@@ -99,7 +99,7 @@ test('Ops sees the parallel step; the dialog lists what still has to finish firs
   await userEvent.click(screen.getByRole('button', { name: 'Allow in parallel' }));
   expect(await screen.findByText('This cannot go ahead yet')).toBeVisible();
   const items = within(screen.getByRole('dialog')).getAllByRole('listitem');
-  expect(items[0]).toHaveTextContent('Owned by Technical');
+  expect(items[0]).toHaveTextContent('Owned by the technical office');
   expect(items[1]).toHaveTextContent('Owned by Finance');
 });
 

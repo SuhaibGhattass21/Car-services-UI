@@ -5,12 +5,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
 import { formatDate } from '@/shared/lib/time';
+import { Named } from '@/shared/names/named';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { Select } from '@/shared/ui/controls';
 import { Money } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
@@ -68,9 +70,8 @@ export function CashPage() {
   const [acting, setActing] = useState<{ b: CashBatch; which: 'settle' | 'dispute' } | null>(null);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="text-muted">{t('help')}</p>
-      <Field label={t('state')}>
+      <PageTitle>{t('title')}</PageTitle>
+      <Field label={t('state')} filter>
         <Select
           bare
           value={state}
@@ -84,12 +85,12 @@ export function CashPage() {
             {page.items.map((b) => (
               <li key={b.id} className="grid gap-3 rounded-md border border-line bg-surface p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">
-                    {b.agent.slice(0, 8)} · {formatDate(`${b.day}T12:00:00Z`, locale)}
+                  <span className="flex items-center gap-2 font-semibold">
+                    <Named id={b.agent} /> · {formatDate(`${b.day}T12:00:00Z`, locale)}
                   </span>
                   <ToneBadge tone={tone[b.state]}>{t(`states.${b.state}`)}</ToneBadge>
                 </div>
-                <dl className="sm:grid-cols-3 grid gap-2">
+                <dl className="grid gap-2 md:grid-cols-3">
                   <div>
                     <dt className="text-sm text-muted">{t('expected')}</dt>
                     <dd>

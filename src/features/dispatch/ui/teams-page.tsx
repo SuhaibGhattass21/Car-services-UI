@@ -5,15 +5,18 @@ import { Ellipsis } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
+import { useWord, Word } from '@/shared/i18n/word';
 import { activeAt } from '@/shared/lib/period';
+import { Named } from '@/shared/names/named';
 import { DistrictPicker, StaffPicker } from '@/shared/pickers/pickers';
+import { Adding } from '@/shared/ui/adding';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
-import { Age, Ref } from '@/shared/ui/data';
+import { Age } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
-import { Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
 import {
@@ -103,7 +106,7 @@ function Act({ team, kind, onClose }: { team: Team; kind: Kind; onClose: () => v
       ready={!!staff && !!starts}
       onDone={() => toast(t('memberAdded'))}
       blocker={({ code, department }) => (
-        <>{department ? t('conflict', { other: department }) : <Ref>{code}</Ref>}</>
+        <>{department ? t('conflict', { other: department }) : <Word code={code} />}</>
       )}
     >
       <Field label={t('person')} required>
@@ -132,6 +135,7 @@ function TeamCard({
 }) {
   const t = useTranslations('teams');
   const skills = skillsOf(team);
+  const word = useWord();
   return (
     <li className="grid gap-3 rounded-card border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -170,7 +174,7 @@ function TeamCard({
         </DropdownMenu.Root>
       </div>
       <p className="text-sm text-muted">
-        {skills.length ? `${t('skills')}: ${skills.join(', ')}` : t('noSkills')}
+        {skills.length ? `${t('skills')}: ${skills.map(word).join(', ')}` : t('noSkills')}
       </p>
       <div className="grid gap-1">
         <h4 className="text-sm font-semibold">{t('crew')}</h4>
@@ -180,7 +184,7 @@ function TeamCard({
           <ul className="grid gap-1">
             {crew.map((m) => (
               <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <Ref>{m.staff}</Ref>
+                <Named id={m.staff} />
                 <span className="flex items-center gap-2 text-muted">
                   <Age at={m.starts} />
                   {m.ends && <span>{t('until', { time: m.ends.slice(0, 10) })}</span>}
@@ -204,53 +208,62 @@ function NewTeam() {
   const [skills, setSkills] = useState('');
   const [tried, setTried] = useState(false);
   return (
-    <Section title={t('create')}>
-      <div className="sm:grid-cols-3 grid gap-3">
-        <Field
-          label={t('district')}
-          required
-          error={tried && !district ? { message: 'required' } : undefined}
-        >
-          <DistrictPicker value={district} onChange={setDistrict} />
-        </Field>
-        <Field label={t('name')} required error={tried && !name.trim() ? { message: 'required' } : undefined}>
-          <TextInput value={name} onChange={(e) => setName(e.target.value)} />
-        </Field>
-        <Field label={t('skillsInput')}>
-          <TextInput value={skills} onChange={(e) => setSkills(e.target.value)} />
-        </Field>
-      </div>
-      <div>
-        <Button
-          variant="primary"
-          busy={create.isPending}
-          onClick={() => {
-            setTried(true);
-            if (!district || !name.trim()) return;
-            create.mutate(
-              {
-                district,
-                name: name.trim(),
-                skills: skills
-                  .split(',')
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              },
-              {
-                onSuccess: () => {
-                  toast(t('created'));
-                  setName('');
-                  setSkills('');
-                  setTried(false);
-                },
-              },
-            );
-          }}
-        >
-          {t('create')}
-        </Button>
-      </div>
-    </Section>
+    <Adding label={t('create')}>
+      {(close) => (
+        <div className="grid gap-4">
+          <div className="grid gap-3">
+            <Field
+              label={t('district')}
+              required
+              error={tried && !district ? { message: 'required' } : undefined}
+            >
+              <DistrictPicker value={district} onChange={setDistrict} />
+            </Field>
+            <Field
+              label={t('name')}
+              required
+              error={tried && !name.trim() ? { message: 'required' } : undefined}
+            >
+              <TextInput value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field label={t('skillsInput')}>
+              <TextInput value={skills} onChange={(e) => setSkills(e.target.value)} />
+            </Field>
+          </div>
+          <div>
+            <Button
+              variant="primary"
+              busy={create.isPending}
+              onClick={() => {
+                setTried(true);
+                if (!district || !name.trim()) return;
+                create.mutate(
+                  {
+                    district,
+                    name: name.trim(),
+                    skills: skills
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  },
+                  {
+                    onSuccess: () => {
+                      close();
+                      toast(t('created'));
+                      setName('');
+                      setSkills('');
+                      setTried(false);
+                    },
+                  },
+                );
+              }}
+            >
+              {t('create')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </Adding>
   );
 }
 
@@ -263,7 +276,10 @@ export function TeamsPage() {
   const [now] = useState(() => Date.now());
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>{t('title')}</PageTitle>
+        <NewTeam />
+      </div>
       <QueryView query={teams} empty={t('empty')}>
         {(page) => (
           <div className="grid gap-6">
@@ -286,7 +302,6 @@ export function TeamsPage() {
           </div>
         )}
       </QueryView>
-      <NewTeam />
       {dialog && <Act team={dialog.team} kind={dialog.kind} onClose={() => setDialog(null)} />}
     </div>
   );

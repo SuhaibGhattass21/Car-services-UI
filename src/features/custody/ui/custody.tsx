@@ -6,6 +6,8 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 import { LiveDot } from '@/shared/brand/live-dot';
+import { Word } from '@/shared/i18n/word';
+import { Named, useNames } from '@/shared/names/named';
 import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
@@ -13,6 +15,7 @@ import { DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
 import { Age, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -52,7 +55,7 @@ export function CustodyListPage() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Queue
         query={query}
         state={state}
@@ -85,7 +88,7 @@ function Event({ leg, event, onClose }: { leg: Leg; event: LegEvent; onClose: ()
       reason={event === 'cancel' ? { label: t('reason'), required: true } : undefined}
       command={move}
       input={(reason) => (event === 'cancel' ? { event, reason } : { event })}
-      blocker={({ code }) => (code === 'not_authorized' ? t('needsAuthorization') : code)}
+      blocker={({ code }) => (code === 'not_authorized' ? t('needsAuthorization') : <Word code={code} />)}
       onDone={() => toast(t('eventDone'))}
     />
   );
@@ -124,7 +127,7 @@ function Movements({ custody, jobs, roles }: { custody: Custody; jobs: Job[]; ro
                   </p>
                   {l.offer && (
                     <p className="text-sm">
-                      {t('charged')}: <Ref>{l.offer.slice(0, 8)}</Ref>
+                      {t('charged')}: <Named id={l.offer} />
                     </p>
                   )}
                   {may && (
@@ -170,7 +173,7 @@ function Plan({ custody, jobs, onClose }: { custody: Custody; jobs: Job[]; onClo
       open
       onOpenChange={(o) => !o && onClose()}
       title={t('planTitle')}
-      facts={[{ label: t('vehicle'), value: <Ref>{custody.vehicle.slice(0, 8)}</Ref> }]}
+      facts={[{ label: t('vehicle'), value: <Named id={custody.vehicle} /> }]}
       confirm={t('plan')}
       command={plan}
       input={() => ({
@@ -235,7 +238,7 @@ function Holder({ custody, jobs }: { custody: Custody; jobs: Job[] }) {
   const where = useQuery({ ...locationQuery(first), enabled: !!first });
   const r = where.data;
   return (
-    <div className="sm:grid-cols-2 grid gap-4">
+    <div className="grid gap-4 md:grid-cols-2">
       <Section title={t('holder')}>
         <p className="text-sm text-muted">{t('holderHelp')}</p>
         <p className="font-semibold">{t(`states.${custody.state}`)}</p>
@@ -268,12 +271,14 @@ export function CustodyPage({ id }: { id: string }) {
   const custody = useQuery(custodyQuery(id));
   const jobs = useQuery(linkedJobsQuery(id));
   const plates = usePlates();
+  const nameOf = useNames([custody.data?.vehicle]);
   return (
     <QueryView query={custody} empty={t('empty')}>
       {(c) => (
         <div className="grid gap-6">
           <RecordHeader
-            reference={c.id.slice(0, 8)}
+            reference={nameOf(c.vehicle)}
+            subject={c.vehicle}
             status={<StatusBadge entity="custody" state={c.state} />}
             plate={plates.get(c.vehicle)}
             at={c.opened}
@@ -351,7 +356,7 @@ export function JobCustody({ job }: { job: string }) {
                 onOpenChange={setAsking}
                 title={t('openTitle')}
                 facts={[
-                  { label: t('vehicle'), value: <Ref>{j.vehicle.slice(0, 8)}</Ref> },
+                  { label: t('vehicle'), value: <Named id={j.vehicle} /> },
                   { label: 'v', value: j.version },
                 ]}
                 confirm={t('open')}

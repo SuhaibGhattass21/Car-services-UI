@@ -1,17 +1,36 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import {
+  Banknote,
+  Calculator,
+  FileText,
+  Filter,
+  HandCoins,
+  Hourglass,
+  type LucideIcon,
+  ShieldCheck,
+  Star,
+  Timer,
+  TrendingUp,
+  Truck,
+  Undo2,
+  Users,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useWord } from '@/shared/i18n/word';
 import { formatInt, formatMoney } from '@/shared/lib/money';
 import type { Locale } from '@/shared/i18n/config';
+import { formatDate } from '@/shared/lib/time';
 import { ListPicker } from '@/shared/pickers/pickers';
 import { useSession } from '@/shared/session';
-import { BarChartCard } from '@/shared/ui/chart';
+import { BarsPlot } from '@/shared/ui/plots';
 import { DateInput } from '@/shared/ui/controls';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -30,24 +49,52 @@ import {
   visibleReports,
 } from '../rules';
 
+const icons: Record<ReportKey, LucideIcon> = {
+  funnel: Filter,
+  response: Timer,
+  operations: Truck,
+  backlog: Hourglass,
+  quotations: FileText,
+  quality: ShieldCheck,
+  callbacks: Undo2,
+  satisfaction: Star,
+  finance: Banknote,
+  payables: HandCoins,
+  profitability: TrendingUp,
+  workforce: Users,
+  accountant: Calculator,
+};
+
 export function ReportsIndex() {
   const t = useTranslations('reports');
   const roles = useSession().roles;
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="text-muted">{t('help')}</p>
-      <ul className="sm:grid-cols-2 grid gap-3 lg:grid-cols-3">
-        {visibleReports(roles).map((k) => (
-          <li key={k}>
-            <Link
-              href={`/reports/${k}` as Route}
-              className="openable grid min-h-20 content-center gap-1 rounded-card border border-line bg-surface p-4 font-semibold shadow-card"
-            >
-              {t(`names.${k}`)}
-            </Link>
-          </li>
-        ))}
+      <PageTitle>{t('title')}</PageTitle>
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {visibleReports(roles).map((k) => {
+          const Icon = icons[k];
+          return (
+            <li key={k} className="rise">
+              <Link
+                href={`/reports/${k}` as Route}
+                aria-describedby={`report-${k}`}
+                aria-label={t(`names.${k}`)}
+                className="lift flex h-full items-center gap-4 rounded-card border border-line bg-surface p-4 shadow-card"
+              >
+                <span className="grid size-12 shrink-0 place-items-center rounded-md bg-accent-soft text-brand">
+                  <Icon aria-hidden className="size-6" />
+                </span>
+                <span className="grid gap-0.5">
+                  <span className="font-semibold">{t(`names.${k}`)}</span>
+                  <span id={`report-${k}`} className="text-sm text-muted">
+                    {t(`lines.${k}`)}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -68,39 +115,64 @@ const drill: Partial<Record<ReportKey, string>> = {
   response: '/dispatch',
 };
 
-function useFormat(unit: string | undefined) {
+/** A figure with its unit beside it: money, a percentage, minutes or a plain count. */
+function useFormat() {
   const locale = useLocale() as Locale;
-  return (n: number) => (unit === 'egp' ? formatMoney(n, locale) : formatInt(n, locale));
+  const word = useWord();
+  return (n: number, unit: string | undefined) =>
+    unit === 'egp'
+      ? formatMoney(n, locale)
+      : unit === 'percent'
+        ? `${formatInt(n, locale)}%`
+        : unit === 'minutes'
+          ? `${formatInt(n, locale)} ${word('minutes')}`
+          : formatInt(n, locale);
 }
 
+/** Big figures first. Figures of one unit share a chart; two units never share an axis. */
 function Figures({ metrics, label }: { metrics: Metric[]; label: string }) {
+  const word = useWord();
   const t = useTranslations('reports');
-  const unit = metrics[0]?.unit;
-  const format = useFormat(unit);
-  const rows = metrics.flatMap((m) =>
-    noRate(m) || valueOf(m) === null ? [] : [{ name: m.code, value: valueOf(m)! }],
-  );
+  const format = useFormat();
+  const charts = [...new Set(metrics.map((m) => m.unit))]
+    .map((unit) => ({
+      unit,
+      rows: metrics
+        .filter((m) => m.unit === unit)
+        .flatMap((m) =>
+          noRate(m) || valueOf(m) === null ? [] : [{ name: word(m.code), value: valueOf(m)! }],
+        ),
+    }))
+    .filter((c) => c.rows.length > 1);
   return (
-    <div className="grid gap-4">
-      <ul className="sm:grid-cols-2 grid gap-2">
+    <div className="grid gap-6">
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {metrics.map((m) => (
-          <li key={m.code} className="grid gap-1 rounded-md border border-line bg-surface p-3">
-            <span className="text-sm text-muted">{m.code}</span>
+          <li key={m.code} className="grid content-start gap-1 rounded-md border border-line bg-surface p-4">
+            <span className="font-semibold text-muted">{word(m.code)}</span>
             {noRate(m) || valueOf(m) === null ? (
               <span className="font-semibold">{t('noRate')}</span>
             ) : (
-              <span className="text-3xl font-bold" dir="ltr">
-                {format(valueOf(m)!)}
+              <span className="text-2xl font-bold">
+                <bdi>{format(valueOf(m)!, m.unit)}</bdi>
               </span>
             )}
             {m.count != null && m.count > 0 && (
               <span className="text-sm text-muted">{t('records', { n: m.count })}</span>
             )}
-            <span className="text-sm text-muted">{m.unit}</span>
           </li>
         ))}
       </ul>
-      {rows.length > 0 && <BarChartCard rows={rows} label={label} format={format} />}
+      {charts.map((c) => (
+        <BarsPlot
+          key={c.unit}
+          ordered
+          points={c.rows}
+          label={charts.length > 1 ? `${label} · ${word(c.unit)}` : label}
+          series={word(c.unit)}
+          format={(n) => format(n, c.unit)}
+        />
+      ))}
     </div>
   );
 }
@@ -123,9 +195,10 @@ export function ReportPage({ keyName }: { keyName: string }) {
   const open = provisional(w, today);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t(`names.${keyName}`)}</h1>
+      <PageTitle>{t(`names.${keyName}`)}</PageTitle>
+      <p className="text-muted">{t(`lines.${keyName}`)}</p>
       <Section title={t('period')}>
-        <div className="sm:grid-cols-3 grid gap-3">
+        <div className="grid gap-3 md:grid-cols-3">
           <Field label={t('from')}>
             <DateInput value={w.starts} onChange={(d) => d && setW({ ...w, starts: d })} />
           </Field>
@@ -157,7 +230,7 @@ export function ReportPage({ keyName }: { keyName: string }) {
           return (
             <>
               <p className="text-sm text-muted">
-                {t('headline', { unit: metrics[0]?.unit ?? '', from: w.starts, to: w.ends })}
+                {t('headline', { from: formatDate(w.starts, locale), to: formatDate(w.ends, locale) })}
               </p>
               {split.map((g) => (
                 <Section

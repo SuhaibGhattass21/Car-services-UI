@@ -5,10 +5,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/shared/i18n/config';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { Word } from '@/shared/i18n/word';
 import { formatInt } from '@/shared/lib/money';
+import { Named } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, DecimalInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
-import { Age, Ref } from '@/shared/ui/data';
+import { Age } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
 import { QueryView } from '@/shared/ui/query-view';
@@ -76,7 +79,7 @@ function Entry({ work }: { work: string }) {
         <Field label={t('tests')} required>
           <TextArea value={v.tests} onChange={(e) => setV({ ...v, tests: e.target.value })} />
         </Field>
-        <div className="sm:grid-cols-2 grid gap-3">
+        <div className="grid gap-3 md:grid-cols-2">
           <Field label={t('result')} required>
             <Select
               bare
@@ -128,7 +131,7 @@ function Use({ work, onClose }: { work: string; onClose: () => void }) {
       open
       onOpenChange={(o) => !o && onClose()}
       title={t('useTitle')}
-      facts={[{ label: t('order'), value: <Ref>{work.slice(0, 8)}</Ref> }]}
+      facts={[{ label: t('order'), value: <Named id={work} /> }]}
       confirm={t('use')}
       command={consume}
       input={() => ({
@@ -139,13 +142,13 @@ function Use({ work, onClose }: { work: string; onClose: () => void }) {
         ...(uuid.test(v.movement.trim()) ? { movement: v.movement.trim() } : {}),
       })}
       ready={!!v.description.trim() && !!v.unit.trim() && n > 0}
-      blocker={({ code }) => (code === 'over_issued' ? t('overIssued') : code)}
+      blocker={({ code }) => (code === 'over_issued' ? t('overIssued') : <Word code={code} />)}
       onDone={() => toast(t('usedDone'))}
     >
       <Field label={t('description')} required>
         <TextInput value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('qty')} required>
           <DecimalInput value={qty} onChange={setQty} />
         </Field>
@@ -154,11 +157,11 @@ function Use({ work, onClose }: { work: string; onClose: () => void }) {
         </Field>
       </div>
       <Field label={t('movement')} hint={t('movementHelp')}>
-        <TextInput dir="ltr" value={v.movement} onChange={(e) => setV({ ...v, movement: e.target.value })} />
+        <RecordPicker kind="movement" value={v.movement} onChange={(movement) => setV({ ...v, movement })} />
       </Field>
       <Field label={t('line')} hint={t('lineHelp')}>
         <div className="flex gap-2">
-          <TextInput dir="ltr" value={v.line} onChange={(e) => setV({ ...v, line: e.target.value })} />
+          <RecordPicker kind="line" value={v.line} onChange={(line) => setV({ ...v, line })} />
           <Button
             type="button"
             disabled={!uuid.test(v.line.trim())}
@@ -195,6 +198,7 @@ export function RepairLogPage({ work }: { work: string }) {
         <div className="grid gap-6">
           <RecordHeader
             reference={w.ref}
+            subject={w.job}
             status={<StatusBadge entity="work_order" state={w.state} />}
             at={w.updated_at}
           />

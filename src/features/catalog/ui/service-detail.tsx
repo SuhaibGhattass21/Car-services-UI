@@ -5,6 +5,7 @@ import { Check, Circle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { Named } from '@/shared/names/named';
 import { LookupPicker, MakeModelPicker } from '@/shared/pickers/pickers';
 import { Button } from '@/shared/ui/button';
 import { DecimalInput } from '@/shared/ui/controls';
@@ -12,6 +13,7 @@ import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
+import { ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
 import {
   type Service,
@@ -86,8 +88,13 @@ export function ServiceDetail({ id }: { id: string }) {
         return (
           <div className="grid gap-6">
             <RecordHeader
-              reference={s.code}
-              status={<span className="font-semibold">{locale === 'ar' ? s.name_ar : s.name_en}</span>}
+              reference={locale === 'ar' ? s.name_ar : s.name_en}
+              subject={s.id}
+              status={
+                <ToneBadge tone={s.active ? 'success' : 'neutral'}>
+                  {s.active ? t('active') : t('inactive')}
+                </ToneBadge>
+              }
               at={s.updated_at}
               primary={
                 !s.active ? (
@@ -120,12 +127,11 @@ export function ServiceDetail({ id }: { id: string }) {
                 {(page) => (
                   <ul className="grid gap-1">
                     {page.items.map((e) => (
-                      <li
-                        key={e.id}
-                        className="rounded-md border border-line bg-surface px-4 py-2 text-sm"
-                        dir="ltr"
-                      >
-                        {`${e.make}${e.model ? ` / ${e.model}` : ` / ${t('anyModel')}`} · ${e.from_year || e.to_year ? t('years', { from: e.from_year ?? '…', to: e.to_year ?? '…' }) : t('anyYear')}`}
+                      <li key={e.id} className="rounded-md border border-line bg-surface px-4 py-2 text-sm">
+                        <Named id={e.make} /> · {e.model ? <Named id={e.model} /> : t('anyModel')} ·{' '}
+                        {e.from_year || e.to_year
+                          ? t('years', { from: e.from_year ?? '…', to: e.to_year ?? '…' })
+                          : t('anyYear')}
                       </li>
                     ))}
                   </ul>
@@ -139,12 +145,8 @@ export function ServiceDetail({ id }: { id: string }) {
                 {(page) => (
                   <ul className="grid gap-1">
                     {page.items.map((b) => (
-                      <li
-                        key={b.id}
-                        className="rounded-md border border-line bg-surface px-4 py-2 text-sm"
-                        dir="ltr"
-                      >
-                        {b.bundle}
+                      <li key={b.id} className="rounded-md border border-line bg-surface px-4 py-2 text-sm">
+                        <Named id={b.bundle} />
                       </li>
                     ))}
                   </ul>
@@ -181,7 +183,7 @@ function AddEligibility({ service }: { service: string }) {
     <div className="grid gap-3 border-t border-line pt-4">
       <h3 className="font-semibold">{t('addElig')}</h3>
       <MakeModelPicker value={v} onChange={setV} />
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('from')}>
           <DecimalInput value={from} onChange={setFrom} />
         </Field>

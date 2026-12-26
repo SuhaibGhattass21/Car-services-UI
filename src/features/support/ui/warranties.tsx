@@ -8,13 +8,15 @@ import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
 import type { Locale } from '@/shared/i18n/config';
 import { formatDate } from '@/shared/lib/time';
+import { Named, useNames } from '@/shared/names/named';
 import { PartnerPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
-import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -95,7 +97,7 @@ function Record({ onClose }: { onClose: () => void }) {
       onDone={() => toast(t('recorded'))}
     >
       <Field label={t('line')} required>
-        <TextInput dir="ltr" value={v.line} onChange={(e) => setV({ ...v, line: e.target.value })} />
+        <RecordPicker kind="line" value={v.line} onChange={(line) => setV({ ...v, line })} />
       </Field>
       <Field label={t('provider')} required>
         <PartnerPicker value={provider} onChange={setProvider} />
@@ -106,7 +108,7 @@ function Record({ onClose }: { onClose: () => void }) {
       <Field label={t('startEvent')} required>
         <TextInput value={v.startEvent} onChange={(e) => setV({ ...v, startEvent: e.target.value })} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('starts')}>
           <DateTimeInput value={starts} onChange={setStarts} />
         </Field>
@@ -140,7 +142,7 @@ export function WarrantiesPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayRecordWarranty(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('record')}
@@ -154,7 +156,7 @@ export function WarrantiesPage() {
             {page.items.map((w) => (
               <li key={w.id} className="grid gap-2 rounded-md border border-line bg-surface p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Ref>{w.id.slice(0, 8)}</Ref>
+                  <Named id={w.id} />
                   <Button size="sm" onClick={() => setOpen(open === w.id ? null : w.id)}>
                     {t('verbatim')}
                   </Button>
@@ -181,6 +183,7 @@ function Open({ onClose }: { onClose: () => void }) {
   const warranties = useQuery(warrantiesQuery());
   const [support, setSupport] = useState('');
   const [coverage, setCoverage] = useState('');
+  const nameOf = useNames((warranties.data?.items ?? []).map((w) => w.line));
   const [issue, setIssue] = useState('');
   return (
     <Decision
@@ -209,7 +212,7 @@ function Open({ onClose }: { onClose: () => void }) {
           value={coverage}
           onChange={setCoverage}
           placeholder={t('noCoverage')}
-          options={(warranties.data?.items ?? []).map((w) => ({ value: w.id, label: w.id.slice(0, 8) }))}
+          options={(warranties.data?.items ?? []).map((w) => ({ value: w.id, label: nameOf(w.line) }))}
         />
       </Field>
       <Field label={t('issue')} required>
@@ -242,7 +245,7 @@ export function ClaimsPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayOpenClaim(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('open')}
@@ -282,12 +285,13 @@ function ClaimView({ c }: { c: Claim }) {
   const [acting, setActing] = useState<'review' | 'decide' | null>(null);
   const [eligibility, setEligibility] = useState(c.eligibility ?? '');
   const [d, setD] = useState({ decision: 'accept' as 'accept' | 'reject', resolution: '', job: '' });
+  const nameOf = useNames([c.support]);
   const step = claimStep(c);
   const may = mayDecideClaim(roles);
   return (
     <div className="grid gap-6">
       <RecordHeader
-        reference={c.id.slice(0, 8)}
+        reference={nameOf(c.support)}
         status={
           <ToneBadge
             tone={c.decision === 'accepted' ? 'success' : c.decision === 'rejected' ? 'danger' : 'waiting'}
@@ -317,7 +321,7 @@ function ClaimView({ c }: { c: Claim }) {
             items={[
               ...(c.eligibility ? [{ label: t('eligibility'), value: c.eligibility }] : []),
               ...(c.resolution ? [{ label: t('resolution'), value: c.resolution }] : []),
-              ...(c.reviewer ? [{ label: t('reviewer'), value: <Ref>{c.reviewer.slice(0, 8)}</Ref> }] : []),
+              ...(c.reviewer ? [{ label: t('reviewer'), value: <Named id={c.reviewer} /> }] : []),
             ]}
           />
         </Section>
@@ -328,7 +332,7 @@ function ClaimView({ c }: { c: Claim }) {
           onOpenChange={(o) => !o && setActing(null)}
           title={t('reviewTitle')}
           facts={[
-            { label: t('ref'), value: <Ref>{c.id.slice(0, 8)}</Ref> },
+            { label: t('ref'), value: <Named id={c.id} /> },
             { label: 'v', value: c.version },
           ]}
           confirm={t('review')}
@@ -349,7 +353,7 @@ function ClaimView({ c }: { c: Claim }) {
           onOpenChange={(o) => !o && setActing(null)}
           title={t('decideTitle')}
           facts={[
-            { label: t('ref'), value: <Ref>{c.id.slice(0, 8)}</Ref> },
+            { label: t('ref'), value: <Named id={c.id} /> },
             { label: 'v', value: c.version },
           ]}
           confirm={t(d.decision)}
@@ -379,7 +383,7 @@ function ClaimView({ c }: { c: Claim }) {
             <TextArea value={d.resolution} onChange={(e) => setD({ ...d, resolution: e.target.value })} />
           </Field>
           <Field label={t('correctiveJob')}>
-            <TextInput dir="ltr" value={d.job} onChange={(e) => setD({ ...d, job: e.target.value })} />
+            <RecordPicker kind="job" value={d.job} onChange={(job) => setD({ ...d, job })} />
           </Field>
         </Decision>
       )}

@@ -21,10 +21,9 @@
   "target": "Work on",
   "openRecord": "Open the record",
   "plain": "This kind of task has no page of its own yet. Do the work from the related record.",
-  "submit": "Submit",
-  "submitted": "Task submitted",
-  "needsResult": "Finish the work on this page first. Submit needs the result you created.",
-  "working": "You are working on this task",
+  "submit": "Hand in the work",
+  "submitted": "Work handed in",
+  "working": "You are working on this",
   "owner": "Taken by",
   "team": {
     "title": "Team queue",
@@ -59,5 +58,8 @@
     "system": "System",
     "from": "{from} → {to}",
     "start": "Created"
-  }
+  },
+  "submitTitle": "Hand in this work?",
+  "submitHelp": "The head of your department checks it. It comes back to you, with the reason, if something is missing.",
+  "again": "Work on it again"
 }

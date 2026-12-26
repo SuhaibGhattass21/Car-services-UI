@@ -1,18 +1,21 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
-import { useState, useSyncExternalStore } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { lookupQuery } from '@/shared/pickers/api';
 import { MakeModelPicker } from '@/shared/pickers/pickers';
 import { Button } from '@/shared/ui/button';
-import { Checkbox, DecimalInput, PhoneInput, Segmented, TextArea, TextInput } from '@/shared/ui/controls';
+import { DecimalInput, PhoneInput, Segmented, TextArea, TextInput } from '@/shared/ui/controls';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
+import { useUnsavedGuard } from '@/shared/ui/unsaved';
 import { useRecordEmergency, useVerifyContact } from '../api';
 import { type Answer, type RiskKey, answeredCount, hasPlace, riskQuestions } from '../rules';
 import { FourWay } from './four-way';
+import { ServiceTiles } from './service-tiles';
 
 const prefs = ['onsite', 'tow', 'unknown', 'na'] as const;
 type Pref = (typeof prefs)[number];
@@ -43,14 +46,16 @@ const draftStore = {
 const fromHistory = (): Draft =>
   (typeof history !== 'undefined' && (history.state as { emergency?: Draft } | null)?.emergency) || empty;
 
-/** Forget the kept draft (after a save, and in tests). */
+/**
+ * Forget the kept answers when the form closes: the next caller starts clean. The address keeps them for a reload and
+ * for the Back button, because they stay in that entry of the history.
+ */
 export const resetEmergencyDraft = () => {
   current = null;
 };
 
 export function EmergencyForm() {
   const t = useTranslations('intake.emergency');
-  const locale = useLocale();
   const toast = useToast();
   const record = useRecordEmergency();
   const services = useQuery(lookupQuery('service')).data?.items ?? [];
@@ -70,6 +75,8 @@ export function EmergencyForm() {
   const [requestId, setRequestId] = useState<string | null>(null);
 
   const keep = draftStore.set;
+  useEffect(() => resetEmergencyDraft, []);
+  useUnsavedGuard(!requestId && !!(phone || name || plate || notes || place.address));
 
   const placeOk = hasPlace(place);
   const risk = draft.risk;
@@ -114,7 +121,7 @@ export function EmergencyForm() {
         onSuccess: (r) => {
           toast(t('saved'));
           setRequestId(r.id);
-          current = null;
+          resetEmergencyDraft();
           history.replaceState({ ...(history.state ?? {}), emergency: null }, '');
         },
       },
@@ -133,8 +140,7 @@ export function EmergencyForm() {
       className="grid max-w-4xl gap-6"
     >
       <header className="grid gap-1">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
-        <p className="text-muted">{t('intro')}</p>
+        <PageTitle>{t('title')}</PageTitle>
       </header>
       {tried && !complete && (
         <p role="alert" className="rounded-md bg-danger-bg p-3 text-sm text-danger-fg">
@@ -143,7 +149,7 @@ export function EmergencyForm() {
       )}
 
       <Section title={t('caller')}>
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label={t('phone')} required error={miss(!!phone)}>
             <PhoneInput value={phone} onChange={setPhone} />
           </Field>
@@ -155,7 +161,7 @@ export function EmergencyForm() {
 
       <Section title={t('vehicle')}>
         <MakeModelPicker value={vehicle} onChange={setVehicle} />
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label={t('year')} required error={miss(/^\d{4}$/.test(year))}>
             <DecimalInput value={year} onChange={setYear} />
           </Field>
@@ -174,7 +180,7 @@ export function EmergencyForm() {
             autoComplete="off"
           />
         </Field>
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label={t('lat')}>
             <DecimalInput value={place.lat} onChange={(lat) => setPlace({ ...place, lat })} />
           </Field>
@@ -193,22 +199,13 @@ export function EmergencyForm() {
         <Field label={t('issue')} required error={miss(!!draft.issue.trim())}>
           <TextArea value={draft.issue} onChange={(e) => keep({ ...draft, issue: e.target.value })} />
         </Field>
-        <fieldset className="grid gap-1">
-          <legend className="text-sm font-semibold">{t('services')}</legend>
-          {services.length === 0 && <p className="text-sm text-muted">{t('servicesEmpty')}</p>}
-          {services.map((s) => (
-            <Checkbox
-              key={s.id}
-              label={locale === 'ar' ? s.label_ar : s.label_en}
-              checked={draft.services.includes(s.id)}
-              onChange={(on) =>
-                keep({
-                  ...draft,
-                  services: on ? [...draft.services, s.id] : draft.services.filter((x) => x !== s.id),
-                })
-              }
-            />
-          ))}
+        <fieldset className="grid gap-2">
+          <legend className="pb-2 text-sm font-semibold">{t('services')}</legend>
+          <ServiceTiles
+            services={services}
+            picked={draft.services}
+            onChange={(picked) => keep({ ...draft, services: picked })}
+          />
           {tried && draft.services.length === 0 && (
             <p className="text-sm text-danger-fg">{t('servicesEmpty')}</p>
           )}
@@ -228,7 +225,7 @@ export function EmergencyForm() {
             <span>{t('progress', { done: answeredCount(risk), total: riskQuestions.length })}</span>
           </label>
         </div>
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           {riskQuestions.map((q) => (
             <FourWay
               key={q}
@@ -277,7 +274,7 @@ function Verify({ request, onAnother }: { request: string; onAnother: () => void
   const [tried, setTried] = useState(false);
   return (
     <div className="grid max-w-2xl gap-5">
-      <h1 className="text-3xl font-bold">{done ? t('verified') : t('verifyTitle')}</h1>
+      <PageTitle>{done ? t('verified') : t('verifyTitle')}</PageTitle>
       {done ? (
         <div>
           <Button variant="primary" onClick={onAnother}>

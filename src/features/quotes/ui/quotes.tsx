@@ -3,12 +3,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useWord } from '@/shared/i18n/word';
+import { About, Named } from '@/shared/names/named';
 import { PolicyPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, DecimalInput, MoneyInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
 import { Age, Money, Ref } from '@/shared/ui/data';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -24,9 +28,11 @@ import {
   sourcingQuery,
   useCreateQuote,
   useSendInputs,
+  laborQuery,
 } from '../api';
 import { type LineDraft, hasServerTotals, lineComplete, mayReadFull } from '../rules';
 import { Decision } from '@/shared/ui/decision';
+import { useUnsavedGuard } from '@/shared/ui/unsaved';
 import { workOrdersForJob } from './work-orders-for-job';
 import { Discount, Revisions } from './revisions';
 
@@ -44,6 +50,7 @@ const kinds = ['repair', 'roadside', 'diagnostic', 'addon', 'transport', 'substi
 const lineKinds = ['labor', 'part', 'transport', 'service', 'fee'] as const;
 
 export function QuotesPage() {
+  const word = useWord();
   const t = useTranslations('quotes');
   const s = useTranslations('states.any');
   const state = useQueueState([
@@ -54,6 +61,7 @@ export function QuotesPage() {
   );
   const columns: Column<Quotation>[] = [
     { id: 'ref', header: t('reference'), cell: (q) => <Ref>{q.ref}</Ref> },
+    { id: 'car', header: word('vehicle'), cell: (q) => <About id={q.job} /> },
     { id: 'state', header: t('state'), cell: (q) => <StatusBadge entity="quotation" state={q.state} /> },
     {
       id: 'rev',
@@ -70,7 +78,7 @@ export function QuotesPage() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Queue
         query={query}
         state={state}
@@ -102,7 +110,7 @@ function InternalPanel({ q, id }: { q: Quotation; id: string }) {
       />
       <QueryView query={lines} empty={t('noLines')}>
         {(page) => (
-          <table className="w-full text-start text-sm" aria-label={t('internal')}>
+          <table className="stack w-full text-start text-sm" aria-label={t('internal')}>
             <thead>
               <tr className="text-muted">
                 <th className="text-start font-semibold">{t('description')}</th>
@@ -114,10 +122,10 @@ function InternalPanel({ q, id }: { q: Quotation; id: string }) {
               {page.items.map((l) => (
                 <tr key={l.id} className="border-t border-line">
                   <td className="py-1">{l.description}</td>
-                  <td>
+                  <td data-label={t('lineCost')}>
                     <Money minor={l.cost} />
                   </td>
-                  <td>
+                  <td data-label={t('lineFee')}>
                     <Money minor={l.fee} />
                   </td>
                 </tr>
@@ -149,6 +157,7 @@ export function QuotePage({ id }: { id: string }) {
         <div className="grid gap-6">
           <RecordHeader
             reference={q.ref}
+            subject={q.job}
             status={
               <>
                 <StatusBadge entity="quotation" state={q.state} />
@@ -178,7 +187,7 @@ export function QuotePage({ id }: { id: string }) {
           <Section title={t('lines')}>
             <QueryView query={lines} empty={t('noLines')}>
               {(page) => (
-                <table className="w-full text-start" aria-label={t('lines')}>
+                <table className="stack w-full text-start" aria-label={t('lines')}>
                   <thead>
                     <tr className="text-sm text-muted">
                       <th className="p-2 text-start font-semibold">{t('description')}</th>
@@ -192,14 +201,14 @@ export function QuotePage({ id }: { id: string }) {
                     {page.items.map((l) => (
                       <tr key={l.id} className="border-t border-line">
                         <td className="p-2">{l.description}</td>
-                        <td className="p-2">{`${l.qty} ${l.unit}`}</td>
-                        <td className="p-2">
+                        <td data-label={t('qty')} className="p-2">{`${l.qty} ${l.unit}`}</td>
+                        <td data-label={t('selling')} className="p-2">
                           <Money minor={l.selling} />
                         </td>
-                        <td className="p-2">
+                        <td data-label={t('discount')} className="p-2">
                           <Money minor={l.discount} />
                         </td>
-                        <td className="p-2 font-semibold">
+                        <td data-label={t('lineTotal')} className="p-2 font-semibold">
                           <Money minor={l.total} />
                         </td>
                       </tr>
@@ -225,10 +234,11 @@ function Inputs({ job }: { job: string }) {
   const [work, setWork] = useState('');
   const [diagnosis, setDiagnosis] = useState('');
   const [offers, setOffers] = useState<string[]>([]);
+  const labor = useQuery({ ...laborQuery(diagnosis), enabled: /^[0-9a-f-]{36}$/.test(diagnosis) });
   return (
     <Section title={t('sendInputs')}>
       <p className="text-sm text-muted">{t('sendHelp')}</p>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('work')} required>
           <Select
             value={work}
@@ -237,8 +247,13 @@ function Inputs({ job }: { job: string }) {
           />
         </Field>
         <Field label={t('diagnosis')}>
-          <TextInput dir="ltr" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} />
+          <RecordPicker kind="diagnosis" value={diagnosis} onChange={setDiagnosis} />
         </Field>
+        {labor.data && (
+          <p className="text-sm text-muted md:col-start-2">
+            {t('laborKnown')}: <Money minor={labor.data.labor} className="font-semibold text-ink" />
+          </p>
+        )}
       </div>
       {sourcing.data && sourcing.data.items.length > 0 && (
         <fieldset className="grid gap-1">
@@ -252,7 +267,7 @@ function Inputs({ job }: { job: string }) {
                   setOffers(e.target.checked ? [...offers, o.id] : offers.filter((x) => x !== o.id))
                 }
               />
-              <Ref>{o.id.slice(0, 8)}</Ref> <Money minor={o.cost} /> · {t('available', { n: o.available })}
+              <Named id={o.id} /> <Money minor={o.cost} /> · {t('available', { n: o.available })}
             </label>
           ))}
         </fieldset>
@@ -320,6 +335,7 @@ function Compose({ job }: { job: string }) {
     !!expires &&
     deposit !== null;
   const [open, setOpen] = useState(false);
+  useUnsavedGuard(!!terms || lines.some((l) => !!l.description || l.cost !== null || l.selling !== null));
   return (
     <div className="grid gap-6">
       <Section title={t('inputs')}>
@@ -337,7 +353,7 @@ function Compose({ job }: { job: string }) {
                         key={e.id}
                         className="flex justify-between rounded-md border border-line bg-surface px-3 py-2 text-sm"
                       >
-                        <Ref>{e.work.slice(0, 8)}</Ref>
+                        <Named id={e.work} />
                         <span>
                           {t('labor')}: <Money minor={e.labor} />
                         </span>
@@ -361,7 +377,7 @@ function Compose({ job }: { job: string }) {
                         key={o.id}
                         className="flex justify-between rounded-md border border-line bg-surface px-3 py-2 text-sm"
                       >
-                        <Ref>{o.part.slice(0, 8)}</Ref>
+                        <Named id={o.part} />
                         <Money minor={o.cost} />
                       </li>
                     ))}
@@ -374,7 +390,7 @@ function Compose({ job }: { job: string }) {
       </Section>
       <Section title={t('newQuote')}>
         <p className="text-sm text-muted">{t('quoteHelp')}</p>
-        <div className="sm:grid-cols-2 grid gap-3">
+        <div className="grid gap-3 md:grid-cols-2">
           <Field label={t('kind')} required>
             <Select
               bare
@@ -410,7 +426,7 @@ function Compose({ job }: { job: string }) {
         </Field>
         <div className="grid gap-4">
           {lines.map((l, i) => (
-            <fieldset key={i} className="sm:grid-cols-3 grid gap-3 rounded-md border border-line p-3">
+            <fieldset key={i} className="grid gap-3 rounded-md border border-line p-3 md:grid-cols-3">
               <legend className="px-1 text-sm font-semibold">{`${t('lines')} ${i + 1}`}</legend>
               <Field label={`${t('workPicker')} ${i + 1}`} required>
                 <Select
@@ -457,7 +473,7 @@ function Compose({ job }: { job: string }) {
               <Field label={`${t('warranty')} ${i + 1}`}>
                 <TextInput value={l.warranty} onChange={(e) => set(i, { warranty: e.target.value })} />
               </Field>
-              <div className="sm:col-span-3">
+              <div className="md:col-span-3">
                 <Button size="sm" variant="quiet" onClick={() => setLines(lines.filter((_, j) => j !== i))}>
                   {t('removeLine', { n: i + 1 })}
                 </Button>
@@ -519,7 +535,12 @@ function Compose({ job }: { job: string }) {
               ...(l.warranty.trim() ? { warranty: l.warranty.trim() } : {}),
             })),
           })}
-          onDone={() => toast(t('saved'))}
+          onDone={() => {
+            toast(t('saved'));
+            setLines([blank()]);
+            setTerms('');
+            setTried(false);
+          }}
         >
           <p className="text-sm text-muted">{t('quoteHelp')}</p>
         </Decision>

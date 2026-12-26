@@ -96,7 +96,7 @@ test('a cashier records cash only and never reads the payment list', async () =>
   await screen.findByText('Cashiers record cash payments only.');
   expect(screen.queryByLabelText(/^Method/)).toBeNull();
   expect(screen.queryByLabelText(/Transaction reference/)).toBeNull();
-  await userEvent.type(screen.getByLabelText(/Request id/), '00000000-0000-4000-8000-000000010004');
+  await userEvent.type(screen.getByLabelText(/^Request/), '00000000-0000-4000-8000-000000010004');
   await userEvent.type(screen.getByLabelText(/^Amount/), '250');
   await userEvent.type(screen.getByLabelText(/Paid by/), 'Karim Adel');
   await userEvent.type(screen.getByLabelText(/^Received/), '2026-12-20T10:00');
@@ -113,7 +113,7 @@ test('a cashier records cash only and never reads the payment list', async () =>
 test('InstaPay needs a reference and a proof before it is sent', async () => {
   app(['Finance']);
   await userEvent.selectOptions(await screen.findByLabelText(/^Method/), 'instapay');
-  await userEvent.type(screen.getByLabelText(/Request id/), 'r');
+  await userEvent.type(screen.getByLabelText(/^Request/), 'r');
   await userEvent.type(screen.getByLabelText(/^Amount/), '100');
   await userEvent.type(screen.getByLabelText(/Paid by/), 'X');
   await userEvent.type(screen.getByLabelText(/^Received/), '2026-12-20T10:00');

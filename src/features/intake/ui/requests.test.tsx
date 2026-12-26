@@ -51,7 +51,7 @@ test('who owns the step is named', async () => {
 
 test('Operations sees the blockers with their department, and the open hold', async () => {
   app(<RequestPage id={requestIds.held} />, ['Ops']);
-  expect(await screen.findByText('deposit_unverified')).toBeVisible();
+  expect(await screen.findByText('The deposit is not confirmed yet')).toBeVisible();
   expect(screen.getByText(/Owned by Finance/)).toBeVisible();
   expect(await screen.findByText('Deposit not verified')).toBeVisible();
   expect(screen.getByText('Next: Verify the transfer')).toBeVisible();

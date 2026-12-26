@@ -4,9 +4,10 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
 import type { Locale } from '@/shared/i18n/config';
+import { useWord } from '@/shared/i18n/word';
 import { formatDateTime } from '@/shared/lib/time';
 import { Button } from '@/shared/ui/button';
-import { Checkbox, DateTimeInput, TextArea, TextInput } from '@/shared/ui/controls';
+import { Checkbox, Combobox, DateTimeInput, TextArea } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
@@ -45,7 +46,20 @@ function Card({
 }
 
 /** A message in both languages, previewed as the customer will read it, then published on purpose. */
+/** The news a customer usually gets. Another short code can still be typed. */
+const milestones = [
+  'team_on_the_way',
+  'arrived',
+  'picked_up',
+  'diagnosis_done',
+  'waiting_part_update',
+  'repair_started',
+  'repair_done',
+  'on_the_way_back',
+];
+
 export function Updates({ job, jobRef }: { job: string; jobRef: string }) {
+  const word = useWord();
   const t = useTranslations('updates');
   const toast = useToast();
   const [v, setV] = useState({ code: '', ar: '', en: '' });
@@ -97,7 +111,12 @@ export function Updates({ job, jobRef }: { job: string; jobRef: string }) {
             hint={t('codeHelp')}
             error={tried && !v.code.trim() ? { message: 'required' } : undefined}
           >
-            <TextInput dir="ltr" value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })} />
+            <Combobox
+              free
+              value={v.code}
+              onChange={(code) => setV({ ...v, code: code ?? '' })}
+              options={milestones.map((m) => ({ value: m, label: word(m) }))}
+            />
           </Field>
           <Field label={t('eta')}>
             <DateTimeInput value={eta} onChange={setEta} />
@@ -155,7 +174,7 @@ export function Updates({ job, jobRef }: { job: string; jobRef: string }) {
           title={t('publishTitle')}
           facts={[
             { label: t('job'), value: <Ref>{jobRef}</Ref> },
-            { label: t('code'), value: <Ref>{body.code}</Ref> },
+            { label: t('code'), value: word(body.code) },
           ]}
           confirm={t('publish')}
           command={publish}

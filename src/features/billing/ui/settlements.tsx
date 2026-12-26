@@ -4,13 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { Word } from '@/shared/i18n/word';
 import { PartnerPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, MoneyInput, TextInput } from '@/shared/ui/controls';
 import { Money, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -76,7 +79,7 @@ function Create({ onClose }: { onClose: () => void }) {
       <Field label={t('payee')} required>
         <TextInput value={v.payee} onChange={(e) => setV({ ...v, payee: e.target.value })} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('amount')} required>
           <MoneyInput value={amount} onChange={setAmount} />
         </Field>
@@ -97,7 +100,7 @@ function Create({ onClose }: { onClose: () => void }) {
         <QueryView query={expenses} empty={t('noExpenses')}>
           {(page) =>
             page.items.map((e) => (
-              <div key={e.id} className="sm:grid-cols-2 grid gap-1 rounded-md border border-line p-2">
+              <div key={e.id} className="grid gap-1 rounded-md border border-line p-2 md:grid-cols-2">
                 <span className="text-sm">
                   {e.payee} · <Money minor={e.amount} />
                 </span>
@@ -137,7 +140,7 @@ export function SettlementsPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayCreateSettlement(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('new')}
@@ -227,7 +230,7 @@ function SettlementView({ s }: { s: Settlement }) {
         <Facts
           items={[
             { label: t('amount'), value: <Money minor={s.amount} /> },
-            { label: t('method'), value: s.method },
+            { label: t('method'), value: <Word code={s.method} /> },
             { label: t('reference'), value: <Ref>{s.reference}</Ref> },
             ...(s.paid_at ? [{ label: t('paid_at'), value: s.paid_at.slice(0, 10) }] : []),
           ]}
@@ -298,7 +301,7 @@ function SettlementView({ s }: { s: Settlement }) {
           <p className="text-sm text-muted">{t('reverseHelp')}</p>
           <Votes manager={{ vote: 'empty' }} superAdmin={{ vote: 'empty' }} />
           <Field label={t('exception')} required>
-            <TextInput dir="ltr" value={exception} onChange={(e) => setException(e.target.value)} />
+            <RecordPicker kind="exception" value={exception} onChange={setException} />
           </Field>
           <Field label={t('reason')} required>
             <TextInput value={why} onChange={(e) => setWhy(e.target.value)} />

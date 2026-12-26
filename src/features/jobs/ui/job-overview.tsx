@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { Named } from '@/shared/names/named';
 import { Button } from '@/shared/ui/button';
 import { Age, Ref } from '@/shared/ui/data';
 import { QueryView } from '@/shared/ui/query-view';
@@ -27,7 +28,7 @@ export function JobOverview({ id }: { id: string }) {
           <Facts
             items={[
               { label: t('vehicle'), value: <VehicleCell id={job.data.vehicle} plates={plates} /> },
-              { label: t('coordinator'), value: <Ref>{job.data.coordinator}</Ref> },
+              { label: t('coordinator'), value: <Named id={job.data.coordinator} /> },
               {
                 label: t('request'),
                 value: (

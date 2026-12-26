@@ -11,6 +11,7 @@ import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { DateInput, Select } from '@/shared/ui/controls';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -139,10 +140,10 @@ export function ExportsPage() {
     });
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{x('title')}</h1>
+      <PageTitle>{x('title')}</PageTitle>
       <p className="text-muted">{x('help')}</p>
       <Section title={x('ask')}>
-        <div className="sm:grid-cols-2 grid gap-3">
+        <div className="grid gap-3 md:grid-cols-2">
           <Field label={x('report')}>
             <Select
               bare

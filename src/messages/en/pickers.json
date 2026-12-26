@@ -29,5 +29,7 @@
   "district": "district",
   "districts": "districts",
   "policy": "pricing policy",
-  "policies": "pricing policies"
+  "policies": "pricing policies",
+  "search": "Search by number or car",
+  "paste": "Paste the number you were given"
 }

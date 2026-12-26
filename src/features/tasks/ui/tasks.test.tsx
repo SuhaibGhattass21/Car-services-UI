@@ -74,7 +74,7 @@ test('the loser is told who has it now when the task shows an owner', async () =
   app(<ClaimButton task={t} />);
   await userEvent.click(screen.getByRole('button', { name: 'Claim' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    `${otherPerson} has it now. The list is up to date.`,
+    `${otherPerson.slice(0, 8)} has it now. The list is up to date.`,
   );
 });
 
@@ -96,7 +96,7 @@ test('a known kind links to its record', async () => {
   );
 });
 
-test('the record page shows the Submit bar only while the task is mine, and sends the result', async () => {
+test('a record page takes the finished work only while the task is mine', async () => {
   const mine = task(2, { state: 'claimed', owner: session.actor_id });
   const sent: unknown[] = [];
   server.use(
@@ -105,19 +105,31 @@ test('the record page shows the Submit bar only while the task is mine, and send
       return HttpResponse.json({ id: mine.id, version: 3, correlation: 'c' });
     }),
   );
-  const { unmount } = app(<TaskBar targetType="request" target={mine.target} resultId="res-1" />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Submit' }));
-  expect(sent).toEqual([{ result_id: 'res-1' }]);
+  const { unmount } = app(<TaskBar path={`/requests/${mine.target}/fees`} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Hand in the work' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByText(/head of your department checks it/)).toBeVisible();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Hand in the work' }));
+  await vi.waitFor(() => expect(sent).toEqual([{ result_id: mine.target }]));
   unmount();
-  app(<TaskBar targetType="request" target="some-other-record" resultId="res-1" />);
+  app(<TaskBar path="/requests/some-other-record" />);
   await new Promise((r) => setTimeout(r, 50));
-  expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Hand in the work' })).toBeNull();
 });
 
-test('without a result, Submit is off and says why', async () => {
-  app(<TaskBar targetType="request" target={task(2).target} />);
-  expect(await screen.findByRole('button', { name: 'Submit' })).toBeDisabled();
-  expect(screen.getByText(/Finish the work on this page first/)).toBeVisible();
+test('work that came back can be taken up again by its owner', async () => {
+  const back = task(1, { state: 'returned', owner: session.actor_id });
+  const claimed: string[] = [];
+  server.use(
+    http.get('*/api/v1/tasks/:id', () => HttpResponse.json(back)),
+    http.post('*/api/v1/tasks/:id/claim', ({ params }) => {
+      claimed.push(String(params.id));
+      return HttpResponse.json({ id: back.id, version: 3, correlation: 'c' });
+    }),
+  );
+  app(<TaskPage id={back.id} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Work on it again' }));
+  await vi.waitFor(() => expect(claimed).toEqual([back.id]));
 });
 
 test('the Arabic page reads in Arabic', async () => {

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { api, unwrap } from '@/shared/api/client';
 import { queryOptions } from '@tanstack/react-query';
 import { Age, Ref } from '@/shared/ui/data';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Revisions } from './revisions';
 
@@ -23,7 +24,7 @@ export function PublishPage() {
   const [job, setJob] = useState<string | null>(null);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('publishPage')}</h1>
+      <PageTitle>{t('publishPage')}</PageTitle>
       <section aria-label={t('jobs')} className="grid gap-2">
         <h2 className="text-xl font-semibold">{t('jobs')}</h2>
         <QueryView query={jobs} empty={t('noJobs')}>

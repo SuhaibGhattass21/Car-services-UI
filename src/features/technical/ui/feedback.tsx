@@ -4,15 +4,18 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { Named } from '@/shared/names/named';
 import { PartnerPicker } from '@/shared/pickers/pickers';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { TextArea } from '@/shared/ui/controls';
 import { Age, Ref } from '@/shared/ui/data';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
+import { useUnsavedGuard } from '@/shared/ui/unsaved';
 import { feedbackQuery, useWriteFeedback, workOrderQuery } from '../api';
 import { mayReadFeedback, mayWriteFeedback } from '../rules';
 
@@ -29,6 +32,7 @@ function Write({ work }: { work: string }) {
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
   const [receipt, setReceipt] = useState<string | null>(null);
+  useUnsavedGuard(!receipt && !!(findings || recommendations));
   const shop = order.data?.workshop ?? workshop;
   if (receipt)
     return (
@@ -133,7 +137,7 @@ function Read({ work }: { work: string }) {
             {page.items.map((f) => (
               <li key={f.id} className="grid gap-2 rounded-card border border-line bg-surface p-4">
                 <p className="text-sm text-muted">
-                  {t('by')} <Ref>{f.author.slice(0, 8)}</Ref> · {t('recorded')} <Age at={f.recorded} />
+                  {t('by')} <Named id={f.author} /> · {t('recorded')} <Age at={f.recorded} />
                 </p>
                 <div>
                   <h3 className="text-sm font-semibold">{t('findings')}</h3>
@@ -159,7 +163,7 @@ export function FeedbackPage({ work }: { work: string }) {
   const roles = useSession().roles;
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       {mayWriteFeedback(roles) && <Write work={work} />}
       {mayReadFeedback(roles) && <Read work={work} />}
     </div>

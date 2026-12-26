@@ -10,10 +10,17 @@
   "blocked": "لا يمكن المتابعة بعد",
   "blockedHelp": "كل شرط تملكه إدارة. اطلب منها معالجته.",
   "ownedBy": "تملكه {department}",
-  "blockerUnknown": "هناك شرط غير مستوفى",
   "conflict": "تصرّف شخص آخر قبلك",
   "conflictHelp": "تم تحميل أحدث نسخة. راجعها وقرّر مرة أخرى.",
   "votes": "الموافقات المطلوبة",
-  "seat": { "manager": "المدير", "superAdmin": "المدير العام" },
-  "vote": { "empty": "في الانتظار", "approved": "وافق", "rejected": "رفض" }
+  "seat": {
+    "manager": "المدير",
+    "superAdmin": "المدير العام"
+  },
+  "vote": {
+    "empty": "في الانتظار",
+    "approved": "وافق",
+    "rejected": "رفض"
+  },
+  "version": "الإصدار"
 }

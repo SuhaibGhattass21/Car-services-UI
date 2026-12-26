@@ -63,7 +63,7 @@ const record = async (kind: string, qty: string, extra?: { work?: string; reason
   const dialog = await screen.findByRole('dialog');
   await userEvent.selectOptions(within(dialog).getByLabelText(/^What happened/), kind);
   await userEvent.type(within(dialog).getByLabelText(/^Quantity/), qty);
-  if (extra?.work) await userEvent.type(within(dialog).getByLabelText(/^Work order id/), extra.work);
+  if (extra?.work) await userEvent.type(within(dialog).getByLabelText(/^Work order/), extra.work);
   if (extra?.reason) await userEvent.type(within(dialog).getByLabelText(/^Reason/), extra.reason);
   await userEvent.click(
     within(dialog)

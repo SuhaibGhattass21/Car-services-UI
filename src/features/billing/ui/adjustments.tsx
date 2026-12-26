@@ -8,12 +8,16 @@ import { useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
 import { VotePanel } from '@/shared/approvals/vote-panel';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { Word } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { MoneyInput, Select, TextInput } from '@/shared/ui/controls';
 import { Money, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -101,7 +105,7 @@ function Request({ onClose }: { onClose: () => void }) {
         />
       </Field>
       <Field label={t(v.against)} required>
-        <TextInput dir="ltr" value={v.id} onChange={(e) => setV({ ...v, id: e.target.value })} />
+        <RecordPicker kind={v.against} value={v.id} onChange={(id) => setV({ ...v, id })} />
       </Field>
       <Field label={t('amount')} required>
         <MoneyInput value={amount} onChange={setAmount} />
@@ -143,7 +147,7 @@ export function AdjustmentsPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayRequestAdjustment(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('new')}
@@ -175,8 +179,11 @@ function Original({ a }: { a: Adjustment }) {
           {(p) => (
             <Facts
               items={[
-                { label: t('payment'), value: <Ref>{p.transaction_ref ?? p.id.slice(0, 8)}</Ref> },
-                { label: t('method'), value: p.method },
+                {
+                  label: t('payment'),
+                  value: p.transaction_ref ? <Ref>{p.transaction_ref}</Ref> : <Named id={p.id} />,
+                },
+                { label: t('method'), value: <Word code={p.method} /> },
                 { label: t('payer'), value: p.payer },
                 { label: t('amount'), value: <Money minor={p.amount} /> },
               ]}
@@ -237,7 +244,7 @@ function AdjustmentView({ a }: { a: Adjustment }) {
   return (
     <div className="grid gap-6">
       <RecordHeader
-        reference={`${t(`kinds.${a.kind}`)} · ${a.id.slice(0, 8)}`}
+        reference={t(`kinds.${a.kind}`)}
         status={
           <ToneBadge
             tone={a.state === 'rejected' ? 'danger' : a.state === 'requested' ? 'waiting' : 'success'}

@@ -27,7 +27,7 @@ export function ChargesEditor({ rows, onChange }: { rows: Row[]; onChange: (rows
     <div className="grid gap-3">
       {rows.length === 0 && <p className="text-sm text-muted">{t('noItems')}</p>}
       {rows.map((r, i) => (
-        <div key={i} className="sm:grid-cols-[1fr_12rem_auto] grid items-end gap-3">
+        <div key={i} className="grid items-end gap-3 md:grid-cols-[1fr_12rem_auto]">
           <Field label={`${t('description')} ${i + 1}`}>
             <TextInput
               value={r.description}

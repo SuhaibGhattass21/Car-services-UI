@@ -4,14 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
+import { Word } from '@/shared/i18n/word';
 import { formatDate } from '@/shared/lib/time';
+import { Named, Pictured, useNames } from '@/shared/names/named';
 import { PartnerPicker } from '@/shared/pickers/pickers';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, DecimalInput, MoneyInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
-import { Money, Ref } from '@/shared/ui/data';
+import { Money } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -98,7 +101,7 @@ function Request({ onClose }: { onClose: () => void }) {
       <Field label={t('description')} required>
         <TextInput value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('qty')} required>
           <DecimalInput value={qty} onChange={setQty} />
         </Field>
@@ -136,14 +139,14 @@ export function PartsPage() {
   );
   const [asking, setAsking] = useState(false);
   const columns: Column<PartRequest>[] = [
-    { id: 'part', header: t('description'), cell: (p) => p.description },
+    { id: 'part', header: t('description'), cell: (p) => <Pictured id={p.id}>{p.description}</Pictured> },
     { id: 'qty', header: t('qty'), cell: (p) => `${p.qty} ${p.unit}` },
     { id: 'state', header: t('state'), cell: (p) => <StatusBadge entity="part_request" state={p.state} /> },
   ];
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayRequest(roles) && (
           <Button variant="primary" onClick={() => setAsking(true)}>
             {t('request')}
@@ -180,6 +183,7 @@ function Offers({
   const locale = useLocale() as Locale;
   const toast = useToast();
   const query = useQuery(offersQuery(part.id));
+  const nameOf = useNames((query.data?.items ?? []).map((o) => o.provider));
   const add = useAddOffer(part.id);
   const [adding, setAdding] = useState(false);
   const [provider, setProvider] = useState<string | null>(null);
@@ -191,7 +195,7 @@ function Offers({
     <Section title={t('offers')} action={<Button onClick={() => setAdding(true)}>{t('addOffer')}</Button>}>
       <QueryView query={query} empty={t('noOffers')}>
         {(page) => (
-          <table className="w-full text-start" aria-label={t('offers')}>
+          <table className="stack w-full text-start" aria-label={t('offers')}>
             <thead>
               <tr className="text-sm text-muted">
                 <th className="p-2 text-start font-semibold">
@@ -213,19 +217,21 @@ function Offers({
                         type="radio"
                         className="size-6 accent-brand"
                         name="offer"
-                        aria-label={`${t('choose')}: ${o.provider.slice(0, 8)}`}
+                        aria-label={`${t('choose')}: ${nameOf(o.provider)}`}
                         checked={chosen === o.id}
                         onChange={() => onChoose(o.id)}
                       />
                     </td>
-                    <td className="p-2">
-                      <Ref>{o.provider.slice(0, 8)}</Ref>
+                    <td data-label={t('provider')} className="p-2">
+                      <Named id={o.provider} />
                     </td>
-                    <td className="p-2">
+                    <td data-label={t('cost')} className="p-2">
                       <Money minor={o.cost} />
                     </td>
-                    <td className="p-2">{o.available}</td>
-                    <td className="p-2">
+                    <td data-label={t('available_')} className="p-2">
+                      {o.available}
+                    </td>
+                    <td data-label={t('valid')} className="p-2">
                       {o.valid_until ? formatDate(o.valid_until, locale) : '—'}{' '}
                       {!valid && <ToneBadge tone="danger">{t('expired')}</ToneBadge>}
                     </td>
@@ -324,6 +330,7 @@ function PartView({
     <div className="grid gap-6">
       <RecordHeader
         reference={p.description}
+        subject={p.id}
         status={<StatusBadge entity="part_request" state={p.state} />}
         at={p.updated_at}
         primary={
@@ -347,7 +354,7 @@ function PartView({
           items={[
             { label: t('qty'), value: `${p.qty} ${p.unit}` },
             { label: t('specification'), value: p.specification },
-            { label: t('condition'), value: p.condition },
+            { label: t('condition'), value: <Word code={p.condition} /> },
             ...(p.brand ? [{ label: t('brand'), value: p.brand }] : []),
             ...(p.notes ? [{ label: t('notes'), value: p.notes }] : []),
           ]}

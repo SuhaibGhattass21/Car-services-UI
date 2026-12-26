@@ -1,5 +1,6 @@
 {
   "unavailable": "The map cannot be shown in this browser. The list beside it has everything.",
+  "drawing": "Simple drawing, not for navigation",
   "live": {
     "title": "Live map",
     "map": "Map of vehicles",
@@ -7,7 +8,11 @@
     "units": "Fleet units",
     "cars": "Customers' cars",
     "empty": "Nothing is being tracked right now.",
-    "status": { "live": "Live", "stale": "Last seen", "unavailable": "No location source" },
+    "status": {
+      "live": "Live",
+      "stale": "Last seen",
+      "unavailable": "No location source"
+    },
     "statusLine": "{status}, {age}",
     "noReading": "no reading yet",
     "unit": "Unit",
@@ -26,15 +31,23 @@
     "accuracy": "accurate to {m} m",
     "sessions": "Tracking sessions",
     "noSessions": "No tracking session.",
-    "sessionStates": { "active": "Active", "interrupted": "Interrupted", "ended": "Ended" },
+    "sessionStates": {
+      "active": "Active",
+      "interrupted": "Interrupted",
+      "ended": "Ended"
+    },
     "start": "Start tracking",
     "startTitle": "Start a tracking session",
     "startHelp": "Track exactly one thing: a job, a customer's car or a fleet unit.",
     "subjectKind": "Track",
-    "subjects": { "unit": "A fleet unit", "vehicle": "A customer's car", "job": "A job" },
+    "subjects": {
+      "unit": "A fleet unit",
+      "vehicle": "A customer's car",
+      "job": "A job"
+    },
     "subjectId": "Id",
     "device": "Device",
-    "authority": "Approved authority (id)",
+    "authority": "Who allowed it",
     "started": "Tracking started",
     "end": "End session",
     "endTitle": "End this tracking session?",
@@ -43,7 +56,7 @@
     "reason": "Reason",
     "authorize": "Authorise a source",
     "authorizeHelp": "Record the approved authority for a device on a vehicle or a unit before it can be tracked.",
-    "target": "Vehicle or unit id",
+    "target": "Vehicle or unit",
     "authorized": "Source authorised",
     "oneSubject": "Choose exactly one thing to track."
   }

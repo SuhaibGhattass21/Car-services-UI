@@ -76,6 +76,9 @@ test('a normal reading needs no confirmation', async () => {
 test('a new vehicle needs plate, type, capacity and odometer', async () => {
   app(<FleetPage />);
   await userEvent.click(await screen.findByRole('button', { name: 'Add a vehicle' }));
+  await userEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', { name: 'Add a vehicle' }),
+  );
   expect((await screen.findAllByText('This field is required.')).length).toBe(4);
   expect(sent).toEqual([]);
 });

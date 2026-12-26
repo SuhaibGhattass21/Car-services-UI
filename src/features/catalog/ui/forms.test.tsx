@@ -28,7 +28,7 @@ afterEach(() => server.events.removeAllListeners());
 
 test('the list shows templates with their kind, revision and state', async () => {
   renderApp(<FormsList />);
-  expect(await screen.findByRole('link', { name: 'intake-basic' })).toHaveAttribute(
+  expect(await screen.findByRole('link', { name: 'Intake basic' })).toHaveAttribute(
     'href',
     `/settings/forms/${draftTemplate}`,
   );
@@ -37,6 +37,7 @@ test('the list shows templates with their kind, revision and state', async () =>
 
 test('workflow rules show as a readable step list and bad rules are explained', async () => {
   renderApp(<FormsList />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Create template' }));
   const rules = await screen.findByLabelText(/Workflow rules/);
   await userEvent.clear(rules);
   await userEvent.click(rules);
@@ -48,7 +49,7 @@ test('workflow rules show as a readable step list and bad rules are explained', 
   await userEvent.click(rules);
   await userEvent.paste('{"steps":[{"code":"b","predecessors":["zzz"]}]}');
   expect(await screen.findByText('A step names a predecessor that is not in the list.')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Create template' })).toBeDisabled();
+  expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create template' })).toBeDisabled();
 });
 
 test('a draft can be extended and published; a condition offers only earlier questions', async () => {

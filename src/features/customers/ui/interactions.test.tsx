@@ -4,7 +4,8 @@ import { customerIds } from '@/mocks/customers';
 import { renderApp } from '@/mocks/render';
 import { server } from '@/mocks/server';
 import { SessionProvider } from '@/shared/session';
-import { ContactsPage, FollowUpsPage, QuickContact } from './interactions';
+import { ContactsPage, FollowUpsPage } from './interactions';
+import { QuickContact } from './quick-contact';
 
 let path = '/finance/payments';
 vi.mock('next/navigation', async () => ({

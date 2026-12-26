@@ -5,9 +5,10 @@ import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { hasRole } from '@/domain/roles';
+import { useWord } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
-import { Ref } from '@/shared/ui/data';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, JobStage, RecordHeader, Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
@@ -26,6 +27,7 @@ import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
 
 /** What the request waits for, who owns it, and what is in the way. Read from the state, the holds and the conversion check. */
 function Waiting({ id, state }: { id: string; state: string }) {
+  const word = useWord();
   const t = useTranslations('requests');
   const session = useSession();
   const canSeeConversion = hasRole(session, 'Ops', 'Finance');
@@ -58,8 +60,10 @@ function Waiting({ id, state }: { id: string; state: string }) {
                 const { code, department } = blockerOf(b);
                 return (
                   <li key={b} className="text-sm">
-                    <Ref>{code}</Ref>
-                    {department && <span className="text-muted">{` · ${t('owned', { department })}`}</span>}
+                    {word(code)}
+                    {department && (
+                      <span className="text-muted">{` · ${t('owned', { department: word(department) })}`}</span>
+                    )}
                   </li>
                 );
               })}
@@ -159,6 +163,7 @@ function RequestBody({ r }: { r: Request }) {
     <div className="grid gap-6">
       <RecordHeader
         reference={r.ref}
+        subject={r.vehicle}
         status={
           <>
             <StatusBadge entity="request" state={r.state} />
@@ -212,10 +217,11 @@ function RequestBody({ r }: { r: Request }) {
       <Section title={t('services')}>
         <QueryView query={items} empty={t('noServices')}>
           {(page) => (
-            <ul className="flex flex-wrap gap-2">
+            <ul className="grid gap-2 md:grid-cols-2">
               {page.items.map((i) => (
-                <li key={i.id} className="rounded-md border border-line bg-surface px-3 py-1 text-sm">
-                  {i.detail ?? <Ref>{i.service}</Ref>}
+                <li key={i.id} className="grid gap-1 rounded-md border border-line bg-surface p-3">
+                  <Named id={i.service} link={false} />
+                  {i.detail && <span className="text-sm text-muted">{i.detail}</span>}
                 </li>
               ))}
             </ul>

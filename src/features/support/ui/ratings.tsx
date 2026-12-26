@@ -7,8 +7,9 @@ import Link from 'next/link';
 import type { Locale } from '@/shared/i18n/config';
 import { formatInt } from '@/shared/lib/money';
 import { formatDate } from '@/shared/lib/time';
+import { About } from '@/shared/names/named';
 import { Button } from '@/shared/ui/button';
-import { Ref } from '@/shared/ui/data';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { Facts, Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -26,11 +27,7 @@ export function RatingsPage() {
     {
       id: 'job',
       header: t('job'),
-      cell: (x) => (
-        <Link className="underline" href={`/jobs/${x.job}` as Route}>
-          <Ref>{x.job.slice(0, 8)}</Ref>
-        </Link>
-      ),
+      cell: (x) => <About id={x.job} />,
     },
     {
       id: 'score',
@@ -66,7 +63,7 @@ export function RatingsPage() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <p className="text-muted">{t('help')}</p>
       <Section title={t('average')}>
         <Facts

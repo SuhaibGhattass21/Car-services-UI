@@ -6,6 +6,7 @@ import arAudit from './ar/audit.json';
 import arAuth from './ar/auth.json';
 import arBilling from './ar/billing.json';
 import arCatalog from './ar/catalog.json';
+import arCodes from './ar/codes.json';
 import arCommon from './ar/common.json';
 import arCustomers from './ar/customers.json';
 import arCustody from './ar/custody.json';
@@ -18,6 +19,10 @@ import arEvidence from './ar/evidence.json';
 import arFeedback from './ar/feedback.json';
 import arFees from './ar/fees.json';
 import arFleet from './ar/fleet.json';
+import arGuide from './ar/guide.json';
+import arHome from './ar/home.json';
+import arTeamAccess from './ar/team-access.json';
+import arShell from './ar/shell.json';
 import arForm from './ar/form.json';
 import arIdentity from './ar/identity.json';
 import arIntake from './ar/intake.json';
@@ -56,6 +61,7 @@ import enAudit from './en/audit.json';
 import enAuth from './en/auth.json';
 import enBilling from './en/billing.json';
 import enCatalog from './en/catalog.json';
+import enCodes from './en/codes.json';
 import enCommon from './en/common.json';
 import enCustomers from './en/customers.json';
 import enCustody from './en/custody.json';
@@ -68,6 +74,10 @@ import enEvidence from './en/evidence.json';
 import enFeedback from './en/feedback.json';
 import enFees from './en/fees.json';
 import enFleet from './en/fleet.json';
+import enGuide from './en/guide.json';
+import enHome from './en/home.json';
+import enTeamAccess from './en/team-access.json';
+import enShell from './en/shell.json';
 import enForm from './en/form.json';
 import enIdentity from './en/identity.json';
 import enIntake from './en/intake.json';
@@ -108,6 +118,7 @@ const en = {
   auth: enAuth,
   billing: enBilling,
   catalog: enCatalog,
+  codes: enCodes,
   common: enCommon,
   customers: enCustomers,
   custody: enCustody,
@@ -121,6 +132,10 @@ const en = {
   fees: enFees,
   fleet: enFleet,
   form: enForm,
+  shell: enShell,
+  teamAccess: enTeamAccess,
+  home: enHome,
+  guide: enGuide,
   identity: enIdentity,
   intake: enIntake,
   invoices: enInvoices,
@@ -160,6 +175,7 @@ const ar: typeof en = {
   auth: arAuth,
   billing: arBilling,
   catalog: arCatalog,
+  codes: arCodes,
   common: arCommon,
   customers: arCustomers,
   custody: arCustody,
@@ -173,6 +189,10 @@ const ar: typeof en = {
   fees: arFees,
   fleet: arFleet,
   form: arForm,
+  shell: arShell,
+  teamAccess: arTeamAccess,
+  home: arHome,
+  guide: arGuide,
   identity: arIdentity,
   intake: arIntake,
   invoices: arInvoices,

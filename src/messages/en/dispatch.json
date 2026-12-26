@@ -2,7 +2,7 @@
   "title": "Dispatch",
   "waiting": "Jobs waiting for a team",
   "noJobs": "No confirmed job is waiting.",
-  "pickJob": "Choose a job on the left.",
+  "pickJob": "Choose a job first.",
   "unknownDistrict": "District not set",
   "hazard": "Hazard",
   "eligible": "Teams you can send",
@@ -68,5 +68,20 @@
   "delayRecorded": "Delay recorded",
   "vehicle": "Vehicle",
   "district": "District",
-  "version": "Version"
+  "version": "Version",
+  "earlier": "Finished attempts ({count})",
+  "move": "Update",
+  "moveTitle": "What did the team report?",
+  "team": "Team",
+  "now": "Now",
+  "what": "What happened",
+  "when": "When (Cairo time)",
+  "moved": "Progress recorded",
+  "events": {
+    "accept": "Team accepted",
+    "arrive": "Team arrived",
+    "finish": "Work finished",
+    "fail": "Attempt failed",
+    "cancel": "Attempt cancelled"
+  }
 }

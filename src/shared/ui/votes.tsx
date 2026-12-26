@@ -2,6 +2,7 @@
 
 import { CircleCheck, CircleX, Hourglass } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Named } from '@/shared/names/named';
 import { ToneBadge } from './status';
 
 export type Vote = 'empty' | 'approved' | 'rejected';
@@ -23,7 +24,7 @@ export function Votes({
     ['superAdmin', superAdmin],
   ] as const;
   return (
-    <ul aria-label={t('votes')} className="sm:grid-cols-2 grid gap-2">
+    <ul aria-label={t('votes')} className="grid gap-2 md:grid-cols-2">
       {seats.map(([seat, { vote, by }]) => (
         <li key={seat} className="grid gap-1 rounded-md border border-line bg-surface p-3">
           <span className="text-sm text-muted">{t(`seat.${seat}`)}</span>
@@ -32,7 +33,7 @@ export function Votes({
               {t(`vote.${vote}`)}
             </ToneBadge>
           </span>
-          {by && <span className="text-sm">{by}</span>}
+          {by && <span className="text-sm">{/^[0-9a-f-]{36}$/.test(by) ? <Named id={by} /> : by}</span>}
         </li>
       ))}
     </ul>

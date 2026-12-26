@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { CircleCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
@@ -30,8 +30,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {shown && (
           <p
             key={shown.id}
-            className="pointer-events-auto flex items-center gap-3 rounded-md bg-ink px-4 py-3 text-sm font-semibold text-canvas shadow-float"
+            className="rise pointer-events-auto flex items-center gap-3 rounded-md bg-ink px-4 py-3 text-sm font-semibold text-canvas shadow-float"
           >
+            <CircleCheck aria-hidden className="size-5 shrink-0" />
             {shown.message}
             <button
               type="button"

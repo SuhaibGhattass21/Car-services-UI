@@ -4,13 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { dirOf, type Locale } from '@/shared/i18n/config';
-import { cairoDayHour, cairoToUtc, utcToCairo } from '@/shared/lib/time';
+import { Word } from '@/shared/i18n/word';
+import { cairoDayHour, cairoToUtc, formatDateTime, formatTime } from '@/shared/lib/time';
+import { useNames } from '@/shared/names/named';
 import { PartnerPicker, StaffPicker } from '@/shared/pickers/pickers';
 import { Button } from '@/shared/ui/button';
 import { Checkbox, DateInput, DateTimeInput, DecimalInput, Select, TextInput } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
@@ -61,7 +64,7 @@ function Book({
       input={() => ({ work, resource, starts: starts!, ends: ends!, priority: Number(priority) })}
       ready={!!work && !!resource && !!starts && !!ends}
       blocker={({ code, department }) =>
-        code === conflictCode ? t('conflict', { order: department ?? '' }) : code
+        code === conflictCode ? t('conflict', { order: department ?? '' }) : <Word code={code} />
       }
       onDone={() => toast(t('bookedDone'))}
     >
@@ -97,6 +100,7 @@ function Book({
 function End({ r, action, onClose }: { r: Reservation; action: 'cancel' | 'release'; onClose: () => void }) {
   const t = useTranslations('workshop');
   const toast = useToast();
+  const locale = useLocale() as Locale;
   const end = useEndReservation(r, action);
   return (
     <Decision
@@ -104,8 +108,8 @@ function End({ r, action, onClose }: { r: Reservation; action: 'cancel' | 'relea
       onOpenChange={(o) => !o && onClose()}
       title={t(action === 'cancel' ? 'cancelTitle' : 'releaseTitle')}
       facts={[
-        { label: t('starts'), value: utcToCairo(r.starts).replace('T', ' ') },
-        { label: t('ends'), value: utcToCairo(r.ends).replace('T', ' ') },
+        { label: t('starts'), value: formatDateTime(r.starts, locale) },
+        { label: t('ends'), value: formatDateTime(r.ends, locale) },
         { label: 'v', value: r.version },
       ]}
       confirm={t(action)}
@@ -188,13 +192,18 @@ export function WorkshopBoard() {
   const [ending, setEnding] = useState<{ r: Reservation; action: 'cancel' | 'release' } | null>(null);
   const [adding, setAdding] = useState(false);
   const [drag, setDrag] = useState<{ resource: string; hour: number } | null>(null);
-  const refOf = (id: string) => orders.data?.find((o) => o.id === id)?.ref ?? id.slice(0, 8);
+  const nameOf = useNames((reservations.data?.items ?? []).map((r) => r.work));
+  const refOf = (work: string) => {
+    const ref = orders.data?.find((o) => o.id === work)?.ref;
+    const name = nameOf(work);
+    return ref && !name.includes(ref) ? ref : name;
+  };
   const line = nowAt(today, day);
   const list = resources.data?.items ?? [];
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         <div className="flex gap-2">
           <Button onClick={() => setAdding(true)}>{t('add')}</Button>
           <Button variant="primary" disabled={list.length === 0} onClick={() => setBooking('free')}>
@@ -202,7 +211,7 @@ export function WorkshopBoard() {
           </Button>
         </div>
       </div>
-      <Field label={t('day')}>
+      <Field label={t('day')} filter>
         <DateInput value={day} onChange={(d) => d && setDay(d)} />
       </Field>
       <p className="text-sm text-muted">{t('dragHelp')}</p>
@@ -291,7 +300,7 @@ export function WorkshopBoard() {
                 {line !== null && (
                   <p className="text-secondary-fg text-sm font-semibold" dir="ltr">
                     {t('now', {
-                      time: `${String(Math.floor(today.hour)).padStart(2, '0')}:${String(Math.round((today.hour % 1) * 60)).padStart(2, '0')}`,
+                      time: `${String(Math.floor(today.hour)).padStart(2, '0')}:${String(Math.floor((today.hour % 1) * 60)).padStart(2, '0')}`,
                     })}
                   </p>
                 )}
@@ -314,14 +323,16 @@ export function WorkshopBoard() {
                     <span className="grid">
                       <Ref>{refOf(r.work)}</Ref>
                       <span className="text-sm text-muted">
-                        {utcToCairo(r.starts).replace('T', ' ')} {'→'} {utcToCairo(r.ends).replace('T', ' ')}
+                        {list.find((x) => x.id === r.resource)?.label ?? ''}
+                        {' · '}
+                        {formatDateTime(r.starts, locale)} {'→'} {formatTime(r.ends, locale)}
                       </span>
                     </span>
                     <span className="flex gap-2">
                       <Button size="sm" onClick={() => setEnding({ r, action: 'release' })}>
                         {t('release')}
                       </Button>
-                      <Button size="sm" variant="danger" onClick={() => setEnding({ r, action: 'cancel' })}>
+                      <Button size="sm" variant="quiet" onClick={() => setEnding({ r, action: 'cancel' })}>
                         {t('cancel')}
                       </Button>
                     </span>

@@ -8,7 +8,10 @@
     "servicesEmpty": "No services are available to choose.",
     "issue": "What is needed",
     "priority": "Priority",
-    "priorities": { "scheduled": "Scheduled", "emergency": "Emergency" },
+    "priorities": {
+      "scheduled": "Scheduled",
+      "emergency": "Emergency"
+    },
     "method": "How",
     "methods": {
       "roadside": "Roadside",
@@ -43,7 +46,11 @@
       "available": "Capacity available",
       "unavailable": "No capacity"
     },
-    "methods": { "pickup": "Pickup", "dropoff": "Drop-off", "onsite": "On site" },
+    "methods": {
+      "pickup": "Pickup",
+      "dropoff": "Drop-off",
+      "onsite": "On site"
+    },
     "requested": "Asked for {time}",
     "confirmedAt": "Confirmed for {time}",
     "location": "Place",
@@ -64,7 +71,7 @@
     "actions": "Actions for the visit at {time}",
     "book": "Book a visit",
     "bookHelp": "For a request that already exists. Operations confirms the time.",
-    "requestId": "Request id",
+    "requestId": "Request",
     "booked": "Visit booked",
     "book_": "Book visit"
   }

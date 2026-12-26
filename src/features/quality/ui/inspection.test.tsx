@@ -32,7 +32,7 @@ beforeEach(() => {
 afterEach(() => server.events.removeAllListeners());
 
 async function load() {
-  await userEvent.type(await screen.findByLabelText(/QC form template id/), qcTemplate);
+  await userEvent.type(await screen.findByLabelText(/^Quality form/), qcTemplate);
   await userEvent.click(screen.getByRole('button', { name: 'Load the checklist' }));
   return screen.findAllByRole('radiogroup');
 }
@@ -131,7 +131,7 @@ test('the repairer gets a clear refusal', async () => {
 test('Technical and Operations read but never get the checklist', async () => {
   app(<InspectionPage work={workIds.done} />, ['Technical']);
   await screen.findByText('Replace front brake pads');
-  expect(screen.queryByLabelText(/QC form template id/)).toBeNull();
+  expect(screen.queryByLabelText(/^Quality form/)).toBeNull();
 });
 
 import { reportWork } from '@/mocks/quality';
@@ -195,4 +195,28 @@ test('only QC discloses, and not when a critical criterion failed', async () => 
   app(<InspectionPage work={reportWork.critical} />, ['QC']);
   await screen.findByText('Work order', { selector: 'h2' }).catch(() => undefined);
   expect(screen.queryByRole('button', { name: 'Disclose a noncritical issue' })).toBeNull();
+});
+
+test('a finished check shows the answers it was made of, with the questions of that revision', async () => {
+  app(<InspectionPage work={reportWork.failed} />, ['QC']);
+  const box = (await screen.findByRole('heading', { name: 'What was checked' })).closest('section')!;
+  expect(await within(box).findByText('No fluid leaks')).toBeVisible();
+  expect(within(box).getByText('A drop every minute')).toBeVisible();
+  expect(within(box).getByText('Not applicable')).toBeVisible();
+});
+
+test('one published quality form opens by itself', async () => {
+  server.use(
+    http.get('*/api/v1/templates', () =>
+      HttpResponse.json({
+        items: [
+          { id: '00000000-0000-4000-8000-000000031001', version: 1, kind: 'qc', code: 'final', revision: 1, rules: {}, state: 'published' },
+          { id: '00000000-0000-4000-8000-000000031009', version: 1, kind: 'intake', code: 'call', revision: 1, rules: {}, state: 'published' },
+        ],
+        next_cursor: null,
+      }),
+    ),
+  ); // prettier-ignore
+  app(<InspectionPage work={workIds.done} />);
+  expect(await screen.findAllByRole('radiogroup')).toHaveLength(3);
 });

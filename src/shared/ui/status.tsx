@@ -30,7 +30,7 @@ export function ToneBadge({ tone, icon, children }: { tone: Tone; icon?: LucideI
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap',
+        'inline-flex h-6 w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap',
         colour,
       )}
     >
@@ -58,7 +58,7 @@ export function StatusBadge<E extends Entity>({ entity, state }: { entity: E; st
 export function HazardFlag() {
   const t = useTranslations('common');
   return (
-    <span className="inline-flex h-6 items-center gap-1.5 rounded-sm bg-hazard px-2 text-xs font-semibold whitespace-nowrap text-on-hazard">
+    <span className="inline-flex h-6 w-fit items-center gap-1.5 rounded-sm bg-hazard px-2 text-xs font-semibold whitespace-nowrap text-on-hazard">
       <TriangleAlert className="size-3.5" strokeWidth={2.25} aria-hidden />
       {t('hazard')}
     </span>

@@ -49,7 +49,7 @@ test('a company cost cannot carry a job', async () => {
   app(<ExpensesPage />);
   const dialog = await open(user);
   await user.click(within(dialog).getByRole('radio', { name: 'Company cost' }));
-  expect(within(dialog).queryByLabelText(/^Job id/)).toBeNull();
+  expect(within(dialog).queryByLabelText(/^Job/)).toBeNull();
   expect(within(dialog).getByText(/never charged to a customer and carries no job/)).toBeVisible();
   await user.type(within(dialog).getByLabelText(/^Payee/), 'Cleaning Co');
   await user.selectOptions(

@@ -118,3 +118,71 @@ test('Fleet can read the board but not send', async () => {
   expect(await screen.findByText('East 2')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Choose this team' })).toBeNull();
 });
+
+const running = (state: string) =>
+  http.get('*/api/v1/dispatches', () =>
+    HttpResponse.json({
+      items: [
+        {
+          id: '00000000-0000-4000-8000-000000009911',
+          version: 4,
+          created_at: '2026-12-20T09:00:00Z',
+          updated_at: '2026-12-20T09:00:00Z',
+          job: boardIds.jobEast,
+          team: '00000000-0000-4000-8000-000000009411',
+          district: boardIds.east,
+          origin: 'Smouha',
+          readiness: {},
+          assigned: '2026-12-20T09:00:00Z',
+          state,
+        },
+      ],
+      next_cursor: null,
+    }),
+  );
+
+test('Operations records what the team reported, the next step first', async () => {
+  server.use(running('accepted'));
+  app();
+  await userEvent.click(await screen.findByRole('button', { name: 'Update' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(
+    within(dialog)
+      .getAllByRole('radio')
+      .map((r) => r.textContent),
+  ).toEqual(['Team arrived', 'Attempt failed', 'Attempt cancelled']);
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Team arrived' }));
+  await waitFor(() => expect(sent.some((s) => s.path.endsWith('/status'))).toBe(true));
+  const body = sent.find((s) => s.path.endsWith('/status'))!.body!;
+  expect(body).toEqual({ event: 'arrive', captured: expect.stringMatching(/Z$/) });
+});
+
+test('a failed attempt needs its reason', async () => {
+  server.use(running('assigned'));
+  app();
+  await userEvent.click(await screen.findByRole('button', { name: 'Update' }));
+  const dialog = await screen.findByRole('dialog');
+  await userEvent.click(within(dialog).getByRole('radio', { name: 'Attempt failed' }));
+  const confirm = within(dialog).getByRole('button', { name: 'Attempt failed' });
+  expect(confirm).toBeDisabled();
+  await userEvent.type(within(dialog).getByLabelText(/Reason/), 'Truck broke down');
+  await userEvent.click(confirm);
+  await waitFor(() =>
+    expect(sent.find((s) => s.path.endsWith('/status'))?.body).toMatchObject({
+      event: 'fail',
+      reason: 'Truck broke down',
+    }),
+  );
+});
+
+test('only Operations moves an attempt, and a finished one never moves', async () => {
+  server.use(running('accepted'));
+  const first = app(['Fleet']);
+  await screen.findByText('Alexandria East');
+  expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+  first.unmount();
+  server.use(running('completed'));
+  app();
+  await screen.findByText('Alexandria East');
+  expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+});

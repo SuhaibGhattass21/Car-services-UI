@@ -88,8 +88,8 @@
     "reopenTitle": "Reopen this job?",
     "reopenHelp": "Needs an applied exception from the two approvers. The earlier closing is kept on record.",
     "reopened": "Job reopened",
-    "exception": "Exception id",
-    "exceptionHelp": "The id of the applied reopening exception.",
+    "exception": "Reopening exception",
+    "exceptionHelp": "The approved exception that lets this job open again.",
     "vehicle": "Vehicle",
     "version": "Version"
   }

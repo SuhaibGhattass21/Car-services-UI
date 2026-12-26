@@ -3,18 +3,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Controller, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { useWord } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
+import type { RecordKind } from '@/shared/pickers/api';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { Button } from '@/shared/ui/button';
-import { DecimalInput, TextArea, TextInput } from '@/shared/ui/controls';
-import { Ref } from '@/shared/ui/data';
+import { Combobox, DecimalInput, TextArea, TextInput } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
 import { applyProblem, useZodForm } from '@/shared/ui/form';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
+import { ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
-import { Controller } from 'react-hook-form';
 import { type ExceptionRecord, exceptionsQuery, useApplyException, useCreateException } from '../api';
 import { approvalsQuery } from '@/shared/approvals/api';
 import { agreed, seatsFor } from '@/shared/approvals/seats';
@@ -30,6 +35,26 @@ const schema = z.object({
   evidence: z.array(z.string()),
 });
 
+/** What an exception is usually about, and the list that finds it. Any other code can still be typed. */
+const kinds: Record<string, RecordKind> = {
+  job: 'job',
+  request: 'request',
+  work_order: 'work',
+  invoice: 'invoice',
+  payment: 'payment',
+  support_case: 'case',
+  vehicle: 'vehicle',
+};
+const actions = [
+  'reopen',
+  'refund',
+  'credit',
+  'discount',
+  'release_unpaid',
+  'write_off',
+  'price_below_policy',
+];
+
 function NewException() {
   const t = useTranslations('approvals');
   const toast = useToast();
@@ -44,6 +69,8 @@ function NewException() {
     evidence: [],
   });
   const e = form.formState.errors;
+  const word = useWord();
+  const type = useWatch({ control: form.control, name: 'target_type' });
   return (
     <Section title={t('excNew')}>
       <form
@@ -70,10 +97,31 @@ function NewException() {
         )}
       >
         <Field label={t('excTarget')} required error={e.target_type}>
-          <TextInput {...form.register('target_type')} dir="ltr" />
+          <Controller
+            control={form.control}
+            name="target_type"
+            render={({ field }) => (
+              <Combobox
+                free
+                {...field}
+                onChange={(v) => field.onChange(v ?? '')}
+                options={Object.keys(kinds).map((k) => ({ value: k, label: word(k) }))}
+              />
+            )}
+          />
         </Field>
         <Field label={t('excTargetId')} required error={e.target}>
-          <TextInput {...form.register('target')} dir="ltr" />
+          {kinds[type] ? (
+            <Controller
+              control={form.control}
+              name="target"
+              render={({ field }) => (
+                <RecordPicker key={type} kind={kinds[type]!} value={field.value} onChange={field.onChange} />
+              )}
+            />
+          ) : (
+            <TextInput {...form.register('target')} dir="ltr" />
+          )}
         </Field>
         <Field label={t('excRevision')} required error={e.revision}>
           <Controller
@@ -83,7 +131,18 @@ function NewException() {
           />
         </Field>
         <Field label={t('excAction')} required error={e.action}>
-          <TextInput {...form.register('action')} dir="ltr" />
+          <Controller
+            control={form.control}
+            name="action"
+            render={({ field }) => (
+              <Combobox
+                free
+                {...field}
+                onChange={(v) => field.onChange(v ?? '')}
+                options={actions.map((a) => ({ value: a, label: word(a) }))}
+              />
+            )}
+          />
         </Field>
         <div className="md:col-span-2">
           <Field label={t('excReason')} required error={e.reason}>
@@ -116,9 +175,12 @@ function NewException() {
   );
 }
 
+const tone = { pending: 'waiting', approved: 'success', rejected: 'danger', applied: 'success' } as const;
+
 /** Apply is offered once, and only when both seats approved this revision. */
 function Apply({ record }: { record: ExceptionRecord }) {
   const t = useTranslations('approvals');
+  const word = useWord();
   const toast = useToast();
   const apply = useApplyException(record);
   const votes = useQuery(approvalsQuery());
@@ -141,8 +203,8 @@ function Apply({ record }: { record: ExceptionRecord }) {
           onOpenChange={setOpen}
           title={t('applyTitle')}
           facts={[
-            { label: t('target'), value: `${record.target_type} ${record.target}` },
-            { label: t('action'), value: record.action },
+            { label: t('target'), value: <Named id={record.target} /> },
+            { label: t('action'), value: word(record.action) },
             { label: t('excRevision'), value: record.revision },
           ]}
           confirm={t('apply')}
@@ -157,10 +219,11 @@ function Apply({ record }: { record: ExceptionRecord }) {
 
 export function ExceptionsPage() {
   const t = useTranslations('approvals');
+  const word = useWord();
   const query = useQuery(exceptionsQuery());
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Tabs />
       <NewException />
       <section aria-label={t('excTitle')} className="grid gap-3">
@@ -172,10 +235,13 @@ export function ExceptionsPage() {
                 <li key={r.id} className="grid gap-3 rounded-md border border-line bg-surface p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="grid gap-1">
-                      <span className="font-semibold">{r.action}</span>
-                      <span className="text-sm text-muted">
-                        <Ref>{`${r.target_type} ${r.target}`}</Ref> · {t('revision', { n: r.revision })} ·{' '}
-                        {t(`state.${r.state}`)}
+                      <span className="flex flex-wrap items-center gap-3 text-lg font-semibold">
+                        {word(r.action)}
+                        <ToneBadge tone={tone[r.state]}>{t(`state.${r.state}`)}</ToneBadge>
+                      </span>
+                      <span className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                        {word(r.target_type)} <Named id={r.target} className="text-ink" /> ·{' '}
+                        {t('revision', { n: r.revision })}
                       </span>
                       <span className="text-sm">{r.reason}</span>
                     </div>

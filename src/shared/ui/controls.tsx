@@ -230,8 +230,15 @@ export function Checkbox({
   name,
   onBlur,
   disabled,
+  hideLabel,
   ref,
-}: Wired & { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
+}: Wired & {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+  /** In a table row: the row already shows the words, a screen reader still hears them. */
+  hideLabel?: boolean;
+}) {
   const wiring = useFieldWiring();
   const own = useId();
   const { id = own, ...described } = wiring;
@@ -252,7 +259,7 @@ export function Checkbox({
           <Check aria-hidden className="size-4" />
         </RadixCheckbox.Indicator>
       </RadixCheckbox.Root>
-      <label htmlFor={id} className="text-base">
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-base'}>
         {label}
       </label>
     </span>
@@ -392,12 +399,19 @@ export function Combobox({
   ref,
   className,
   placeholder,
-}: Wired & { value: string | null; onChange: (value: string | null) => void; options: Option[] }) {
+  free,
+}: Wired & {
+  value: string | null;
+  onChange: (value: string | null) => void;
+  options: Option[];
+  /** The list only helps: what is typed is the value until it is one of the options. */
+  free?: boolean;
+}) {
   const t = useTranslations('form');
   const wiring = useFieldWiring();
   const list = useId();
   const picked = options.find((o) => o.value === value);
-  const [text, setText] = useState(picked?.label ?? '');
+  const [text, setText] = useState(picked?.label ?? (free ? (value ?? '') : ''));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const wrap = useRef<HTMLSpanElement>(null);
@@ -405,7 +419,7 @@ export function Combobox({
   const [seen, setSeen] = useState(picked?.label);
   if (picked?.label !== seen) {
     setSeen(picked?.label);
-    setText(picked?.label ?? '');
+    if (picked || !free) setText(picked?.label ?? '');
   }
 
   const matches = useMemo(() => {
@@ -425,7 +439,7 @@ export function Combobox({
   };
   const close = () => {
     setOpen(false);
-    setText(picked?.label ?? '');
+    if (picked || !free) setText(picked?.label ?? '');
   };
   const key = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -471,7 +485,8 @@ export function Combobox({
           setText(e.target.value);
           setActive(0);
           setOpen(true);
-          if (value !== null) onChange(null);
+          if (free) onChange(e.target.value);
+          else if (value !== null) onChange(null);
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={key}
@@ -480,7 +495,7 @@ export function Combobox({
         aria-hidden
         className="pointer-events-none absolute inset-e-3 top-1/2 size-5 -translate-y-1/2 text-muted"
       />
-      {open && (
+      {open && !(free && !visible.length) && (
         <ul
           id={list}
           role="listbox"

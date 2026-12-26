@@ -1,6 +1,5 @@
 {
   "title": "My time",
-  "help": "Check in, see your week, ask for leave, finish your training.",
   "today": "Today",
   "serverTime": "Server time {time}",
   "noShift": "You have no shift to check in to.",

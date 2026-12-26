@@ -22,7 +22,7 @@
   "excEmpty": "لا توجد طلبات استثناء.",
   "excNew": "طلب استثناء",
   "excTarget": "نوع السجل",
-  "excTargetId": "معرّف السجل",
+  "excTargetId": "السجل",
   "excRevision": "النسخة",
   "excAction": "الإجراء",
   "excReason": "السبب",

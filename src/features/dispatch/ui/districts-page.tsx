@@ -9,6 +9,7 @@ import { Allow } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { TextInput } from '@/shared/ui/controls';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -40,7 +41,7 @@ function Upload({ onPreview }: { onPreview: (b: Boundary | null) => void }) {
       <p className="text-sm text-muted">{t('uploadHelp')}</p>
       <form
         noValidate
-        className="sm:grid-cols-2 grid gap-3"
+        className="grid gap-3 md:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
           setTried(true);
@@ -71,7 +72,7 @@ function Upload({ onPreview }: { onPreview: (b: Boundary | null) => void }) {
         <Field label={t('name')} required error={bad(name)}>
           <TextInput value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <div className="sm:col-span-2">
+        <div className="md:col-span-2">
           <Field
             label={t('file')}
             required
@@ -90,7 +91,7 @@ function Upload({ onPreview }: { onPreview: (b: Boundary | null) => void }) {
             </p>
           )}
         </div>
-        <div className="sm:col-span-2">
+        <div className="md:col-span-2">
           <Allow roles={['SA']}>
             <Button type="submit" variant="primary" busy={create.isPending} disabled={!boundary}>
               {t('save')}
@@ -108,7 +109,7 @@ export function DistrictsPage() {
   const [preview, setPreview] = useState<Boundary | null>(null);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <QueryView query={query} empty={t('empty')}>
         {(page) => {
           const shapes: MapShape[] = [

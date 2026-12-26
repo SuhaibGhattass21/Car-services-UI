@@ -22,7 +22,7 @@ function Lines({ towAgreed }: { towAgreed: boolean }) {
   const t = useTranslations('tow');
   return (
     <Section title={t('lines')}>
-      <dl className="sm:grid-cols-2 grid gap-3">
+      <dl className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-1 rounded-md border border-line bg-surface p-3">
           <dt className="font-semibold">{t('towLine')}</dt>
           <dd>

@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Word } from '@/shared/i18n/word';
+import { Named, useNames } from '@/shared/names/named';
 import { Button } from '@/shared/ui/button';
 import { MoneyInput } from '@/shared/ui/controls';
 import { Money, Ref } from '@/shared/ui/data';
@@ -47,6 +49,7 @@ function Position({ invoice }: { invoice: string }) {
 
 function Reversals({ items }: { items: Allocation[] }) {
   const t = useTranslations('invoices');
+  const nameOf = useNames(items.map((a) => a.reversed_by));
   return (
     <ul className="grid gap-2">
       {items.map((a) => (
@@ -56,12 +59,10 @@ function Reversals({ items }: { items: Allocation[] }) {
         >
           <span className="flex items-center gap-2">
             <Money minor={a.amount} />
-            <Ref>{(a.invoice_line ?? a.component ?? a.quote ?? a.id).slice(0, 8)}</Ref>
+            <Named id={a.invoice_line ?? a.component ?? a.quote ?? a.id} />
           </span>
           {a.reversed_by && (
-            <ToneBadge tone="danger">
-              {t('allocate.reversedBy', { ref: a.reversed_by.slice(0, 8) })}
-            </ToneBadge>
+            <ToneBadge tone="danger">{t('allocate.reversedBy', { ref: nameOf(a.reversed_by) })}</ToneBadge>
           )}
         </li>
       ))}
@@ -118,7 +119,7 @@ export function AllocatePage({ id }: { id: string }) {
         ) : (
           <div className="grid gap-6">
             <RecordHeader
-              reference={payment.transaction_ref ?? payment.id.slice(0, 8)}
+              reference={payment.transaction_ref ?? payment.payer}
               status={<StatusBadge entity="payment" state={payment.state} />}
               at={payment.updated_at}
               primary={
@@ -177,7 +178,7 @@ export function AllocatePage({ id }: { id: string }) {
                 confirm={a('apply')}
                 command={allocate}
                 input={() => ({ allocations: body })}
-                blocker={({ code }) => (code === 'over_allocated' ? a('tooMuch') : code)}
+                blocker={({ code }) => (code === 'over_allocated' ? a('tooMuch') : <Word code={code} />)}
                 onDone={() => {
                   toast(a('done'));
                   setAmounts({});

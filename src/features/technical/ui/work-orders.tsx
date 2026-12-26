@@ -6,6 +6,8 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { useWord } from '@/shared/i18n/word';
+import { About, Named, useNames } from '@/shared/names/named';
 import { PartnerPicker } from '@/shared/pickers/pickers';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
@@ -13,13 +15,15 @@ import { DateTimeInput, Select, TextArea } from '@/shared/ui/controls';
 import { Age, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
-import { StatusBadge } from '@/shared/ui/status';
+import { StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
 import {
   type WorkOrder,
+  qualityResultQuery,
   requestItemsFor,
   specificationQuery,
   useAssign,
@@ -32,14 +36,16 @@ import { type Step, canCancel, mayDo, mayReadFeedback, mayWriteFeedback, nextSte
 
 const states = ['pending', 'authorized', 'in_progress', 'completed', 'cancelled'] as const;
 
-const columns = (t: ReturnType<typeof useTranslations<'work'>>): Column<WorkOrder>[] => [
+const columns = (t: ReturnType<typeof useTranslations<'work'>>, car: string): Column<WorkOrder>[] => [
   { id: 'ref', header: t('reference'), cell: (w) => <Ref>{w.ref}</Ref> },
+  { id: 'car', header: car, cell: (w) => <About id={w.job} /> },
   { id: 'state', header: t('state'), cell: (w) => <StatusBadge entity="work_order" state={w.state} /> },
   { id: 'scope', header: t('scope'), cell: (w) => w.scope, priority: 'low' },
   { id: 'due', header: t('due'), cell: (w) => (w.due ? <Age at={w.due} /> : '—'), priority: 'low' },
 ];
 
 export function WorkOrdersPage() {
+  const word = useWord();
   const t = useTranslations('work');
   const s = useTranslations('states.any');
   const state = useQueueState([
@@ -50,11 +56,11 @@ export function WorkOrdersPage() {
   );
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Queue
         query={query}
         state={state}
-        columns={columns(t)}
+        columns={columns(t, word('vehicle'))}
         rowHref={(w) => `/work-orders/${w.id}`}
         label={t('table')}
         empty={t('empty')}
@@ -126,7 +132,7 @@ function Assign({ order, onClose }: { order: WorkOrder; onClose: () => void }) {
       onOpenChange={(o) => !o && onClose()}
       title={t('assignTitle')}
       facts={[
-        { label: t('workshop'), value: order.workshop ? <Ref>{order.workshop}</Ref> : t('noWorkshop') },
+        { label: t('workshop'), value: order.workshop ? <Named id={order.workshop} /> : t('noWorkshop') },
         { label: 'v', value: order.version },
       ]}
       confirm={order.workshop ? t('reassign') : t('assign')}
@@ -146,6 +152,7 @@ function Assign({ order, onClose }: { order: WorkOrder; onClose: () => void }) {
 
 function Specification({ id }: { id: string }) {
   const t = useTranslations('work');
+  const word = useWord();
   const query = useQuery(specificationQuery(id));
   return (
     <Section title={t('specification')}>
@@ -159,13 +166,42 @@ function Specification({ id }: { id: string }) {
                 <span className="text-sm text-muted">
                   {t('qty')}: {l.qty} {l.unit}
                   {l.brand ? ` · ${t('brand')}: ${l.brand}` : ''}
-                  {l.condition ? ` · ${t('condition')}: ${l.condition}` : ''}
+                  {l.condition ? ` · ${t('condition')}: ${word(l.condition)}` : ''}
                 </span>
               </li>
             ))}
           </ul>
         )}
       </QueryView>
+    </Section>
+  );
+}
+
+const resultTone = { draft: 'waiting', pass: 'success', fail: 'danger', conditional: 'waiting' } as const;
+
+/** What quality control found, for the people who did the work. Until there is a check, one line says it is next. */
+function Quality({ id }: { id: string }) {
+  const t = useTranslations('work');
+  const may = useSession().roles.some((r) => ['Ops', 'Workshop', 'Technical'].includes(r));
+  const query = useQuery({ ...qualityResultQuery(id), enabled: may });
+  const latest = query.data?.items[0];
+  if (!latest)
+    return (
+      <p role="status" className="rounded-md bg-accent-soft p-3 font-semibold">
+        {t('qualityNext')}
+      </p>
+    );
+  return (
+    <Section
+      title={t('quality')}
+      action={<ToneBadge tone={resultTone[latest.result]}>{t(`results.${latest.result}`)}</ToneBadge>}
+    >
+      {latest.findings && <p>{latest.findings}</p>}
+      {latest.critical && (
+        <p role="note" className="rounded-md bg-danger-bg p-3 text-danger-fg">
+          {t('qualityCritical')}
+        </p>
+      )}
     </Section>
   );
 }
@@ -184,6 +220,7 @@ export function WorkOrderPage({ id }: { id: string }) {
           <div className="grid gap-6">
             <RecordHeader
               reference={w.ref}
+              subject={w.job}
               status={<StatusBadge entity="work_order" state={w.state} />}
               at={w.updated_at}
               primary={
@@ -208,11 +245,7 @@ export function WorkOrderPage({ id }: { id: string }) {
                   : []),
               ]}
             />
-            {w.state === 'completed' && (
-              <p role="status" className="rounded-md bg-accent-soft p-3 font-semibold">
-                {t('qualityNext')}
-              </p>
-            )}
+            {w.state === 'completed' && <Quality id={w.id} />}
             <Section title={t('title')}>
               <Facts
                 items={[
@@ -220,19 +253,17 @@ export function WorkOrderPage({ id }: { id: string }) {
                   {
                     label: t('workshop'),
                     value: w.workshop ? (
-                      <Ref>{w.workshop}</Ref>
+                      <Named id={w.workshop} />
                     ) : (
                       <span className="text-muted">{t('noWorkshop')}</span>
                     ),
                   },
                   ...(w.due ? [{ label: t('due'), value: <Age at={w.due} /> }] : []),
-                  { label: t('job'), value: <Ref>{w.job.slice(0, 8)}</Ref> },
+                  { label: t('job'), value: <Named id={w.job} /> },
                   ...(w.correction_of
-                    ? [{ label: t('correctionOf'), value: <Ref>{w.correction_of.slice(0, 8)}</Ref> }]
+                    ? [{ label: t('correctionOf'), value: <Named id={w.correction_of} /> }]
                     : []),
-                  ...(w.failed_qc
-                    ? [{ label: t('failedQc'), value: <Ref>{w.failed_qc.slice(0, 8)}</Ref> }]
-                    : []),
+                  ...(w.failed_qc ? [{ label: t('failedQc'), value: <Named id={w.failed_qc} /> }] : []),
                   ...(w.notes ? [{ label: t('notes'), value: w.notes }] : []),
                 ]}
               />
@@ -262,6 +293,7 @@ function Create({ job, request, onClose }: { job: string; request: string; onClo
   const toast = useToast();
   const create = useCreateWorkOrder(job);
   const items = useQuery(requestItemsFor(request));
+  const nameOf = useNames((items.data?.items ?? []).map((i) => i.service));
   const [item, setItem] = useState('');
   const [scope, setScope] = useState('');
   const [workshop, setWorkshop] = useState<string | null>(null);
@@ -272,7 +304,7 @@ function Create({ job, request, onClose }: { job: string; request: string; onClo
       open
       onOpenChange={(o) => !o && onClose()}
       title={t('createTitle')}
-      facts={[{ label: t('job'), value: <Ref>{job.slice(0, 8)}</Ref> }]}
+      facts={[{ label: t('job'), value: <Named id={job} /> }]}
       confirm={t('create')}
       command={create}
       input={() => ({
@@ -288,7 +320,7 @@ function Create({ job, request, onClose }: { job: string; request: string; onClo
         <Select
           value={item}
           onChange={setItem}
-          options={list.map((i) => ({ value: i.id, label: i.detail ?? i.id.slice(0, 8) }))}
+          options={list.map((i) => ({ value: i.id, label: i.detail ?? nameOf(i.service) }))}
         />
       </Field>
       <Field label={t('scope')} required>

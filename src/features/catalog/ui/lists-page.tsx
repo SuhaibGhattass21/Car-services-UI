@@ -7,13 +7,15 @@ import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
+import { useWord } from '@/shared/i18n/word';
+import { Adding } from '@/shared/ui/adding';
 import { Button } from '@/shared/ui/button';
 import { Checkbox, Select, TextInput } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
 import { applyProblem, useZodForm } from '@/shared/ui/form';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
-import { Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
 import { type Lookup, lookupsQuery, useArchive, useCreateLookup, useMerge, useRelabel } from '../api';
 import { familiesOf, tree } from '../rules';
@@ -36,71 +38,76 @@ function AddOption({ family, options }: { family: string; options: Lookup[] }) {
   const form = useZodForm(schema, { family, code: '', parent: '', label_en: '', label_ar: '', active: true });
   const e = form.formState.errors;
   return (
-    <Section title={t('add')}>
-      <form
-        noValidate
-        className="grid gap-4 md:grid-cols-2"
-        onSubmit={form.handleSubmit((v) =>
-          create.mutate(
-            { ...v, parent: v.parent || undefined },
-            {
-              onSuccess: () => {
-                toast(t('saved'));
-                form.reset({
-                  family: v.family,
-                  code: '',
-                  parent: '',
-                  label_en: '',
-                  label_ar: '',
-                  active: true,
-                });
-              },
-              onError: (p) => applyProblem(form, p),
-            },
-          ),
-        )}
-      >
-        <Field label={t('family')} required error={e.family}>
-          <TextInput dir="ltr" {...form.register('family')} />
-        </Field>
-        <Field label={t('code')} required error={e.code}>
-          <TextInput dir="ltr" {...form.register('code')} />
-        </Field>
-        <Field label={t('en')} required error={e.label_en}>
-          <TextInput dir="ltr" {...form.register('label_en')} />
-        </Field>
-        <Field label={t('ar')} required error={e.label_ar}>
-          <TextInput dir="rtl" {...form.register('label_ar')} />
-        </Field>
-        <Field label={t('parent')}>
-          <Controller
-            control={form.control}
-            name="parent"
-            render={({ field }) => (
-              <Select
-                {...field}
-                placeholder={t('noParent')}
-                options={options.map((o) => ({ value: o.id, label: o.label_en }))}
+    <Adding label={t('add')}>
+      {(close) => (
+        <div className="grid gap-4">
+          <form
+            noValidate
+            className="grid gap-4 md:grid-cols-2"
+            onSubmit={form.handleSubmit((v) =>
+              create.mutate(
+                { ...v, parent: v.parent || undefined },
+                {
+                  onSuccess: () => {
+                    close();
+                    toast(t('saved'));
+                    form.reset({
+                      family: v.family,
+                      code: '',
+                      parent: '',
+                      label_en: '',
+                      label_ar: '',
+                      active: true,
+                    });
+                  },
+                  onError: (p) => applyProblem(form, p),
+                },
+              ),
+            )}
+          >
+            <Field label={t('family')} required error={e.family}>
+              <TextInput dir="ltr" {...form.register('family')} />
+            </Field>
+            <Field label={t('code')} required error={e.code}>
+              <TextInput dir="ltr" {...form.register('code')} />
+            </Field>
+            <Field label={t('en')} required error={e.label_en}>
+              <TextInput dir="ltr" {...form.register('label_en')} />
+            </Field>
+            <Field label={t('ar')} required error={e.label_ar}>
+              <TextInput dir="rtl" {...form.register('label_ar')} />
+            </Field>
+            <Field label={t('parent')}>
+              <Controller
+                control={form.control}
+                name="parent"
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    placeholder={t('noParent')}
+                    options={options.map((o) => ({ value: o.id, label: o.label_en }))}
+                  />
+                )}
               />
-            )}
-          />
-        </Field>
-        <Field label={t('active')}>
-          <Controller
-            control={form.control}
-            name="active"
-            render={({ field }) => (
-              <Checkbox label={t('active')} checked={field.value} onChange={field.onChange} />
-            )}
-          />
-        </Field>
-        <div>
-          <Button type="submit" variant="primary" busy={create.isPending}>
-            {t('save')}
-          </Button>
+            </Field>
+            <Field label={t('active')}>
+              <Controller
+                control={form.control}
+                name="active"
+                render={({ field }) => (
+                  <Checkbox label={t('active')} checked={field.value} onChange={field.onChange} />
+                )}
+              />
+            </Field>
+            <div>
+              <Button type="submit" variant="primary" busy={create.isPending}>
+                {t('save')}
+              </Button>
+            </div>
+          </form>
         </div>
-      </form>
-    </Section>
+      )}
+    </Adding>
   );
 }
 
@@ -200,6 +207,7 @@ function Archive({ option, onClose }: { option: Lookup; onClose: () => void }) {
 }
 
 export function ListsPage() {
+  const word = useWord();
   const t = useTranslations('catalog.lists');
   const locale = useLocale();
   const query = useQuery(lookupsQuery());
@@ -209,7 +217,7 @@ export function ListsPage() {
   );
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <QueryView query={query} empty={t('empty')}>
         {(page) => {
           const families = familiesOf(page.items);
@@ -227,14 +235,17 @@ export function ListsPage() {
                     onClick={() => setPicked(f.family)}
                     className="flex h-10 items-center justify-between rounded-md px-3 text-start font-semibold hover:bg-accent-soft aria-[current=true]:bg-accent-soft"
                   >
-                    <span dir="ltr">{f.family}</span>
+                    <span>{word(f.family)}</span>
                     <span className="text-sm text-muted">{f.count}</span>
                   </button>
                 ))}
               </nav>
               <div className="grid content-start gap-6">
                 <section aria-label={t('options')} className="grid gap-2">
-                  <h2 className="text-xl font-semibold">{family || t('pick')}</h2>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-xl font-semibold">{family ? word(family) : t('pick')}</h2>
+                    <AddOption key={family} family={family} options={options} />
+                  </div>
                   {options.length === 0 && <p className="text-muted">{t('emptyFamily')}</p>}
                   <ul className="grid gap-1">
                     {tree(options).map(({ option, depth }) => (
@@ -277,7 +288,6 @@ export function ListsPage() {
                     ))}
                   </ul>
                 </section>
-                <AddOption key={family} family={family} options={options} />
               </div>
               {dialog?.kind === 'relabel' && (
                 <Relabel option={dialog.option} onClose={() => setDialog(null)} />

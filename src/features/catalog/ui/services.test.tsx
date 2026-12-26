@@ -108,6 +108,9 @@ test('retiring says approved work is untouched', async () => {
 test('the create form needs every required field before anything is sent', async () => {
   renderApp(<ServicesPage />);
   await userEvent.click(await screen.findByRole('button', { name: 'Create service' }));
+  await userEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', { name: 'Create service' }),
+  );
   expect((await screen.findAllByText('This field is required.')).length).toBeGreaterThan(5);
   expect(sent).toEqual([]);
 });

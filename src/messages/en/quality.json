@@ -26,7 +26,7 @@
   "noteNeeded": "Say what is wrong before this can be sent.",
   "corrective": "Corrective work order",
   "photo": "Photo or document",
-  "template": "QC form template id",
+  "template": "Quality form",
   "templateHelp": "The quality form of this service. It lists the criteria.",
   "load": "Load the checklist",
   "noCriteria": "This form has no criteria.",
@@ -81,5 +81,7 @@
   "disclosed": "Issue disclosed",
   "followsFailed": "Follows a failed check",
   "thisReport": "This check",
-  "reportResult": "Result so far"
+  "reportResult": "Result so far",
+  "checked": "What was checked",
+  "notFinished": "The repair is not finished yet. The check opens as soon as the workshop completes the work."
 }

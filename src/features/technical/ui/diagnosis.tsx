@@ -4,13 +4,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
+import { FilledForm, mayReadForms } from '@/shared/forms/filled-form';
+import { FormField } from '@/shared/forms/form-field';
+import { useWord, Word } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
 import { PartnerPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
-import { DateTimeInput, MoneyInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
-import { Age, Money, Ref } from '@/shared/ui/data';
+import { Combobox, DateTimeInput, MoneyInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
+import { Age, Money } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, Section } from '@/shared/ui/record';
 import { StatusBadge } from '@/shared/ui/status';
@@ -30,6 +36,7 @@ function Write({ work, onClose }: { work: string; onClose: () => void }) {
   const t = useTranslations('diagnosis');
   const toast = useToast();
   const create = useCreateDiagnosis();
+  const word = useWord();
   const [v, setV] = useState({
     form: '',
     symptoms: '',
@@ -60,7 +67,7 @@ function Write({ work, onClose }: { work: string; onClose: () => void }) {
       open
       onOpenChange={(o) => !o && onClose()}
       title={t('writeTitle')}
-      facts={[{ label: t('title'), value: <Ref>{work.slice(0, 8)}</Ref> }]}
+      facts={[{ label: t('title'), value: <Named id={work} /> }]}
       confirm={t('write')}
       command={create}
       input={() => ({
@@ -82,9 +89,13 @@ function Write({ work, onClose }: { work: string; onClose: () => void }) {
       ready={ok}
       onDone={() => toast(t('saved'))}
     >
-      <Field label={t('form')} required>
-        <TextInput dir="ltr" {...text('form')} />
-      </Field>
+      <FormField
+        kind="diagnosis"
+        work={work}
+        label={t('form')}
+        value={v.form}
+        onChange={(form) => setV({ ...v, form })}
+      />
       <Field label={t('symptoms')} required>
         <TextArea {...text('symptoms')} />
       </Field>
@@ -97,12 +108,17 @@ function Write({ work, onClose }: { work: string; onClose: () => void }) {
       <Field label={t('proposed')} required>
         <TextArea {...text('proposed')} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('laborInput')} required>
           <MoneyInput value={labor} onChange={setLabor} />
         </Field>
         <Field label={t('severity')} required>
-          <TextInput {...text('severity')} />
+          <Combobox
+            free
+            value={v.severity}
+            onChange={(severity) => setV({ ...v, severity: severity ?? '' })}
+            options={['low', 'medium', 'high'].map((c) => ({ value: c, label: word(c) }))}
+          />
         </Field>
         <Field label={t('etaInput')} required>
           <DateTimeInput value={eta} onChange={setEta} />
@@ -122,7 +138,8 @@ function Revise({ d, onClose }: { d: Diagnosis; onClose: () => void }) {
   const t = useTranslations('diagnosis');
   const toast = useToast();
   const revise = useReviseDiagnosis(d);
-  const [form, setForm] = useState('');
+  // The first answers stay attached until the person fills the form again.
+  const [form, setForm] = useState(d.form);
   const [findings, setFindings] = useState(d.findings);
   const [proposed, setProposed] = useState(d.proposed);
   const [labor, setLabor] = useState<number | null>(null);
@@ -149,9 +166,7 @@ function Revise({ d, onClose }: { d: Diagnosis; onClose: () => void }) {
       onDone={() => toast(t('revised'))}
     >
       <p className="text-sm text-muted">{t('reviseHelp')}</p>
-      <Field label={t('form')} required>
-        <TextInput dir="ltr" value={form} onChange={(e) => setForm(e.target.value)} />
-      </Field>
+      <FormField kind="diagnosis" work={d.work} label={t('form')} value={form} onChange={setForm} />
       <Field label={t('findings')} required>
         <TextArea value={findings} onChange={(e) => setFindings(e.target.value)} />
       </Field>
@@ -175,7 +190,7 @@ function Submit({ d, onClose }: { d: Diagnosis; onClose: () => void }) {
       onOpenChange={(o) => !o && onClose()}
       title={t('submitTitle')}
       facts={[
-        { label: t('severity'), value: d.severity },
+        { label: t('severity'), value: <Word code={d.severity ?? '—'} /> },
         { label: 'v', value: d.version },
       ]}
       confirm={t('submit')}
@@ -226,6 +241,7 @@ function DecideIt({
 function Version({ d, n, roles }: { d: Diagnosis; n: number; roles: string[] }) {
   const t = useTranslations('diagnosis');
   const [dialog, setDialog] = useState<'submit' | 'decide' | 'revise' | null>(null);
+  const [form, setForm] = useState(false);
   const action = diagnosisAction(d.state, roles);
   const comps = componentsOf(d);
   return (
@@ -249,12 +265,20 @@ function Version({ d, n, roles }: { d: Diagnosis; n: number; roles: string[] }) 
             value: comps.length ? comps.join(', ') : <span className="text-muted">{t('noComponents')}</span>,
           },
           { label: t('proposed'), value: d.proposed },
-          { label: t('severity'), value: d.severity },
+          { label: t('severity'), value: <Word code={d.severity ?? '—'} /> },
           { label: t('labor'), value: <Money minor={d.labor} /> },
           { label: t('eta'), value: <Age at={d.eta} /> },
           ...(d.notes ? [{ label: t('notes'), value: d.notes }] : []),
         ]}
       />
+      {mayReadForms(roles) && (
+        <details onToggle={(e) => setForm(e.currentTarget.open)}>
+          <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold text-link">
+            {t('showForm')}
+          </summary>
+          {form && <FilledForm submission={d.form} />}
+        </details>
+      )}
       {dialog === 'submit' && <Submit d={d} onClose={() => setDialog(null)} />}
       {dialog === 'decide' && <DecideIt d={d} onClose={() => setDialog(null)} />}
       {dialog === 'revise' && <Revise d={d} onClose={() => setDialog(null)} />}
@@ -278,7 +302,7 @@ function Review({ id }: { id: string }) {
               { label: t('findings'), value: r.findings },
               { label: t('components'), value: componentsOf(r).join(', ') || t('noComponents') },
               { label: t('proposed'), value: r.proposed },
-              { label: t('severity'), value: r.severity },
+              { label: t('severity'), value: <Word code={r.severity ?? '—'} /> },
             ]}
           />
           {r.state === 'submitted' && (
@@ -307,7 +331,7 @@ export function DiagnosisPage({ work }: { work: string }) {
   if (denied || (roles.includes('Ops') && !author))
     return (
       <div className="grid gap-4">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {picked ? (
           <Review id={picked} />
         ) : (
@@ -315,7 +339,7 @@ export function DiagnosisPage({ work }: { work: string }) {
             <p className="text-sm text-muted">{t('pickDiagnosis')}</p>
             <div className="flex flex-wrap items-end gap-3">
               <Field label={t('diagnosisId')}>
-                <TextInput dir="ltr" value={typed} onChange={(e) => setTyped(e.target.value)} />
+                <RecordPicker kind="diagnosis" value={typed} onChange={setTyped} />
               </Field>
               <Button disabled={!typed.trim()} onClick={() => setPicked(typed.trim())}>
                 {t('open')}
@@ -328,7 +352,7 @@ export function DiagnosisPage({ work }: { work: string }) {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {author && (
           <Button variant="primary" onClick={() => setWriting(true)}>
             {t('write')}

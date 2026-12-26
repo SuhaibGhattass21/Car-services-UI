@@ -22,7 +22,7 @@
   "excEmpty": "No exception requests.",
   "excNew": "Request an exception",
   "excTarget": "Record kind",
-  "excTargetId": "Record id",
+  "excTargetId": "Record",
   "excRevision": "Revision",
   "excAction": "Action",
   "excReason": "Reason",

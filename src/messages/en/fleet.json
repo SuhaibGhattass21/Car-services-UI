@@ -1,7 +1,7 @@
 {
   "title": "Fleet",
   "table": "Service vehicles",
-  "empty": "No vehicles yet. Add the first one below.",
+  "empty": "No vehicles yet. Add the first one.",
   "plate": "Plate",
   "kind": "Type",
   "status": "Status",

@@ -16,3 +16,12 @@ export function parseMoney(text: string): number | null {
 
 /** A whole number with grouping and Latin digits in both languages (odometer, counts). Not money. */
 export const formatInt = (n: number, locale: Locale) => new Intl.NumberFormat(tag[locale]).format(n);
+
+/** For cards and chart axes: "EGP 684.5K". The exact amount is always one press away, in the table. */
+export const formatMoneyShort = (minor: number, locale: Locale) =>
+  new Intl.NumberFormat(tag[locale], {
+    style: 'currency',
+    currency: 'EGP',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(minor / 100);

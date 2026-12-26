@@ -252,6 +252,24 @@
 .openable:focus-within::before {
   transform: none;
 }
+/* In a table the edge belongs to the first cell. On the row itself it would become a cell and push every column. */
+tr.openable::before {
+  content: none;
+}
+tr.openable > :first-child::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  background: var(--brand);
+  transform: scaleY(0);
+  transition: transform var(--move) var(--ease-brand);
+}
+tr.openable:hover > :first-child::before,
+tr.openable:focus-within > :first-child::before {
+  transform: none;
+}
 
 /* Plate: the blue strip along the top edge is what makes it read as a number plate. */
 .plate {
@@ -269,64 +287,34 @@
   }
 }
 
-/* 6. Welcome panel (sign-in only): navy on the reading side, one slanted teal band, the mark too big for the panel.
-   Pure CSS and one inline SVG. The mark is uncovered once in 700ms from tail to nose, then rests. */
-.welcome {
-  position: relative;
-  overflow: hidden;
-  background: var(--nav);
-  color: var(--nav-ink);
-}
-.welcome::before {
-  content: '';
-  position: absolute;
-  inset-block: -20%;
-  inset-inline-start: 42%;
-  inline-size: 38%;
-  background: var(--action);
-  opacity: 0.35;
-  transform: skewX(-18deg);
-}
-[dir='rtl'] .welcome::before {
-  transform: skewX(18deg);
-}
-.welcome-mark {
-  position: absolute;
-  inset-block-end: -6%;
-  inset-inline-end: -38%;
-  inline-size: 150%;
-  max-inline-size: none;
-  fill: var(--brand-on-nav);
-  opacity: 0.22;
-  clip-path: inset(0 0 0 0);
-  animation: welcome-reveal 700ms var(--ease-brand) both;
-}
-[dir='rtl'] .welcome-mark {
-  transform: scaleX(-1);
-}
-@keyframes welcome-reveal {
-  from {
-    clip-path: inset(0 100% 0 0);
+/* 6. Stacked table. Under 768px every row of a `.stack` table is a card: the first cell takes the line, each other cell
+   carries its column name above the value, so nothing scrolls sideways on a phone. */
+@media (max-width: 47.99rem) {
+  .stack,
+  .stack tbody {
+    display: block;
   }
-  to {
-    clip-path: inset(0 0 0 0);
+  .stack thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-}
-[dir='rtl'] .welcome-mark {
-  animation-name: welcome-reveal-rtl;
-}
-@keyframes welcome-reveal-rtl {
-  from {
-    clip-path: inset(0 0 0 100%);
+  .stack tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  to {
-    clip-path: inset(0 0 0 0);
+  .stack tbody tr > :first-child {
+    grid-column: 1 / -1;
   }
-}
-@media (max-width: 1023px) {
-  .welcome-mark {
-    inset-inline-end: -10%;
-    inline-size: 60%;
+  .stack [data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    margin-block-end: 0.125rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 }
 
@@ -378,6 +366,18 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* Names on the simple drawing of the city, quiet under the marks. */
+.map-place {
+  pointer-events: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.map-place[data-water] {
+  font-style: italic;
+  color: var(--brand);
 }
 
 /* 8. Printed documents: A4, the light logo, one thin teal rule, nothing else. */
@@ -475,4 +475,221 @@
 .hatched {
   background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line-strong) 6px 7px);
   background-color: var(--sunken);
+}
+
+/* 12. Entrances: content rises 10px into place, one after the other (`--i`), once. Never on every poll. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 420ms var(--ease-brand) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .pop {
+    animation: pop var(--move) var(--ease-brand) backwards;
+    transform-origin: var(
+      --radix-popover-content-transform-origin,
+      var(--radix-dropdown-menu-content-transform-origin, center)
+    );
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  .fade {
+    animation: fade var(--move) ease-out backwards;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  /* a side panel arrives from its own edge */
+  .slide-in {
+    animation: slide-in 320ms var(--ease-brand) backwards;
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(var(--from, 100%));
+    }
+  }
+  [dir='rtl'] .slide-in {
+    --from: -100%;
+  }
+  /* the phone menu arrives from the reading side */
+  .slide-from-start {
+    --from: -100%;
+    animation: slide-in 280ms var(--ease-brand) backwards;
+  }
+  [dir='rtl'] .slide-from-start {
+    --from: 100%;
+  }
+}
+
+/* 13. The 3D set. One floating piece on a screen: a slow 6px breath, moved by the compositor only. */
+.art-float {
+  animation: art-float 6s ease-in-out infinite;
+}
+@keyframes art-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 14. A list that is loading: a light band passes over the shape of the rows. */
+.shimmer {
+  background: linear-gradient(100deg, var(--sunken) 40%, var(--accent-soft) 50%, var(--sunken) 60%) 0 0 / 300%
+    100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+[dir='rtl'] .shimmer {
+  animation-direction: reverse;
+}
+
+/* 15. The hero of a dashboard and the sign-in panel: navy with two soft teal lights and a fine road grid. */
+.night {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--nav-ink);
+  background:
+    radial-gradient(
+      60% 90% at 85% 0%,
+      color-mix(in srgb, var(--brand-on-nav) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 80% at 10% 110%,
+      color-mix(in srgb, var(--color-info) 26%, transparent),
+      transparent 70%
+    ),
+    var(--nav);
+}
+[dir='rtl'] .night {
+  background:
+    radial-gradient(
+      60% 90% at 15% 0%,
+      color-mix(in srgb, var(--brand-on-nav) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 80% at 90% 110%,
+      color-mix(in srgb, var(--color-info) 26%, transparent),
+      transparent 70%
+    ),
+    var(--nav);
+}
+.night::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--nav-ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--nav-ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, transparent, black 60%, transparent);
+}
+/* the car stands on a lit floor */
+.floor {
+  position: relative;
+}
+.floor::before {
+  content: '';
+  position: absolute;
+  inset-inline: 6%;
+  inset-block-end: 4%;
+  block-size: 26%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--brand-on-nav) 45%, transparent),
+    transparent
+  );
+}
+.floor > img {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drive-in {
+    animation: drive-in 900ms var(--ease-brand) backwards;
+  }
+  @keyframes drive-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--from, 60px));
+    }
+  }
+  [dir='rtl'] .drive-in {
+    --from: -60px;
+  }
+}
+
+/* 16. Lift: a card that opens something rises 2px under the pointer. */
+.lift {
+  transition:
+    transform var(--move) var(--ease-brand),
+    box-shadow var(--move) var(--ease-brand),
+    border-color var(--move);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* 17. The menu's scroll bar: thin and navy, so it never draws the eye. */
+.nav-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--nav-active) transparent;
+}
+
+/* 18. Plots draw themselves once: a line from its first day, a bar from its baseline. */
+@media (prefers-reduced-motion: no-preference) {
+  .plot-line {
+    stroke-dasharray: 1;
+    animation: plot-line 900ms var(--ease-brand) backwards;
+  }
+  @keyframes plot-line {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .plot-bar {
+    transform-origin: left;
+    animation: plot-bar 520ms var(--ease-brand) backwards;
+  }
+  [dir='rtl'] .plot-bar {
+    transform-origin: right;
+  }
+  @keyframes plot-bar {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* 19. The step a car is in right now breathes. Only while somebody works on it. */
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
 }

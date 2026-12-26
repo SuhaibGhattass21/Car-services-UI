@@ -8,10 +8,6 @@ import type { TemplateQuestion } from './questions';
 const q = (
   over: Partial<TemplateQuestion> & Pick<TemplateQuestion, 'id' | 'position' | 'kind' | 'label_en'>,
 ): TemplateQuestion => ({
-  version: 1,
-  created_at: '2026-12-01T00:00:00Z',
-  updated_at: '2026-12-01T00:00:00Z',
-  template: 't1',
   code: over.id,
   label_ar: `س-${over.label_en}`,
   required: false,

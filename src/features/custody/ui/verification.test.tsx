@@ -104,7 +104,7 @@ test('a missing signature leads to the two-seat exception, and approval waits fo
     .find((b) => b.textContent === 'Approve')!;
   expect(go).toBeDisabled();
   await userEvent.type(
-    within(dialog).getByLabelText(/Exception record id/),
+    within(dialog).getByLabelText(/^Exception record/),
     '00000000-0000-4000-8000-000000000777',
   );
   await userEvent.click(go);

@@ -29,9 +29,8 @@ test('no data shows no rate, never a zero percent', async () => {
 
 test('a figure shows its number, its unit and how many records stand behind it', async () => {
   app(<ReportPage keyName="response" />);
-  expect(await screen.findByText('18')).toBeVisible();
+  expect((await screen.findAllByText('18 minutes'))[0]).toBeVisible();
   expect(screen.getAllByText('From 120 records').length).toBeGreaterThan(0);
-  expect(screen.getAllByText('minutes').length).toBeGreaterThan(0);
 });
 
 test('a provisional figure says so while the period is open, and the chart equals its table', async () => {
@@ -39,13 +38,13 @@ test('a provisional figure says so while the period is open, and the chart equal
   app(<ReportPage keyName="funnel" />);
   expect(await screen.findByText('Provisional: the period is still open')).toBeVisible();
   await user.click(await screen.findByRole('button', { name: 'Show as a table' }));
-  const table = screen.getByRole('table', { name: /· table/ });
+  const table = within(screen.getByRole('region', { name: /· table/ })).getByRole('table');
   expect(
     within(table)
       .getAllByRole('row')
       .slice(1)
       .map((r) => r.textContent),
-  ).toEqual(['calls200', 'confirmed120', 'closed90']);
+  ).toEqual(['Calls received200', 'Requests confirmed120', 'Jobs closed90']);
 });
 
 test('the manager’s evaluation and the measured output stay in separate sections', async () => {
@@ -55,9 +54,9 @@ test('the manager’s evaluation and the measured output stay in separate sectio
   )!;
   const measured = screen.getByRole('heading', { name: 'Measured output' }).closest('section')!;
   expect(evaluation).not.toBe(measured);
-  expect(within(evaluation).getByText('manager_rating')).toBeVisible();
-  expect(within(evaluation).queryByText('tasks_done')).toBeNull();
-  expect(within(measured).getByText('tasks_done')).toBeVisible();
+  expect(within(evaluation).getByText('Manager’s rating')).toBeVisible();
+  expect(within(evaluation).queryByText('Tasks done')).toBeNull();
+  expect(within(measured).getByText('Tasks done')).toBeVisible();
 });
 
 test('an Executive alone sees the numbers and no drill-down link', async () => {

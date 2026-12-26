@@ -76,7 +76,6 @@
   },
   "attendance": {
     "title": "Attendance",
-    "help": "Planned beside actual. The difference is in minutes and is not judged.",
     "empty": "No record in this state.",
     "state": "State",
     "states": {
@@ -110,7 +109,6 @@
   },
   "leave": {
     "title": "Leave",
-    "help": "Each request beside the shifts it touches.",
     "empty": "No request in this state.",
     "state": "State",
     "states": {

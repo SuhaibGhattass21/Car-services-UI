@@ -5,12 +5,14 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
+import { useWord } from '@/shared/i18n/word';
+import { Adding } from '@/shared/ui/adding';
 import { Button } from '@/shared/ui/button';
 import { DecimalInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
 import { Field } from '@/shared/ui/field';
 import { applyProblem, useZodForm } from '@/shared/ui/form';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
-import { Section } from '@/shared/ui/record';
 import { StatusBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
 import { type Template, templatesQuery, useCreateTemplate } from '../api';
@@ -33,78 +35,88 @@ function NewTemplate() {
   const form = useZodForm(schema, { kind: 'intake' as const, code: '', revision: '1', rules: '{}' });
   const parsed = parseRules(form.watch('rules') || '{}');
   return (
-    <Section title={t('create')}>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <form
-          noValidate
-          className="grid content-start gap-4"
-          onSubmit={form.handleSubmit((v) => {
-            const rules = parseRules(v.rules || '{}');
-            if (!rules.ok) return form.setError('rules', { message: 'invalid' }, { shouldFocus: true });
-            create.mutate(
-              {
-                kind: v.kind,
-                code: v.code,
-                revision: Number(v.revision),
-                rules: rules.value as Record<string, unknown>,
-              },
-              {
-                onSuccess: (r) => {
-                  toast(t('created'));
-                  router.push(`/settings/forms/${r.id}` as never);
-                },
-                onError: (p) => applyProblem(form, p),
-              },
-            );
-          })}
-        >
-          <Field label={t('kind')} required error={form.formState.errors.kind}>
-            <Controller
-              control={form.control}
-              name="kind"
-              render={({ field }) => (
-                <Select {...field} bare options={kinds.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />
+    <Adding label={t('create')} wide>
+      {(close) => (
+        <div className="grid gap-4">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <form
+              noValidate
+              className="grid content-start gap-4"
+              onSubmit={form.handleSubmit((v) => {
+                const rules = parseRules(v.rules || '{}');
+                if (!rules.ok) return form.setError('rules', { message: 'invalid' }, { shouldFocus: true });
+                create.mutate(
+                  {
+                    kind: v.kind,
+                    code: v.code,
+                    revision: Number(v.revision),
+                    rules: rules.value as Record<string, unknown>,
+                  },
+                  {
+                    onSuccess: (r) => {
+                      close();
+                      toast(t('created'));
+                      router.push(`/settings/forms/${r.id}` as never);
+                    },
+                    onError: (p) => applyProblem(form, p),
+                  },
+                );
+              })}
+            >
+              <Field label={t('kind')} required error={form.formState.errors.kind}>
+                <Controller
+                  control={form.control}
+                  name="kind"
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      bare
+                      options={kinds.map((k) => ({ value: k, label: t(`kinds.${k}`) }))}
+                    />
+                  )}
+                />
+              </Field>
+              <Field label={t('code')} required error={form.formState.errors.code}>
+                <TextInput dir="ltr" {...form.register('code')} />
+              </Field>
+              <Field label={t('revision')} required error={form.formState.errors.revision}>
+                <Controller
+                  control={form.control}
+                  name="revision"
+                  render={({ field }) => <DecimalInput {...field} />}
+                />
+              </Field>
+              <Field
+                label={t('rules')}
+                hint={t('rulesHelp')}
+                error={parsed.ok ? undefined : { message: 'invalid' }}
+              >
+                <TextArea dir="ltr" rows={6} {...form.register('rules')} />
+              </Field>
+              {!parsed.ok && (
+                <p role="alert" className="text-sm text-danger-fg">
+                  {t(`rulesErr.${parsed.error}`)}
+                </p>
               )}
-            />
-          </Field>
-          <Field label={t('code')} required error={form.formState.errors.code}>
-            <TextInput dir="ltr" {...form.register('code')} />
-          </Field>
-          <Field label={t('revision')} required error={form.formState.errors.revision}>
-            <Controller
-              control={form.control}
-              name="revision"
-              render={({ field }) => <DecimalInput {...field} />}
-            />
-          </Field>
-          <Field
-            label={t('rules')}
-            hint={t('rulesHelp')}
-            error={parsed.ok ? undefined : { message: 'invalid' }}
-          >
-            <TextArea dir="ltr" rows={6} {...form.register('rules')} />
-          </Field>
-          {!parsed.ok && (
-            <p role="alert" className="text-sm text-danger-fg">
-              {t(`rulesErr.${parsed.error}`)}
-            </p>
-          )}
-          <div>
-            <Button type="submit" variant="primary" busy={create.isPending} disabled={!parsed.ok}>
-              {t('create')}
-            </Button>
+              <div>
+                <Button type="submit" variant="primary" busy={create.isPending} disabled={!parsed.ok}>
+                  {t('create')}
+                </Button>
+              </div>
+            </form>
+            <div className="grid content-start gap-2">
+              <h3 className="font-semibold">{t('stepsTitle')}</h3>
+              <RuleSteps steps={parsed.ok ? parsed.steps : []} />
+            </div>
           </div>
-        </form>
-        <div className="grid content-start gap-2">
-          <h3 className="font-semibold">{t('stepsTitle')}</h3>
-          <RuleSteps steps={parsed.ok ? parsed.steps : []} />
         </div>
-      </div>
-    </Section>
+      )}
+    </Adding>
   );
 }
 
 export function FormsList() {
+  const word = useWord();
   const t = useTranslations('catalog.forms');
   const s = useTranslations('states.any');
   const defs = [
@@ -117,7 +129,7 @@ export function FormsList() {
   const state = useQueueState(defs);
   const query = useQuery(templatesQuery(state.filters.state as Template['state'] | undefined, state.key));
   const columns: Column<Template>[] = [
-    { id: 'code', header: t('code'), cell: (r) => <span dir="ltr">{r.code}</span> },
+    { id: 'code', header: t('code'), cell: (r) => word(r.code) },
     { id: 'kind', header: t('kind'), cell: (r) => t(`kinds.${r.kind}`) },
     {
       id: 'revision',
@@ -129,7 +141,10 @@ export function FormsList() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>{t('title')}</PageTitle>
+        <NewTemplate />
+      </div>
       <Queue
         query={query}
         state={state}
@@ -138,7 +153,6 @@ export function FormsList() {
         label={t('table')}
         empty={t('empty')}
       />
-      <NewTemplate />
     </div>
   );
 }

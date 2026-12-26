@@ -5,12 +5,14 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useWord } from '@/shared/i18n/word';
+import { Adding } from '@/shared/ui/adding';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, DecimalInput, MoneyInput, TextArea, TextInput } from '@/shared/ui/controls';
 import { Field } from '@/shared/ui/field';
 import { NotConfigured } from '@/shared/ui/page-state';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
-import { Section } from '@/shared/ui/record';
 import { StatusBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
 import { type Policy, policiesQuery, useCreatePolicy } from '../api';
@@ -62,105 +64,114 @@ function NewPolicy() {
   }
   const complete = !!family.trim() && !!scope.trim() && /^[1-9]\d*$/.test(revision) && values !== null;
   return (
-    <Section title={t('create')}>
-      <form
-        noValidate
-        className="grid gap-4 md:grid-cols-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setTried(true);
-          if (!complete || !values) return;
-          create.mutate(
-            {
-              family: family.trim(),
-              scope: scope.trim(),
-              revision: Number(revision),
-              values,
-              ...(effective ? { effective_at: effective } : {}),
-            },
-            {
-              onSuccess: (r) => {
-                toast(t('created'));
-                router.push(`/settings/policies/${r.id}` as never);
-              },
-            },
-          );
-        }}
-      >
-        <Field
-          label={t('family')}
-          required
-          error={tried && !family.trim() ? { message: 'required' } : undefined}
-        >
-          <TextInput dir="ltr" value={family} onChange={(e) => setFamily(e.target.value)} />
-        </Field>
-        <Field
-          label={t('scope')}
-          required
-          error={tried && !scope.trim() ? { message: 'required' } : undefined}
-        >
-          <TextInput dir="ltr" value={scope} onChange={(e) => setScope(e.target.value)} />
-        </Field>
-        <Field
-          label={t('revision')}
-          required
-          error={tried && !/^[1-9]\d*$/.test(revision) ? { message: 'required' } : undefined}
-        >
-          <DecimalInput value={revision} onChange={setRevision} />
-        </Field>
-        <Field label={t('effective')}>
-          <DateTimeInput value={effective} onChange={setEffective} />
-        </Field>
-        {pricing ? (
-          <>
-            <Field label={t('fixed')}>
-              <MoneyInput value={fixed} onChange={setFixed} />
+    <Adding label={t('create')} wide>
+      {(close) => (
+        <div className="grid gap-4">
+          <form
+            noValidate
+            className="grid gap-4 md:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setTried(true);
+              if (!complete || !values) return;
+              create.mutate(
+                {
+                  family: family.trim(),
+                  scope: scope.trim(),
+                  revision: Number(revision),
+                  values,
+                  ...(effective ? { effective_at: effective } : {}),
+                },
+                {
+                  onSuccess: (r) => {
+                    close();
+                    toast(t('created'));
+                    router.push(`/settings/policies/${r.id}` as never);
+                  },
+                },
+              );
+            }}
+          >
+            <Field
+              label={t('family')}
+              required
+              error={tried && !family.trim() ? { message: 'required' } : undefined}
+            >
+              <TextInput dir="ltr" value={family} onChange={(e) => setFamily(e.target.value)} />
             </Field>
-            <Field label={t('minimum')}>
-              <MoneyInput value={minimum} onChange={setMinimum} />
+            <Field
+              label={t('scope')}
+              required
+              error={tried && !scope.trim() ? { message: 'required' } : undefined}
+            >
+              <TextInput dir="ltr" value={scope} onChange={(e) => setScope(e.target.value)} />
             </Field>
-            <Field label={t('rate')}>
-              <DecimalInput value={rate} onChange={setRate} />
+            <Field
+              label={t('revision')}
+              required
+              error={tried && !/^[1-9]\d*$/.test(revision) ? { message: 'required' } : undefined}
+            >
+              <DecimalInput value={revision} onChange={setRevision} />
             </Field>
-            <Field label={t('rounding')}>
-              <TextInput dir="ltr" value={rounding} onChange={(e) => setRounding(e.target.value)} />
+            <Field label={t('effective')}>
+              <DateTimeInput value={effective} onChange={setEffective} />
             </Field>
-            <div className="md:col-span-2">
-              <Field label={t('components')}>
-                <TextInput dir="ltr" value={components} onChange={(e) => setComponents(e.target.value)} />
-              </Field>
+            {pricing ? (
+              <>
+                <Field label={t('fixed')}>
+                  <MoneyInput value={fixed} onChange={setFixed} />
+                </Field>
+                <Field label={t('minimum')}>
+                  <MoneyInput value={minimum} onChange={setMinimum} />
+                </Field>
+                <Field label={t('rate')}>
+                  <DecimalInput value={rate} onChange={setRate} />
+                </Field>
+                <Field label={t('rounding')}>
+                  <TextInput dir="ltr" value={rounding} onChange={(e) => setRounding(e.target.value)} />
+                </Field>
+                <div className="md:col-span-2">
+                  <Field label={t('components')}>
+                    <TextInput dir="ltr" value={components} onChange={(e) => setComponents(e.target.value)} />
+                  </Field>
+                </div>
+              </>
+            ) : (
+              <div className="md:col-span-2">
+                <Field label={t('json')} error={tried && !values ? { message: 'invalid' } : undefined}>
+                  <TextArea dir="ltr" rows={6} value={json} onChange={(e) => setJson(e.target.value)} />
+                </Field>
+              </div>
+            )}
+            {tried && !values && (
+              <p role="alert" className="text-sm text-danger-fg md:col-span-2">
+                {pricing ? t('needsOne') : t('jsonErr')}
+              </p>
+            )}
+            <div>
+              <Button type="submit" variant="primary" busy={create.isPending}>
+                {t('create')}
+              </Button>
             </div>
-          </>
-        ) : (
-          <div className="md:col-span-2">
-            <Field label={t('json')} error={tried && !values ? { message: 'invalid' } : undefined}>
-              <TextArea dir="ltr" rows={6} value={json} onChange={(e) => setJson(e.target.value)} />
-            </Field>
-          </div>
-        )}
-        {tried && !values && (
-          <p role="alert" className="text-sm text-danger-fg md:col-span-2">
-            {pricing ? t('needsOne') : t('jsonErr')}
-          </p>
-        )}
-        <div>
-          <Button type="submit" variant="primary" busy={create.isPending}>
-            {t('create')}
-          </Button>
+          </form>
         </div>
-      </form>
-    </Section>
+      )}
+    </Adding>
   );
 }
 
 const byRevision = (a: Policy, b: Policy) => b.revision - a.revision;
 
 export function PoliciesPage() {
+  const word = useWord();
   const t = useTranslations('catalog.policies');
   const query = useQuery(policiesQuery());
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>{t('title')}</PageTitle>
+        <NewPolicy />
+      </div>
       <QueryView query={query} empty={t('none')}>
         {(page) => {
           const families = [...new Set(page.items.map((p) => `${p.family}\u0000${p.scope}`))].sort();
@@ -178,12 +189,10 @@ export function PoliciesPage() {
                 return (
                   <section
                     key={key}
-                    aria-label={`${family} ${scope}`}
+                    aria-label={`${word(family!)} ${word(scope!)}`}
                     className="grid gap-3 rounded-card border border-line bg-surface p-5"
                   >
-                    <h2 className="text-xl font-semibold" dir="ltr">
-                      {`${family} · ${scope}`}
-                    </h2>
+                    <h2 className="text-xl font-semibold">{`${word(family!)} · ${word(scope!)}`}</h2>
                     <div className="grid gap-1">
                       <h3 className="text-sm font-semibold text-muted">{t('active')}</h3>
                       {active ? <Row p={active} /> : <NotConfigured decision="OP-04" />}
@@ -203,7 +212,6 @@ export function PoliciesPage() {
           );
         }}
       </QueryView>
-      <NewPolicy />
     </div>
   );
 }

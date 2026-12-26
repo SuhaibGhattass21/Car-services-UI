@@ -52,7 +52,7 @@ test('the kind is chosen first and cannot change once chosen', async () => {
   expect(within(dialog).queryByLabelText(/^Supplier/)).toBeNull();
   await user.click(within(dialog).getByRole('radio', { name: 'For the company' }));
   expect(within(dialog).getByRole('radio', { name: 'For a job' })).toBeDisabled();
-  expect(within(dialog).queryByLabelText(/Job id/)).toBeNull();
+  expect(within(dialog).queryByLabelText(/^Job/)).toBeNull();
   expect(within(dialog).queryByLabelText(/Quote line id/)).toBeNull();
 });
 

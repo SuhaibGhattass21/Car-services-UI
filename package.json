@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start -p 3004",
     "task": "node scripts/task.mjs",
+    "acceptance": "node scripts/acceptance.mjs",
     "check": "node scripts/check.mjs",
     "e2e": "playwright test --trace off",
     "verify": "pnpm check && pnpm e2e && pnpm task check",
@@ -29,7 +30,6 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.96.0",
     "maplibre-gl": "^6.23.1",
-    "motion": "^15.0.3",
     "next": "16.5.3",
     "next-intl": "4.17.5",
     "openapi-fetch": "^0.17.0",
@@ -37,7 +37,6 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.94.0",
-    "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },

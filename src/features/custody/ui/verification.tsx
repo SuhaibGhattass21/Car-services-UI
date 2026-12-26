@@ -6,11 +6,15 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 import { accessQuery } from '@/shared/evidence/api';
+import { useWord } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { Button } from '@/shared/ui/button';
-import { Age, Ref } from '@/shared/ui/data';
+import { Age } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
-import { TextInput } from '@/shared/ui/controls';
+import {} from '@/shared/ui/controls';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
@@ -28,8 +32,12 @@ import {
 import { compare, previousOf, verifyNeeds } from '../rules';
 
 const known = ['job_unsettled', 'signature_missing', 'pin_stale'] as const;
-const blockerWord = (v: (k: `blockers.${(typeof known)[number]}`) => string, code: string) =>
-  (known as readonly string[]).includes(code) ? v(`blockers.${code as (typeof known)[number]}`) : code;
+const blockerWord = (
+  v: (k: `blockers.${(typeof known)[number]}`) => string,
+  code: string,
+  other: (code: string) => string,
+) =>
+  (known as readonly string[]).includes(code) ? v(`blockers.${code as (typeof known)[number]}`) : other(code);
 
 export function VerifyInbox() {
   const t = useTranslations('custody');
@@ -48,7 +56,7 @@ export function VerifyInbox() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{v('inbox')}</h1>
+      <PageTitle>{v('inbox')}</PageTitle>
       <p className="text-muted">{v('inboxHelp')}</p>
       <Queue
         query={query}
@@ -122,7 +130,7 @@ function Comparison({ h }: { h: Handover }) {
   return (
     <Section title={v('compare')}>
       {!before && verified.isSuccess && <p className="text-muted">{v('noPrevious')}</p>}
-      <table className="w-full text-start" aria-label={v('compare')}>
+      <table className="stack w-full text-start" aria-label={v('compare')}>
         <thead>
           <tr className="text-sm text-muted">
             <th className="p-2 text-start font-semibold">{t('handover.sections')}</th>
@@ -137,8 +145,12 @@ function Comparison({ h }: { h: Handover }) {
               <th scope="row" className="p-2 text-start font-semibold">
                 {t(`handover.${r.field === 'fuel_pct' ? 'fuel' : r.field}`)}
               </th>
-              <td className="p-2">{r.before ?? <span className="text-muted">{v('none')}</span>}</td>
-              <td className="p-2">{r.now ?? <span className="text-muted">{v('none')}</span>}</td>
+              <td data-label={v('before')} className="p-2">
+                {r.before ?? <span className="text-muted">{v('none')}</span>}
+              </td>
+              <td data-label={v('after')} className="p-2">
+                {r.now ?? <span className="text-muted">{v('none')}</span>}
+              </td>
               <td className="p-2">
                 <ToneBadge tone={r.changed ? 'waiting' : 'neutral'}>
                   {r.changed ? v('changed') : v('same')}
@@ -160,6 +172,7 @@ function Comparison({ h }: { h: Handover }) {
 
 /** For a return: every linked job and what blocks it, as a preview. The server decides again under lock (R-17). */
 function ReleaseCheck({ custody }: { custody: string }) {
+  const word = useWord();
   const v = useTranslations('custody.verify');
   const check = useQuery(releaseCheckQuery(custody));
   return (
@@ -177,8 +190,8 @@ function ReleaseCheck({ custody }: { custody: string }) {
                 return (
                   <li key={`${b}-${i}`}>
                     {v('blockerOwner', {
-                      code: blockerWord(v, code),
-                      department: department ?? '',
+                      code: blockerWord(v, code, word),
+                      department: department ? word(department) : '',
                     })}
                   </li>
                 );
@@ -189,7 +202,7 @@ function ReleaseCheck({ custody }: { custody: string }) {
                 {v('jobs')}:{' '}
                 {c.jobs.map((j) => (
                   <Link key={j} className="ms-2 underline" href={`/jobs/${j}` as Route}>
-                    <Ref>{j.slice(0, 8)}</Ref>
+                    <Named id={j} />
                   </Link>
                 ))}
               </p>
@@ -202,6 +215,7 @@ function ReleaseCheck({ custody }: { custody: string }) {
 }
 
 export function VerifyPanel({ h, seats }: { h: Handover; seats: { customer: string; field: string } }) {
+  const word = useWord();
   const v = useTranslations('custody.verify');
   const toast = useToast();
   const verify = useVerify(h);
@@ -243,7 +257,9 @@ export function VerifyPanel({ h, seats }: { h: Handover; seats: { customer: stri
               : { decision: 'approve' as const, ...(exception.trim() ? { exception: exception.trim() } : {}) }
           }
           ready={acting === 'return' || !needs}
-          blocker={({ code, department }) => `${blockerWord(v, code)}${department ? ` · ${department}` : ''}`}
+          blocker={({ code, department }) =>
+            `${blockerWord(v, code, word)}${department ? ` · ${department}` : ''}`
+          }
           onDone={() => toast(v(acting === 'approve' ? 'approved' : 'returned'))}
         >
           {acting === 'approve' && missingSeat && (
@@ -253,7 +269,7 @@ export function VerifyPanel({ h, seats }: { h: Handover; seats: { customer: stri
               </p>
               <Votes manager={{ vote: 'empty' }} superAdmin={{ vote: 'empty' }} />
               <Field label={v('exception')} hint={v('exceptionHelp')} required>
-                <TextInput dir="ltr" value={exception} onChange={(e) => setException(e.target.value)} />
+                <RecordPicker kind="exception" value={exception} onChange={setException} />
               </Field>
             </div>
           )}

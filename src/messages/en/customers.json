@@ -37,8 +37,8 @@
   "deactivate": "Deactivate",
   "deactivateTitle": "Deactivate this customer?",
   "deactivateHelp": "Access is revoked; history is kept. It needs an approved review with every job and balance settled.",
-  "case": "Approved review id",
-  "caseHelp": "The id of the approved review that allows this.",
+  "case": "Approved review",
+  "caseHelp": "The approved review that allows this.",
   "deactivated": "Customer deactivated",
   "blockers": {
     "job_open": "A job is still open",

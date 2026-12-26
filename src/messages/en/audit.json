@@ -1,6 +1,5 @@
 {
   "title": "Audit trail",
-  "help": "Who changed what, when, and from what to what. Read only.",
   "table": "Events",
   "empty": "No event matches this filter.",
   "time": "When",

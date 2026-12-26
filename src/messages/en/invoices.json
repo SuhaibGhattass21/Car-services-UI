@@ -135,7 +135,6 @@
   },
   "cash": {
     "title": "Daily cash",
-    "help": "Each collector’s day, as the server counted it.",
     "empty": "No batch in this state.",
     "state": "State",
     "states": {
@@ -188,7 +187,7 @@
       "company": "Company cost"
     },
     "scopeFirst": "Choose first. It cannot change afterwards.",
-    "job": "Job id",
+    "job": "Job",
     "jobHelp": "The job this cost belongs to.",
     "companyNote": "A company cost is never charged to a customer and carries no job.",
     "new": "Record an expense",
@@ -250,7 +249,7 @@
     "reverse": "Reverse",
     "reverseTitle": "Reverse this payment",
     "reverseHelp": "A paid payment is reversed only with an approved exception: two different people, the manager and the Super Admin. The original and its proof stay on record.",
-    "exception": "Exception record id",
+    "exception": "Exception record",
     "reason": "Reason",
     "reversed": "Payment reversed",
     "terms": "The partner’s terms",

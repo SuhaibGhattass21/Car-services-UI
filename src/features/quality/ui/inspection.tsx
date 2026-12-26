@@ -5,20 +5,27 @@ import { Check, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useId, useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { FilledForm } from '@/shared/forms/filled-form';
+import { useSheets } from '@/shared/forms/form-field';
 import { labelOf } from '@/shared/forms/questions';
+import { Word, useWord } from '@/shared/i18n/word';
 import { cn } from '@/shared/lib/cn';
+import { About, Named } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
-import { Select, TextArea, TextInput } from '@/shared/ui/controls';
+import { Select, TextArea } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { ReportPanel } from './report-decision';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
+import { useUnsavedGuard } from '@/shared/ui/unsaved';
 import {
   type WorkOrder,
   completedWorkQuery,
@@ -30,6 +37,7 @@ import {
 import { type Result, type Row, canSend, keyResult, summary, toChecks } from '../rules';
 
 export function QualityPage() {
+  const word = useWord();
   const t = useTranslations('quality');
   const state = useQueueState([]);
   const work = useQuery(completedWorkQuery());
@@ -40,12 +48,13 @@ export function QualityPage() {
     : work;
   const columns: Column<WorkOrder>[] = [
     { id: 'ref', header: t('reference'), cell: (w) => <Ref>{w.ref}</Ref> },
+    { id: 'car', header: word('vehicle'), cell: (w) => <About id={w.job} /> },
     { id: 'scope', header: t('scope'), cell: (w) => w.scope },
     { id: 'state', header: '', cell: () => t('check') },
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <section aria-label={t('waiting')} className="grid gap-3">
         <h2 className="text-xl font-semibold">{t('waiting')}</h2>
         <Queue
@@ -67,7 +76,7 @@ export function QualityPage() {
                   key={r.id}
                   className="flex items-center justify-between gap-3 rounded-md border border-line bg-surface p-3"
                 >
-                  <Ref>{r.work.slice(0, 8)}</Ref>
+                  <Named id={r.work} />
                   <ToneBadge
                     tone={r.result === 'pass' ? 'success' : r.result === 'fail' ? 'danger' : 'waiting'}
                   >
@@ -143,7 +152,7 @@ function CriterionRow({
         ))}
       </div>
       {row.result === 'fail' && (
-        <div className="sm:grid-cols-2 grid gap-2">
+        <div className="grid gap-2 md:grid-cols-2">
           <Field label={t('note')} required error={row.note.trim() ? undefined : { message: 'required' }}>
             <TextArea value={row.note} onChange={(e) => onChange({ ...row, note: e.target.value })} />
           </Field>
@@ -153,7 +162,7 @@ function CriterionRow({
               onChange={(e) => onChange({ ...row, corrective: e.target.value })}
             />
           </Field>
-          <div className="sm:col-span-2 grid gap-1">
+          <div className="grid gap-1 md:col-span-2">
             <span className="text-sm font-semibold">{t('photo')}</span>
             <EvidencePicker
               label={t('photo')}
@@ -178,7 +187,10 @@ export function InspectionPage({ work }: { work: string }) {
   const existing = useQuery(reportsQuery(work));
   const inspect = useInspect(work);
   const [template, setTemplate] = useState('');
-  const [loaded, setLoaded] = useState('');
+  const [chosen, setLoaded] = useState('');
+  const sheets = useSheets('qc');
+  // One quality form is the usual case: it opens by itself.
+  const loaded = chosen || (sheets.length === 1 ? sheets[0]!.id : '');
   const criteria = useQuery({ ...criteriaQuery(loaded), enabled: !!loaded });
   const [rows, setRows] = useState<Row[] | null>(null);
   const [method, setMethod] = useState<'remote' | 'physical'>('physical');
@@ -196,12 +208,14 @@ export function InspectionPage({ work }: { work: string }) {
   const sum = rows ? summary(rows) : null;
   const evidence = [...new Set(Object.values(photos).flat())];
   const done = existing.data?.items[0];
+  useUnsavedGuard(!done && !inspect.isSuccess && (answered > 0 || !!findings));
   return (
     <QueryView query={order} empty={t('noWaiting')}>
       {(w) => (
         <div className="grid gap-6">
           <RecordHeader
             reference={w.ref}
+            subject={w.job}
             status={<StatusBadge entity="work_order" state={w.state} />}
             at={w.updated_at}
           />
@@ -217,21 +231,25 @@ export function InspectionPage({ work }: { work: string }) {
             <Facts
               items={[
                 { label: t('scope'), value: w.scope },
-                ...(w.failed_qc
-                  ? [{ label: t('followsFailed'), value: <Ref>{w.failed_qc.slice(0, 8)}</Ref> }]
-                  : []),
+                ...(w.failed_qc ? [{ label: t('followsFailed'), value: <Named id={w.failed_qc} /> }] : []),
               ]}
             />
           </Section>
           {done && <ReportPanel report={done} roles={roles} />}
-          {!done && roles.includes('QC') && (
+          {done && <FilledForm submission={done.form} title={t('checked')} />}
+          {!done && w.state !== 'completed' && (
+            <p role="status" className="rounded-md bg-accent-soft p-4 font-semibold">
+              {t('notFinished')}
+            </p>
+          )}
+          {!done && w.state === 'completed' && roles.includes('QC') && (
             <>
               {!rows && (
                 <Section title={t('template')}>
                   <p className="text-sm text-muted">{t('templateHelp')}</p>
                   <div className="flex flex-wrap items-end gap-3">
                     <Field label={t('template')} required>
-                      <TextInput dir="ltr" value={template} onChange={(e) => setTemplate(e.target.value)} />
+                      <RecordPicker kind="form" value={template} onChange={setTemplate} />
                     </Field>
                     <Button disabled={!template.trim()} onClick={() => setLoaded(template.trim())}>
                       {t('load')}
@@ -325,7 +343,9 @@ export function InspectionPage({ work }: { work: string }) {
                     findings: findings.trim(),
                     evidence,
                   })}
-                  blocker={({ code }) => (code === 'reviewer_is_repairer' ? t('sameRepairer') : code)}
+                  blocker={({ code }) =>
+                    code === 'reviewer_is_repairer' ? t('sameRepairer') : <Word code={code} />
+                  }
                   onDone={() => toast(t('sent'))}
                 >
                   <p className="text-sm text-muted">{t('sendHelp')}</p>

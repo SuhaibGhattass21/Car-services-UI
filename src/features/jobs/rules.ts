@@ -56,7 +56,8 @@ export function closingList(input: {
     input.reports.some((r) => r.work === id && (r.result === 'pass' || r.result === 'conditional'));
   const standing = input.invoices.filter((i) => i.state !== 'superseded');
   return [
-    { step: 'work', state: live.every((w) => w.state === 'completed') ? 'done' : 'open' },
+    // A job with no work order yet, or a tow alone, has no work that could look done.
+    { step: 'work', state: live.length === 0 ? 'na' : live.every((w) => w.state === 'completed') ? 'done' : 'open' }, // prettier-ignore
     { step: 'quality', state: live.length === 0 ? 'na' : live.every((w) => passed(w.id)) ? 'done' : 'open' },
     {
       step: 'money',

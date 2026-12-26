@@ -31,7 +31,7 @@ export function Frame({
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-40 bg-ink/40" />
+        <Radix.Overlay className="fade fixed inset-0 z-40 bg-nav/60" />
         <Radix.Content
           onOpenAutoFocus={() => {
             opener.current = document.activeElement as HTMLElement | null;
@@ -69,6 +69,6 @@ export function Frame({
 export const Dialog = (props: DialogProps) => (
   <Frame
     {...props}
-    className="start-1/2 top-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 rounded-lg ltr:-translate-x-1/2 rtl:translate-x-1/2"
+    className="pop start-1/2 top-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 rounded-lg ltr:-translate-x-1/2 rtl:translate-x-1/2"
   />
 );

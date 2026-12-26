@@ -222,7 +222,7 @@ export function EvidencePicker({
           {t('busy')}
         </p>
       )}
-      <ul className="sm:grid-cols-2 grid gap-2">
+      <ul className="grid gap-2 md:grid-cols-2">
         {items.map((i) => (
           <li
             key={i.key}

@@ -85,10 +85,7 @@ test('what is left comes from the server, never from a sum in the browser', asyn
   app();
   await user.click(await screen.findByRole('button', { name: 'Record use' }));
   const dialog = await screen.findByRole('dialog');
-  await user.type(
-    within(dialog).getByLabelText(/^Purchased line id/),
-    '00000000-0000-4000-8000-000000030001',
-  );
+  await user.type(within(dialog).getByLabelText(/^Purchased line/), '00000000-0000-4000-8000-000000030001');
   await user.click(within(dialog).getByRole('button', { name: 'Check what is left' }));
   expect(await within(dialog).findByText('Left: 7 (received 10, issued 4, returned 1)')).toBeVisible();
 });

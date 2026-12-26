@@ -6,10 +6,13 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useWord } from '@/shared/i18n/word';
+import { About } from '@/shared/names/named';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/controls';
 import { Age, Money, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -30,6 +33,7 @@ import { invoiceDifference, invoiced } from '../rules';
 const states = ['draft', 'issued', 'superseded', 'settled'] as const;
 
 export function InvoicesPage() {
+  const word = useWord();
   const t = useTranslations('invoices');
   const s = useTranslations('states.any');
   const state = useQueueState([
@@ -40,6 +44,7 @@ export function InvoicesPage() {
   );
   const columns: Column<Invoice>[] = [
     { id: 'ref', header: t('reference'), cell: (i) => <Ref>{i.ref}</Ref> },
+    { id: 'car', header: word('vehicle'), cell: (i) => <About id={i.job} /> },
     { id: 'state', header: t('state'), cell: (i) => <StatusBadge entity="invoice" state={i.state} /> },
     {
       id: 'rev',
@@ -51,7 +56,7 @@ export function InvoicesPage() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Queue
         query={query}
         state={state}
@@ -150,6 +155,7 @@ export function InvoicePage({ id }: { id: string }) {
           <div className="grid gap-6">
             <RecordHeader
               reference={i.ref}
+              subject={i.job}
               status={
                 <>
                   <StatusBadge entity="invoice" state={i.state} />
@@ -195,7 +201,7 @@ export function InvoicePage({ id }: { id: string }) {
             <Section title={t('lines')}>
               <QueryView query={lines} empty={t('noLines')}>
                 {(page) => (
-                  <table className="w-full text-start" aria-label={t('lines')}>
+                  <table className="stack w-full text-start" aria-label={t('lines')}>
                     <thead>
                       <tr className="text-sm text-muted">
                         <th className="p-2 text-start font-semibold">{t('description')}</th>
@@ -208,11 +214,13 @@ export function InvoicePage({ id }: { id: string }) {
                       {page.items.map((l) => (
                         <tr key={l.id} className="border-t border-line">
                           <td className="p-2">{l.description}</td>
-                          <td className="p-2">{l.qty}</td>
-                          <td className="p-2">
+                          <td data-label={t('qty')} className="p-2">
+                            {l.qty}
+                          </td>
+                          <td data-label={t('price')} className="p-2">
                             <Money minor={l.price} />
                           </td>
-                          <td className="p-2 font-semibold">
+                          <td data-label={t('lineTotal')} className="p-2 font-semibold">
                             <Money minor={l.total} />
                           </td>
                         </tr>

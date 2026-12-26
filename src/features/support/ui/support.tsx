@@ -7,14 +7,18 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
+import { useWord } from '@/shared/i18n/word';
 import { formatDate } from '@/shared/lib/time';
+import { Named } from '@/shared/names/named';
 import { CustomerPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
-import { Checkbox, Select, TextArea, TextInput } from '@/shared/ui/controls';
+import { Checkbox, Select, TextArea } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -86,10 +90,10 @@ function Open({ onClose, job }: { onClose: () => void; job?: string }) {
         <CustomerPicker value={customer} onChange={setCustomer} />
       </Field>
       <Field label={t('job')}>
-        <TextInput dir="ltr" value={v.job} onChange={(e) => setV({ ...v, job: e.target.value })} />
+        <RecordPicker kind="job" value={v.job} onChange={(job) => setV({ ...v, job })} />
       </Field>
       <Field label={t('vehicle')}>
-        <TextInput dir="ltr" value={v.vehicle} onChange={(e) => setV({ ...v, vehicle: e.target.value })} />
+        <RecordPicker kind="vehicle" value={v.vehicle} onChange={(vehicle) => setV({ ...v, vehicle })} />
       </Field>
       <Field label={t('summary')} required>
         <TextArea value={v.summary} onChange={(e) => setV({ ...v, summary: e.target.value })} />
@@ -125,7 +129,7 @@ export function SupportPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayOpen(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('open')}
@@ -268,14 +272,16 @@ function CaseView({
           ? 'close'
           : null;
   const done = () => setActing(null);
+  const plainWord = useWord();
   const word = (code: string) =>
     (['dependency', 'not_resolved', 'no_communication'] as const).includes(code as 'dependency')
       ? t(`blockers.${code as 'dependency'}`)
-      : code;
+      : plainWord(code);
   return (
     <div className="grid gap-6">
       <RecordHeader
         reference={c.ref}
+        subject={c.job ?? c.vehicle ?? undefined}
         status={
           <>
             <StatusBadge entity="support_case" state={c.state} />
@@ -302,7 +308,7 @@ function CaseView({
           <Facts
             items={[
               { label: t('priority'), value: c.priority ? t('priority') : '—' },
-              ...(c.owner ? [{ label: t('owner'), value: <Ref>{c.owner.slice(0, 8)}</Ref> }] : []),
+              ...(c.owner ? [{ label: t('owner'), value: <Named id={c.owner} /> }] : []),
               ...(c.resolution ? [{ label: t('resolution'), value: c.resolution }] : []),
             ]}
           />

@@ -4,11 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { dirOf, type Locale } from '@/shared/i18n/config';
+import { Word } from '@/shared/i18n/word';
 import { formatDate, cairoDayHour, cairoToUtc, utcToCairo } from '@/shared/lib/time';
 import { Button } from '@/shared/ui/button';
 import { DateInput, DateTimeInput, Select } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
@@ -48,7 +50,7 @@ function Plan({
       command={add}
       input={() => ({ staff, starts: starts!, ends: ends! })}
       ready={!!staff && !!starts && !!ends && !over}
-      blocker={({ code }) => (code === 'on_leave' ? t('leaveOver', { name }) : code)}
+      blocker={({ code }) => (code === 'on_leave' ? t('leaveOver', { name }) : <Word code={code} />)}
       onDone={() => toast(t('planned'))}
     >
       <Field label={t('staff')} required>
@@ -116,7 +118,7 @@ export function RosterPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         <Button variant="primary" onClick={() => setPlanning(true)} disabled={list.length === 0}>
           {t('plan')}
         </Button>
@@ -124,7 +126,7 @@ export function RosterPage() {
       <p className="text-muted">{t('help')}</p>
       <div className="flex flex-wrap items-end gap-3">
         <Button onClick={() => setAnchor(shiftWeek(anchor, -1))}>{t('previous')}</Button>
-        <Field label={t('day')}>
+        <Field label={t('day')} filter>
           <DateInput value={anchor} onChange={(d) => d && setAnchor(d)} />
         </Field>
         <Button onClick={() => setAnchor(shiftWeek(anchor, 1))}>{t('next')}</Button>

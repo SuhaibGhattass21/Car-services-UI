@@ -8,12 +8,16 @@ import { LiveDot } from '@/shared/brand/live-dot';
 import type { Locale } from '@/shared/i18n/config';
 import { formatAge } from '@/shared/lib/time';
 import { Map as FleetMap, type MapMark } from '@/shared/map/map';
+import { Named, useNames } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { usePlates } from '@/shared/pickers/vehicle-cell';
 import { Allow } from '@/shared/session';
+import { Adding } from '@/shared/ui/adding';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -58,7 +62,7 @@ function Sessions({ sessions, onTrace }: { sessions: Tracking[]; onTrace: (s: Tr
               className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface p-3"
             >
               <span className="flex items-center gap-2">
-                <Ref>{(s.unit ?? s.vehicle ?? s.job ?? s.id).slice(0, 8)}</Ref>
+                <Named id={s.unit ?? s.vehicle ?? s.job ?? s.id} />
                 <ToneBadge tone={s.state === 'active' ? 'success' : 'neutral'}>
                   {t(`sessionStates.${s.state}`)}
                 </ToneBadge>
@@ -69,7 +73,7 @@ function Sessions({ sessions, onTrace }: { sessions: Tracking[]; onTrace: (s: Tr
                 </Button>
                 <Allow roles={['Ops', 'Fleet']}>
                   {s.state !== 'ended' && (
-                    <Button size="sm" variant="danger" onClick={() => setEnding(s)}>
+                    <Button size="sm" variant="quiet" onClick={() => setEnding(s)}>
                       {t('end')}
                     </Button>
                   )}
@@ -113,52 +117,56 @@ function Start() {
   const subject = { [kind]: id.trim() || undefined } as { job?: string; vehicle?: string; unit?: string };
   const ready = oneSubject(subject) && !!device.trim() && !!authority.trim();
   return (
-    <Section title={t('startTitle')}>
-      <p className="text-sm text-muted">{t('startHelp')}</p>
-      <div className="sm:grid-cols-2 grid gap-3">
-        <Field label={t('subjectKind')} required>
-          <Select
-            bare
-            value={kind}
-            onChange={(k) => setKind(k as 'unit')}
-            options={(['unit', 'vehicle', 'job'] as const).map((k) => ({
-              value: k,
-              label: t(`subjects.${k}`),
-            }))}
-          />
-        </Field>
-        <Field label={t('subjectId')} required>
-          <TextInput dir="ltr" value={id} onChange={(e) => setId(e.target.value)} />
-        </Field>
-        <Field label={t('device')} required>
-          <TextInput dir="ltr" value={device} onChange={(e) => setDevice(e.target.value)} />
-        </Field>
-        <Field label={t('authority')} required>
-          <TextInput dir="ltr" value={authority} onChange={(e) => setAuthority(e.target.value)} />
-        </Field>
-      </div>
-      <div>
-        <Button
-          variant="primary"
-          disabled={!ready}
-          busy={start.isPending}
-          onClick={() =>
-            start.mutate(
-              { ...subject, device: device.trim(), authority: authority.trim() },
-              {
-                onSuccess: () => {
-                  toast(t('started'));
-                  setId('');
-                  setDevice('');
-                },
-              },
-            )
-          }
-        >
-          {t('start')}
-        </Button>
-      </div>
-    </Section>
+    <Adding label={t('startTitle')} help={t('startHelp')}>
+      {(close) => (
+        <div className="grid gap-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label={t('subjectKind')} required>
+              <Select
+                bare
+                value={kind}
+                onChange={(k) => setKind(k as 'unit')}
+                options={(['unit', 'vehicle', 'job'] as const).map((k) => ({
+                  value: k,
+                  label: t(`subjects.${k}`),
+                }))}
+              />
+            </Field>
+            <Field label={t('subjectId')} required>
+              <RecordPicker kind={kind} value={id} onChange={setId} key={kind} />
+            </Field>
+            <Field label={t('device')} required>
+              <TextInput dir="ltr" value={device} onChange={(e) => setDevice(e.target.value)} />
+            </Field>
+            <Field label={t('authority')} required>
+              <TextInput dir="ltr" value={authority} onChange={(e) => setAuthority(e.target.value)} />
+            </Field>
+          </div>
+          <div>
+            <Button
+              variant="primary"
+              disabled={!ready}
+              busy={start.isPending}
+              onClick={() =>
+                start.mutate(
+                  { ...subject, device: device.trim(), authority: authority.trim() },
+                  {
+                    onSuccess: () => {
+                      close();
+                      toast(t('started'));
+                      setId('');
+                      setDevice('');
+                    },
+                  },
+                )
+              }
+            >
+              {t('start')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </Adding>
   );
 }
 
@@ -172,49 +180,56 @@ function Authorize() {
   const [authority, setAuthority] = useState('');
   return (
     <Allow roles={['Ops']}>
-      <Section title={t('authorize')}>
-        <p className="text-sm text-muted">{t('authorizeHelp')}</p>
-        <div className="sm:grid-cols-2 grid gap-3">
-          <Field label={t('subjectKind')} required>
-            <Select
-              bare
-              value={kind}
-              onChange={(k) => setKind(k as 'unit')}
-              options={(['unit', 'vehicle'] as const).map((k) => ({ value: k, label: t(`subjects.${k}`) }))}
-            />
-          </Field>
-          <Field label={t('target')} required>
-            <TextInput dir="ltr" value={target} onChange={(e) => setTarget(e.target.value)} />
-          </Field>
-          <Field label={t('device')} required>
-            <TextInput dir="ltr" value={device} onChange={(e) => setDevice(e.target.value)} />
-          </Field>
-          <Field label={t('authority')} required>
-            <TextInput value={authority} onChange={(e) => setAuthority(e.target.value)} />
-          </Field>
-        </div>
-        <div>
-          <Button
-            disabled={!target.trim() || !device.trim() || !authority.trim()}
-            busy={authorize.isPending}
-            onClick={() =>
-              authorize.mutate(
-                { target: target.trim(), kind, device: device.trim(), authority: authority.trim() },
-                {
-                  onSuccess: () => {
-                    toast(t('authorized'));
-                    setTarget('');
-                    setDevice('');
-                    setAuthority('');
-                  },
-                },
-              )
-            }
-          >
-            {t('authorize')}
-          </Button>
-        </div>
-      </Section>
+      <Adding label={t('authorize')} primary={false} help={t('authorizeHelp')}>
+        {(close) => (
+          <div className="grid gap-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              <Field label={t('subjectKind')} required>
+                <Select
+                  bare
+                  value={kind}
+                  onChange={(k) => setKind(k as 'unit')}
+                  options={(['unit', 'vehicle'] as const).map((k) => ({
+                    value: k,
+                    label: t(`subjects.${k}`),
+                  }))}
+                />
+              </Field>
+              <Field label={t('target')} required>
+                <RecordPicker kind={kind} value={target} onChange={setTarget} key={kind} />
+              </Field>
+              <Field label={t('device')} required>
+                <TextInput dir="ltr" value={device} onChange={(e) => setDevice(e.target.value)} />
+              </Field>
+              <Field label={t('authority')} required>
+                <TextInput value={authority} onChange={(e) => setAuthority(e.target.value)} />
+              </Field>
+            </div>
+            <div>
+              <Button
+                disabled={!target.trim() || !device.trim() || !authority.trim()}
+                busy={authorize.isPending}
+                onClick={() =>
+                  authorize.mutate(
+                    { target: target.trim(), kind, device: device.trim(), authority: authority.trim() },
+                    {
+                      onSuccess: () => {
+                        close();
+                        toast(t('authorized'));
+                        setTarget('');
+                        setDevice('');
+                        setAuthority('');
+                      },
+                    },
+                  )
+                }
+              >
+                {t('authorize')}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Adding>
     </Allow>
   );
 }
@@ -233,7 +248,7 @@ function Trace({
   const [until, setUntil] = useState<string | null>(null);
   return (
     <Section title={t('traceTitle')}>
-      <div className="sm:grid-cols-3 sm:items-end grid gap-3">
+      <div className="grid gap-3 md:grid-cols-3 md:items-end">
         <Field label={t('from')} required>
           <DateTimeInput value={from} onChange={setFrom} />
         </Field>
@@ -272,7 +287,8 @@ export function LiveMap() {
   });
   const trace = positions.data?.items.map((p) => [p.lon, p.lat] as [number, number]);
   const readings = [...known.values()];
-  const name = (subject: string) => plates.get(subject) ?? subject.slice(0, 8);
+  const nameOf = useNames(readings.map((r) => r.subject));
+  const name = (subject: string) => plates.get(subject) ?? nameOf(subject);
   const line = (r: Reading) =>
     t('statusLine', {
       status: t(`status.${r.status}`),
@@ -288,7 +304,13 @@ export function LiveMap() {
   }));
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>{t('title')}</PageTitle>
+        <div className="flex flex-wrap gap-3">
+          <Authorize />
+          <Start />
+        </div>
+      </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <FleetMap marks={marks} trace={trace} label={t('map')} />
         <section aria-label={t('list')} className="grid content-start gap-2">
@@ -330,8 +352,6 @@ export function LiveMap() {
           loading={positions.isFetching}
         />
       )}
-      <Start />
-      <Authorize />
     </div>
   );
 }

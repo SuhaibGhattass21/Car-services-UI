@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Named } from '@/shared/names/named';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { Money, Ref } from '@/shared/ui/data';
@@ -91,7 +92,7 @@ export function FeesPage({ id }: { id: string }) {
                     ...(cur.distance_km !== undefined
                       ? [{ label: t('distance'), value: <Ref>{String(cur.distance_km)}</Ref> }]
                       : []),
-                    { label: t('policy'), value: <Ref>{cur.policy}</Ref> },
+                    { label: t('policy'), value: <Named id={cur.policy} /> },
                     ...(cur.reason ? [{ label: t('reason'), value: cur.reason }] : []),
                   ]}
                 />

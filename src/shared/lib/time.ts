@@ -11,6 +11,13 @@ export const formatDateTime = (iso: string, locale: Locale) =>
 export const formatDate = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(tag[locale], { ...cairo, dateStyle: 'medium' }).format(new Date(iso));
 
+/** A day inside a chart or a small card: "12 Dec". */
+export const formatDay = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(tag[locale], { ...cairo, day: 'numeric', month: 'short' }).format(new Date(iso));
+
+export const formatTime = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(tag[locale], { ...cairo, timeStyle: 'short' }).format(new Date(iso));
+
 /** Compact age for queues: "4 min ago". `now` is passed in so tests and polling stay deterministic. */
 export function formatAge(iso: string, now: number, locale: Locale) {
   const minutes = Math.round((new Date(iso).getTime() - now) / 60_000);

@@ -41,7 +41,10 @@ const clock = (listener: () => void) => {
   };
 };
 
-/** "4 min ago", exact Cairo time on hover. The server renders the exact time, so hydration always matches. */
+/** A record saved a moment ago by a server whose clock runs ahead is "now", not "in 1 min". A due time stays ahead. */
+const settle = (current: number, at: number) => (at > current && at - current < 90_000 ? at : current);
+
+/** "4 min ago", "in 2 hr", exact Cairo time on hover. The server renders the exact time, so hydration always matches. */
 export function Age({ at }: { at: string }) {
   const locale = useLocale();
   const current = useSyncExternalStore<number | null>(
@@ -52,7 +55,7 @@ export function Age({ at }: { at: string }) {
   const exact = formatDateTime(at, locale);
   return (
     <time dateTime={at} title={exact} className="whitespace-nowrap">
-      {current === null ? exact : formatAge(at, Math.max(current, Date.parse(at)), locale)}
+      {current === null ? exact : formatAge(at, settle(current, Date.parse(at)), locale)}
     </time>
   );
 }

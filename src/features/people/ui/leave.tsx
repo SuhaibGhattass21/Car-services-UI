@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { Select } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
@@ -88,9 +89,8 @@ export function LeavePage() {
   const nameOf = (id: string) => people.data?.items.find((p) => p.id === id)?.full_name ?? id.slice(0, 8);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="text-muted">{t('help')}</p>
-      <Field label={t('state')}>
+      <PageTitle>{t('title')}</PageTitle>
+      <Field label={t('state')} filter>
         <Select
           bare
           value={state}

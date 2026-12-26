@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
+import { Word } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { Decision } from '@/shared/ui/decision';
@@ -70,8 +72,8 @@ export function VotePanel({
           onOpenChange={(o) => !o && setDeciding(null)}
           title={t(deciding === 'approve' ? 'approveTitle' : 'rejectTitle')}
           facts={[
-            { label: t('target'), value: `${on.target_type} ${on.target}` },
-            { label: t('action'), value: on.action },
+            { label: t('target'), value: <Named id={on.target} /> },
+            { label: t('action'), value: <Word code={on.action} /> },
             { label: t('revision', { n: on.revision }), value: on.revision },
             ...facts,
           ]}

@@ -111,14 +111,6 @@ export const revisionsQuery = (job: string) =>
     refetchInterval: poll.record,
   });
 
-export const publicationQuery = (id: string) =>
-  queryOptions({
-    queryKey: [...quoteKeys.all, id, 'publication'] as const,
-    queryFn: ({ signal }) =>
-      unwrap(api.GET('/quotations/{id}/publication', { params: { path: { id } }, signal })),
-    retry: false,
-  });
-
 type Q = { id: string; version: number };
 const guard = (q: Q, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(q.version) });
 const refresh = { refresh: [quoteKeys.all] };
@@ -168,3 +160,12 @@ export const useExpireQuote = (q: Q) =>
       unwrap(api.POST('/quotations/{id}/expire', { params: { path: { id: q.id }, header: guard(q, h) } })),
     refresh,
   );
+
+/** The labour price a diagnosis proposed. Technical and Finance only. */
+export const laborQuery = (diagnosis: string) =>
+  queryOptions({
+    queryKey: ['diagnoses', diagnosis, 'cost'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/diagnoses/{id}/cost', { params: { path: { id: diagnosis } }, signal })),
+    retry: false,
+  });

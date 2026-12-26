@@ -29,7 +29,12 @@ beforeEach(() => {
       });
   });
 });
-afterEach(() => server.events.removeAllListeners());
+// The week starts on Saturday: on a Friday the night shift and the leave of tomorrow fall in the next one.
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T08:00:00Z') }));
+afterEach(() => {
+  vi.useRealTimers();
+  server.events.removeAllListeners();
+});
 
 test('people are rows and a week of days is columns, with shifts drawn as bars', async () => {
   app();

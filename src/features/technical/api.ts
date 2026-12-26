@@ -39,6 +39,16 @@ export const requestItemsFor = (request: string) =>
     retry: false,
   });
 
+/** The latest independent check of this work, for the people who did it. Never the inspector's notes. */
+export const qualityResultQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...workKeys.all, id, 'quality'] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/work-orders/{id}/qc-result', { params: { path: { id } }, signal })),
+    refetchInterval: poll.record,
+    retry: false,
+  });
+
 type Versioned = Pick<WorkOrder, 'id' | 'version'>;
 const guard = (w: Versioned, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(w.version) });
 const refresh = { refresh: [workKeys.all, ['jobs']] };

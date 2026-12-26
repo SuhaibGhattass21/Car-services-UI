@@ -38,7 +38,7 @@ test('teams are grouped by district with their status, skills and crew', async (
   const east = await screen.findByRole('region', { name: 'Alexandria East' });
   expect(within(east).getByText('East 1')).toBeVisible();
   expect(within(east).getByText('Busy')).toBeVisible();
-  expect(within(east).getByText('Skills: tow, battery')).toBeVisible();
+  expect(within(east).getByText('Skills: Towing, Battery')).toBeVisible();
   expect(within(east).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
   expect(within(east).getByText('Not active now')).toBeVisible();
   expect(screen.getByRole('region', { name: 'Alexandria West' })).toBeVisible();
@@ -118,6 +118,9 @@ test('moving a district needs the district and the moment it starts', async () =
 test('a new team needs a district and a name', async () => {
   app();
   await userEvent.click(await screen.findByRole('button', { name: 'Add a team' }));
+  await userEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', { name: 'Add a team' }),
+  );
   expect((await screen.findAllByText('This field is required.')).length).toBe(2);
   expect(sent).toEqual([]);
   void teamIds;

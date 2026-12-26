@@ -1,18 +1,22 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
+import { useWord } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
 import { ListPicker, PartnerPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { MoneyInput, Segmented, TextInput, DecimalInput } from '@/shared/ui/controls';
 import { Money, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -65,7 +69,7 @@ function Lines({
   return (
     <div className="grid gap-3">
       {lines.map((l, i) => (
-        <div key={i} className="sm:grid-cols-2 grid gap-2 rounded-md border border-line p-3">
+        <div key={i} className="grid gap-2 rounded-md border border-line p-3 md:grid-cols-2">
           <Field label={t('description')} required>
             <TextInput value={l.description} onChange={(e) => set(i, { description: e.target.value })} />
           </Field>
@@ -113,6 +117,7 @@ const complete = (drafts: Draft[]) =>
   drafts.every((d) => d.description.trim() && d.unit.trim() && Number(d.qty) > 0 && d.cost !== null);
 
 function Create({ onClose }: { onClose: () => void }) {
+  const locale = useLocale();
   const t = useTranslations('procurement.orders');
   const toast = useToast();
   const create = useCreatePurchase();
@@ -159,14 +164,16 @@ function Create({ onClose }: { onClose: () => void }) {
       />
       {kind === 'job' && (
         <Field label={t('job')} hint={t('jobHelp')} required>
-          <TextInput dir="ltr" value={job} onChange={(e) => setJob(e.target.value)} />
+          <RecordPicker kind="job" value={job} onChange={setJob} />
         </Field>
       )}
       {kind === 'internal' && (
         <Field label={t('department')} required>
           <ListPicker
             query={departments}
-            options={(items) => items.map((d) => ({ value: d.id, label: d.name_en }))}
+            options={(items) =>
+              items.map((d) => ({ value: d.id, label: locale === 'ar' ? d.name_ar : d.name_en }))
+            }
             thing={t('department')}
             things={t('department')}
             value={department}
@@ -194,6 +201,7 @@ function Create({ onClose }: { onClose: () => void }) {
 }
 
 export function OrdersPage() {
+  const word = useWord();
   const t = useTranslations('procurement.orders');
   const roles = useSession().roles;
   const state = useQueueState([
@@ -210,13 +218,14 @@ export function OrdersPage() {
         <ToneBadge tone={p.kind === 'job' ? 'progress' : 'neutral'}>{t(`kinds.${p.kind}`)}</ToneBadge>
       ),
     },
+    { id: 'partner', header: word('provider'), cell: (p) => <Named id={p.provider} />, priority: 'low' },
     { id: 'state', header: t('state'), cell: (p) => <StatusBadge entity="purchase" state={p.state} /> },
     { id: 'total', header: t('total'), cell: (p) => <Money minor={p.total} />, priority: 'low' },
   ];
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {roles.includes('Proc') && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('new')}
@@ -237,10 +246,15 @@ export function OrdersPage() {
   );
 }
 
-const word = (t: ReturnType<typeof useTranslations<'procurement.orders'>>, code: string) =>
+/** What still stops the order, in words. `other` names a code this page does not know. */
+const gateWord = (
+  t: ReturnType<typeof useTranslations<'procurement.orders'>>,
+  code: string,
+  other: (code: string) => string,
+) =>
   (['customer', 'deposit', 'authorization'] as const).includes(code as Gate)
     ? t(`blocked.${code as Gate}`)
-    : code;
+    : other(code);
 
 function Gates({ p, refused }: { p: Purchase; refused: string[] }) {
   const t = useTranslations('procurement.orders');
@@ -255,7 +269,7 @@ function Gates({ p, refused }: { p: Purchase; refused: string[] }) {
   return (
     <Section title={t('gates')}>
       <p className="text-sm text-muted">{t('gateHelp')}</p>
-      <ul className="sm:grid-cols-3 grid gap-2" aria-label={t('gates')}>
+      <ul className="grid gap-2 md:grid-cols-3" aria-label={t('gates')}>
         {(['customer', 'deposit', 'authorization'] as const).map((k) => (
           <li key={k} className="grid gap-1 rounded-md border border-line bg-surface p-3">
             <span className="font-semibold">{t(`gate.${k}`)}</span>
@@ -331,6 +345,7 @@ function OrderView({
   roles: string[];
   manager: boolean;
 }) {
+  const word = useWord();
   const t = useTranslations('procurement.orders');
   const toast = useToast();
   const lines = useQuery({ ...purchaseLinesQuery(p.id), enabled: !manager });
@@ -355,6 +370,7 @@ function OrderView({
     <div className="grid gap-6">
       <RecordHeader
         reference={p.ref}
+        subject={p.job ?? undefined}
         status={
           <>
             <StatusBadge entity="purchase" state={p.state} />
@@ -382,7 +398,7 @@ function OrderView({
         ]}
       />
       {roles.includes('Proc') && ['ordered', 'partial', 'received'].includes(p.state) && (
-        <Button asChild>
+        <Button asChild className="w-fit">
           <Link href={`/procurement/orders/${p.id}/movements` as Route}>{t('movements')}</Link>
         </Button>
       )}
@@ -438,7 +454,9 @@ function OrderView({
           confirm={t('order')}
           command={order}
           input={() => undefined}
-          blocker={({ code, department }) => `${word(t, code)}${department ? ` · ${department}` : ''}`}
+          blocker={({ code, department }) =>
+            `${gateWord(t, code, word)}${department ? ` · ${department}` : ''}`
+          }
           onDone={() => toast(t('ordered'))}
         >
           <p className="text-sm text-muted">{t('orderHelp')}</p>

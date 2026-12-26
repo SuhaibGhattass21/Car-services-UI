@@ -3,9 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { ApiProblem } from '@/shared/api/problem';
+import { Named } from '@/shared/names/named';
 import { staffQuery } from '@/shared/pickers/api';
 import { Button } from '@/shared/ui/button';
-import { Ref } from '@/shared/ui/data';
 import { useToast } from '@/shared/ui/toast';
 import { type Task, useClaim } from '../api';
 
@@ -13,7 +13,7 @@ import { type Task, useClaim } from '../api';
 function Owner({ id }: { id: string }) {
   const staff = useQuery(staffQuery());
   const person = staff.data?.items.find((s) => s.id === id);
-  return person ? <strong>{person.full_name}</strong> : <Ref>{id}</Ref>;
+  return person ? <strong>{person.full_name}</strong> : <Named id={id} />;
 }
 
 /**
@@ -41,7 +41,7 @@ export function ClaimButton({ task, onClaimed }: { task: Task; onClaimed?: () =>
           })
         }
       >
-        {t('claim')}
+        {task.state === 'returned' ? t('again') : t('claim')}
       </Button>
       {lost && (
         <p role="alert" className="max-w-64 text-end text-sm text-waiting-fg">

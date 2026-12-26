@@ -8,6 +8,7 @@ import { Ellipsis } from 'lucide-react';
 import { useState } from 'react';
 import { versionQuery } from '@/shared/api/version';
 import { cn } from '@/shared/lib/cn';
+import { Named } from '@/shared/names/named';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { MoneyInput, Select } from '@/shared/ui/controls';
@@ -219,7 +220,7 @@ export function Revisions({ job }: { job: string }) {
               {list.length > 1 && (
                 <div className="grid gap-3 border-t border-line pt-4">
                   <h3 className="font-semibold">{t('compare')}</h3>
-                  <div className="sm:grid-cols-2 grid gap-3">
+                  <div className="grid gap-3 md:grid-cols-2">
                     <Field label={t('from')}>
                       <Select
                         value={pair.from}
@@ -288,7 +289,7 @@ export function Discount({ id }: { id: string }) {
           title={t('discountTitle')}
           facts={[
             { label: t('version'), value: version.data?.version ?? '…' },
-            { label: t('revision', { n: '' }), value: <Ref>{id.slice(0, 8)}</Ref> },
+            { label: t('revision', { n: '' }), value: <Named id={id} /> },
           ]}
           confirm={t('discount')}
           reason={{ label: t('reason'), required: true }}

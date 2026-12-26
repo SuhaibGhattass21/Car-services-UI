@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { EvidenceGrid } from '@/shared/evidence/evidence-grid';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { Named } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { Checkbox, DateTimeInput, MoneyInput, Select, TextInput } from '@/shared/ui/controls';
@@ -14,6 +16,7 @@ import { Age, Money, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Drawer } from '@/shared/ui/drawer';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
@@ -32,7 +35,7 @@ function Review({ payment, all, onClose }: { payment: Payment; all: Payment[]; o
   return (
     <Drawer open onOpenChange={(o) => !o && onClose()} title={t('reviewTitle')}>
       <div className="grid gap-4">
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Section title={t('entered')}>
             <Facts
               items={[
@@ -44,7 +47,7 @@ function Review({ payment, all, onClose }: { payment: Payment; all: Payment[]; o
                   value: payment.transaction_ref ? <Ref>{payment.transaction_ref}</Ref> : '—',
                 },
                 { label: t('received'), value: <Age at={payment.received} /> },
-                { label: t('request'), value: <Ref>{payment.request}</Ref> },
+                { label: t('request'), value: <Named id={payment.request} /> },
               ]}
             />
             {payment.state === 'verified' && (
@@ -87,7 +90,7 @@ function Review({ payment, all, onClose }: { payment: Payment; all: Payment[]; o
           title={t(acting === 'verify' ? 'verifyTitle' : 'rejectTitle')}
           facts={[
             { label: t('amount'), value: <Money minor={payment.amount} /> },
-            { label: t('request'), value: <Ref>{payment.request}</Ref> },
+            { label: t('request'), value: <Named id={payment.request} /> },
             { label: t('version'), value: payment.version },
           ]}
           confirm={t(acting)}
@@ -157,7 +160,7 @@ function Record() {
         }}
       >
         <Field label={t('requestId')} required error={need(!!v.request.trim())}>
-          <TextInput dir="ltr" value={v.request} onChange={(e) => setV({ ...v, request: e.target.value })} />
+          <RecordPicker kind="request" value={v.request} onChange={(request) => setV({ ...v, request })} />
         </Field>
         {finance && (
           <Field label={t('method')} required>
@@ -253,7 +256,7 @@ export function PaymentsPage() {
   const [open, setOpen] = useState<Payment | null>(null);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       {finance && (
         <QueryView query={query} empty={t('emptyPending')}>
           {(page) => {

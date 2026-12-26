@@ -4,12 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
+import { useWord } from '@/shared/i18n/word';
 import { formatDate, formatDateTime } from '@/shared/lib/time';
+import { Named, useNames } from '@/shared/names/named';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
-import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { StatusBadge } from '@/shared/ui/status';
@@ -31,13 +33,17 @@ const known = ['return_not_verified', 'job_unsettled'] as const;
 function Act({ d, event, onClose }: { d: Delivery; event: Outcome; onClose: () => void }) {
   const t = useTranslations('custody.deliveries');
   const toast = useToast();
+  const locale = useLocale() as Locale;
   const outcome = useOutcome(d);
   const packets = useQuery({ ...returnPacketsQuery(d.custody), enabled: event === 'complete' });
   const returns = (packets.data?.items ?? []).filter((h) => h.kind === 'return');
   const [packet, setPacket] = useState('');
   const [planned, setPlanned] = useState<string | null>(null);
+  const plainWord = useWord();
   const word = (code: string) =>
-    (known as readonly string[]).includes(code) ? t(`blockers.${code as (typeof known)[number]}`) : code;
+    (known as readonly string[]).includes(code)
+      ? t(`blockers.${code as (typeof known)[number]}`)
+      : plainWord(code);
   return (
     <Decision
       open
@@ -76,7 +82,10 @@ function Act({ d, event, onClose }: { d: Delivery; event: Outcome; onClose: () =
             value={packet}
             onChange={setPacket}
             placeholder={returns.length ? undefined : t('packetNone')}
-            options={returns.map((h) => ({ value: h.id, label: `${h.id.slice(0, 8)} · ${h.location}` }))}
+            options={returns.map((h) => ({
+              value: h.id,
+              label: `${formatDateTime(h.captured, locale)} · ${h.location}`,
+            }))}
           />
         </Field>
       )}
@@ -89,6 +98,7 @@ function Plan({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const create = useCreateDelivery();
   const chains = useQuery(custodyHeldQuery());
+  const nameOf = useNames((chains.data?.items ?? []).map((c) => c.vehicle));
   const [custody, setCustody] = useState('');
   const chain = custody || chains.data?.items[0]?.id || '';
   const jobs = useQuery({ ...linkedJobsQuery(chain), enabled: !!chain });
@@ -120,7 +130,7 @@ function Plan({ onClose }: { onClose: () => void }) {
           bare
           value={chain}
           onChange={setCustody}
-          options={(chains.data?.items ?? []).map((c) => ({ value: c.id, label: c.id.slice(0, 8) }))}
+          options={(chains.data?.items ?? []).map((c) => ({ value: c.id, label: nameOf(c.vehicle) }))}
         />
       </Field>
       <Field label={t('job')} required>
@@ -162,13 +172,13 @@ export function DeliveriesPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         <Button variant="primary" onClick={() => setPlanning(true)}>
           {t('new')}
         </Button>
       </div>
       <p className="text-muted">{t('help')}</p>
-      <Field label={t('state')}>
+      <Field label={t('state')} filter>
         <Select
           bare
           value={state}
@@ -210,7 +220,7 @@ export function DeliveriesPage() {
                           {d.return_event && (
                             <>
                               {' '}
-                              <Ref>{d.return_event.slice(0, 8)}</Ref>
+                              <Named id={d.return_event} />
                             </>
                           )}
                         </p>

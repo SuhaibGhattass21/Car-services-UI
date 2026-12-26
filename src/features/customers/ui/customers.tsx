@@ -6,8 +6,11 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
+import { useWord } from '@/shared/i18n/word';
 import { formatDate } from '@/shared/lib/time';
 import { toE164 } from '@/shared/lib/phone';
+import { Pictured } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
@@ -15,6 +18,7 @@ import { TextInput } from '@/shared/ui/controls';
 import { Age, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -100,7 +104,15 @@ export function CustomersPage() {
   const query = useQuery(customersQuery(state.key));
   const [adding, setAdding] = useState(false);
   const columns: Column<Customer>[] = [
-    { id: 'name', header: t('name'), cell: (c) => c.full_name },
+    {
+      id: 'name',
+      header: t('name'),
+      cell: (c) => (
+        <Pictured id={c.id} round>
+          {c.full_name}
+        </Pictured>
+      ),
+    },
     { id: 'source', header: t('source'), cell: (c) => t(`sources.${c.source}`), priority: 'low' },
     {
       id: 'registered',
@@ -112,7 +124,7 @@ export function CustomersPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayRegister(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('register')}
@@ -165,6 +177,7 @@ function Phone({ id }: { id: string }) {
 }
 
 function Deactivate({ c, onClose }: { c: Customer; onClose: () => void }) {
+  const word = useWord();
   const t = useTranslations('customers');
   const toast = useToast();
   const deactivate = useDeactivate(c);
@@ -185,13 +198,13 @@ function Deactivate({ c, onClose }: { c: Customer; onClose: () => void }) {
       input={() => ({ case_id: kase.trim() })}
       ready={isId(kase)}
       blocker={({ code, department }) =>
-        `${(known as readonly string[]).includes(code) ? t(`blockers.${code as (typeof known)[number]}`) : code}${department ? ` · ${department}` : ''}`
+        `${(known as readonly string[]).includes(code) ? t(`blockers.${code as (typeof known)[number]}`) : word(code)}${department ? ` · ${department}` : ''}`
       }
       onDone={() => toast(t('deactivated'))}
     >
       <p className="text-sm text-muted">{t('deactivateHelp')}</p>
       <Field label={t('case')} hint={t('caseHelp')} required>
-        <TextInput dir="ltr" value={kase} onChange={(e) => setKase(e.target.value)} />
+        <RecordPicker kind="case" value={kase} onChange={setKase} />
       </Field>
     </Decision>
   );
@@ -214,6 +227,7 @@ export function CustomerPage({ id }: { id: string }) {
         <div className="grid gap-6">
           <RecordHeader
             reference={c.full_name}
+            subject={c.id}
             at={c.registered_at}
             actions={
               mayDeactivate(roles)
@@ -265,6 +279,7 @@ export function CustomerPage({ id }: { id: string }) {
             <QueryView query={requests} empty={t('noRequests')}>
               {(page) => (
                 <ul className="grid gap-2">
+                  {openRequests(page.items).length === 0 && <li className="text-muted">{t('noRequests')}</li>}
                   {openRequests(page.items).map((r) => (
                     <li
                       key={r.id}

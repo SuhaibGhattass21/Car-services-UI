@@ -8,7 +8,10 @@
     "servicesEmpty": "لا توجد خدمات متاحة للاختيار.",
     "issue": "المطلوب",
     "priority": "الأولوية",
-    "priorities": { "scheduled": "بموعد", "emergency": "طوارئ" },
+    "priorities": {
+      "scheduled": "بموعد",
+      "emergency": "طوارئ"
+    },
     "method": "الطريقة",
     "methods": {
       "roadside": "على الطريق",
@@ -38,8 +41,16 @@
     "day": "اليوم",
     "empty": "لا زيارات في هذا اليوم.",
     "hour": "{hour}:00",
-    "capacity": { "pending": "لم تُفحص السعة", "available": "السعة متاحة", "unavailable": "لا توجد سعة" },
-    "methods": { "pickup": "استلام", "dropoff": "تسليم", "onsite": "في الموقع" },
+    "capacity": {
+      "pending": "لم تُفحص السعة",
+      "available": "السعة متاحة",
+      "unavailable": "لا توجد سعة"
+    },
+    "methods": {
+      "pickup": "استلام",
+      "dropoff": "تسليم",
+      "onsite": "في الموقع"
+    },
     "requested": "المطلوب {time}",
     "confirmedAt": "مؤكدة الساعة {time}",
     "location": "المكان",
@@ -60,7 +71,7 @@
     "actions": "إجراءات الزيارة الساعة {time}",
     "book": "حجز زيارة",
     "bookHelp": "لطلب موجود بالفعل. تؤكد العمليات الوقت.",
-    "requestId": "معرّف الطلب",
+    "requestId": "الطلب",
     "booked": "تم حجز الزيارة",
     "book_": "حجز الزيارة"
   }

@@ -1,0 +1,18 @@
+{
+  "search": "ابحث عن صفحة",
+  "searchTitle": "ابحث عن صفحة",
+  "searchHint": "اكتب كلمة: المدفوعات، الفريق، الإجازات…",
+  "searchEmpty": "لا توجد صفحة بهذه الكلمة.",
+  "searchKeys": "Ctrl K",
+  "locked": "مغلقة",
+  "lockedPages": "صفحات مغلقة في قسمك",
+  "openPages": "صفحاتك",
+  "notices": "الإشعارات",
+  "noticesNew": "{count, plural, one {إشعار جديد واحد} two {إشعاران جديدان} few {# إشعارات جديدة} many {# إشعارًا جديدًا} other {# إشعار جديد}}",
+  "noticesEmpty": "لا جديد، أنت على اطلاع بكل شيء.",
+  "noticesRead": "تعليم الكل كمقروء",
+  "theme": "المظهر",
+  "signedInAs": "الحساب الحالي",
+  "group": "إظهار أو إخفاء {group}",
+  "close": "إغلاق"
+}

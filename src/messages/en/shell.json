@@ -1,0 +1,18 @@
+{
+  "search": "Find a page",
+  "searchTitle": "Find a page",
+  "searchHint": "Type a word: payments, team, leave…",
+  "searchEmpty": "No page has this word.",
+  "searchKeys": "Ctrl K",
+  "locked": "Locked",
+  "lockedPages": "Locked pages of your department",
+  "openPages": "Your pages",
+  "notices": "Notices",
+  "noticesNew": "{count, plural, one {# new notice} other {# new notices}}",
+  "noticesEmpty": "Nothing new. You are up to date.",
+  "noticesRead": "Mark all as read",
+  "theme": "Theme",
+  "signedInAs": "Signed in as",
+  "group": "Show or hide {group}",
+  "close": "Close"
+}

@@ -6,12 +6,15 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
+import { useWord } from '@/shared/i18n/word';
 import { formatDateTime } from '@/shared/lib/time';
+import { Named } from '@/shared/names/named';
 import { StaffPicker } from '@/shared/pickers/pickers';
 import { staffQuery } from '@/shared/pickers/api';
 import { Button } from '@/shared/ui/button';
 import { Ref } from '@/shared/ui/data';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -21,6 +24,7 @@ import { type AuditEvent, auditEventQuery, auditQuery } from '../api';
 import { changesOf, show } from '../rules';
 
 export function AuditPage() {
+  const word = useWord();
   const t = useTranslations('audit');
   const locale = useLocale() as Locale;
   const state = useQueueState([]);
@@ -33,21 +37,20 @@ export function AuditPage() {
     {
       id: 'actor',
       header: t('actor'),
-      cell: (e) => (e.actor ? <Ref>{e.actor.slice(0, 8)}</Ref> : t('anyone')),
+      cell: (e) => (e.actor ? <Named id={e.actor} /> : t('anyone')),
     },
-    { id: 'action', header: t('action'), cell: (e) => e.action },
+    { id: 'action', header: t('action'), cell: (e) => word(e.action) },
     {
       id: 'target',
       header: t('target'),
-      cell: (e) => <span className="text-sm text-muted">{e.target_type}</span>,
+      cell: (e) => <Named id={e.target} />,
       priority: 'low',
     },
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="text-muted">{t('help')}</p>
-      <Field label={t('filterActor')}>
+      <PageTitle>{t('title')}</PageTitle>
+      <Field label={t('filterActor')} filter>
         <StaffPicker value={person} onChange={setPerson} />
       </Field>
       <Queue
@@ -81,6 +84,7 @@ function Copy({ value }: { value: string }) {
 }
 
 export function AuditEventPage({ id }: { id: string }) {
+  const word = useWord();
   const t = useTranslations('audit');
   const locale = useLocale() as Locale;
   const query = useQuery(auditEventQuery(id));
@@ -91,16 +95,17 @@ export function AuditEventPage({ id }: { id: string }) {
         return (
           <div className="grid gap-6">
             <RecordHeader
-              reference={e.action}
-              status={<ToneBadge tone="neutral">{e.target_type}</ToneBadge>}
+              reference={word(e.action)}
+              status={<ToneBadge tone="neutral">{word(e.target_type)}</ToneBadge>}
               at={e.occurred}
             />
             <Section title={t('target')}>
               <Facts
                 items={[
                   { label: t('time'), value: formatDateTime(e.occurred, locale) },
-                  { label: t('actor'), value: e.actor ? <Ref>{e.actor.slice(0, 8)}</Ref> : t('anyone') },
-                  { label: t('target'), value: <Ref>{e.target.slice(0, 8)}</Ref> },
+                  { label: t('action'), value: <Ref>{e.action}</Ref> },
+                  { label: t('actor'), value: e.actor ? <Named id={e.actor} /> : t('anyone') },
+                  { label: t('target'), value: <Named id={e.target} /> },
                   ...(e.reason ? [{ label: t('reason'), value: e.reason }] : []),
                   { label: t('correlation'), value: <Copy value={e.correlation} /> },
                 ]}
@@ -110,7 +115,7 @@ export function AuditEventPage({ id }: { id: string }) {
               {rows.length === 0 ? (
                 <p className="text-muted">{t('noChanges')}</p>
               ) : (
-                <table className="w-full text-start" aria-label={t('changes')}>
+                <table className="stack w-full text-start" aria-label={t('changes')}>
                   <thead>
                     <tr className="text-sm text-muted">
                       <th className="p-2 text-start font-semibold">{t('field')}</th>
@@ -124,14 +129,14 @@ export function AuditEventPage({ id }: { id: string }) {
                         <th scope="row" className="p-2 text-start font-semibold" dir="ltr">
                           {r.path}
                         </th>
-                        <td className="p-2">
+                        <td data-label={t('before')} className="p-2">
                           {r.hidden ? (
                             <ToneBadge tone="neutral">{t('hidden')}</ToneBadge>
                           ) : (
                             <span dir="ltr">{show(r.before) || t('empty_value')}</span>
                           )}
                         </td>
-                        <td className="p-2">
+                        <td data-label={t('after')} className="p-2">
                           {r.hidden ? (
                             <ToneBadge tone="neutral">{t('hidden')}</ToneBadge>
                           ) : (

@@ -31,6 +31,7 @@ function Header({
   return (
     <RecordHeader
       reference={job.ref}
+      subject={job.vehicle}
       status={<StatusBadge entity="job" state={job.state} />}
       at={job.created_at}
       primary={primary}

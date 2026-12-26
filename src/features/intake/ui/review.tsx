@@ -3,13 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
+import { Named } from '@/shared/names/named';
 import type { MenuAction } from '@/shared/ui/record';
 import { lookupQuery } from '@/shared/pickers/api';
 import { DistrictPicker } from '@/shared/pickers/pickers';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { Checkbox, Select, TextArea } from '@/shared/ui/controls';
-import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
 import { useToast } from '@/shared/ui/toast';
@@ -72,8 +72,8 @@ export function useReview(
 
 function facts(t: ReturnType<typeof useTranslations<'requests.review'>>, r: Request) {
   return [
-    { label: t('vehicle'), value: <Ref>{r.vehicle}</Ref> },
-    { label: t('district_'), value: r.district ? <Ref>{r.district}</Ref> : t('unknown') },
+    { label: t('vehicle'), value: <Named id={r.vehicle} /> },
+    { label: t('district_'), value: r.district ? <Named id={r.district} /> : t('unknown') },
     { label: 'v', value: r.version },
   ];
 }

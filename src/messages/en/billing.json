@@ -7,7 +7,10 @@
     "emptyRecent": "Nothing checked yet.",
     "request": "Request",
     "method": "Method",
-    "methods": { "cash": "Cash", "instapay": "InstaPay" },
+    "methods": {
+      "cash": "Cash",
+      "instapay": "InstaPay"
+    },
     "amount": "Amount",
     "payer": "Payer",
     "reference": "Transaction reference",
@@ -30,7 +33,7 @@
     "version": "Version",
     "record": "Record a payment",
     "recordHelp": "For a payment received by you or confirmed on the bank side. Cash is for authorised collectors only.",
-    "requestId": "Request id",
+    "requestId": "Request",
     "paidBy": "Paid by",
     "save": "Record payment",
     "saved": "Payment recorded",

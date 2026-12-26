@@ -9,5 +9,11 @@
   "address": "Address",
   "photos": "{count, plural, one {# photo} other {# photos}}",
   "notAnswered": "No answer",
-  "revision": "Questions as they were when this was answered"
+  "revision": "Questions as they were when this was answered",
+  "title": "Answers of the form",
+  "filled": "Filled on {date}",
+  "none": "No form was attached.",
+  "saveAnswers": "Save the answers",
+  "saved": "answers saved",
+  "again": "Answer again"
 }

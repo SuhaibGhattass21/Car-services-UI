@@ -136,7 +136,7 @@ function Tile({ item }: { item: EvidenceItem }) {
 /** Thumbnails load when seen. Opening one asks for a new link; the link is never kept. */
 export function EvidenceGrid({ items }: { items: EvidenceItem[] }) {
   return (
-    <ul className="sm:grid-cols-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
         <Tile key={item.id} item={item} />
       ))}

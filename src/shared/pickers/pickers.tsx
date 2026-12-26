@@ -165,7 +165,7 @@ export function MakeModelPicker({
 }) {
   const t = useTranslations('pickers');
   return (
-    <div className="sm:grid-cols-2 grid gap-3">
+    <div className="grid gap-3 md:grid-cols-2">
       <label className="grid gap-1 text-sm font-semibold">
         {t('make')}
         <LookupPicker

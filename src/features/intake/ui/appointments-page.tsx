@@ -5,15 +5,17 @@ import { Ellipsis } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
+import { Named } from '@/shared/names/named';
 import { StaffPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
+import { Adding } from '@/shared/ui/adding';
 import { Button } from '@/shared/ui/button';
 import { DateInput, DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
-import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
-import { Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
 import { utcToCairo } from '@/shared/lib/time';
@@ -146,7 +148,7 @@ function VisitCard({ visit, ops, open }: { visit: Appointment; ops: boolean; ope
         )}
       </div>
       <span className="text-sm text-muted">
-        {visit.location} · <Ref>{visit.request.slice(0, 8)}</Ref>
+        {visit.location} · <Named id={visit.request} />
       </span>
       {visit.confirmed && (
         <span className="text-sm text-muted">
@@ -167,51 +169,59 @@ function Book() {
   const [when, setWhen] = useState<string | null>(null);
   const [location, setLocation] = useState('');
   return (
-    <Section title={t('book')}>
-      <p className="text-sm text-muted">{t('bookHelp')}</p>
-      <div className="sm:grid-cols-2 grid gap-3">
-        <Field label={t('requestId')} required>
-          <TextInput dir="ltr" value={request} onChange={(e) => setRequest(e.target.value)} />
-        </Field>
-        <Field label={t('book')} required>
-          <Select
-            bare
-            value={method}
-            onChange={setMethod}
-            options={(['pickup', 'dropoff', 'onsite'] as const).map((m) => ({
-              value: m,
-              label: t(`methods.${m}`),
-            }))}
-          />
-        </Field>
-        <Field label={t('newTime')} required>
-          <DateTimeInput value={when} onChange={setWhen} />
-        </Field>
-        <Field label={t('location')} required>
-          <TextInput value={location} onChange={(e) => setLocation(e.target.value)} />
-        </Field>
-      </div>
-      <div>
-        <Button
-          variant="primary"
-          disabled={!request.trim() || !when || !location.trim()}
-          busy={book.isPending}
-          onClick={() =>
-            book.mutate(
-              {
-                request: request.trim(),
-                method: method as 'pickup',
-                requested: when!,
-                location: location.trim(),
-              },
-              { onSuccess: () => toast(t('booked')) },
-            )
-          }
-        >
-          {t('book_')}
-        </Button>
-      </div>
-    </Section>
+    <Adding label={t('book')} help={t('bookHelp')}>
+      {(close) => (
+        <div className="grid gap-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label={t('requestId')} required>
+              <RecordPicker kind="request" value={request} onChange={setRequest} />
+            </Field>
+            <Field label={t('book')} required>
+              <Select
+                bare
+                value={method}
+                onChange={setMethod}
+                options={(['pickup', 'dropoff', 'onsite'] as const).map((m) => ({
+                  value: m,
+                  label: t(`methods.${m}`),
+                }))}
+              />
+            </Field>
+            <Field label={t('newTime')} required>
+              <DateTimeInput value={when} onChange={setWhen} />
+            </Field>
+            <Field label={t('location')} required>
+              <TextInput value={location} onChange={(e) => setLocation(e.target.value)} />
+            </Field>
+          </div>
+          <div>
+            <Button
+              variant="primary"
+              disabled={!request.trim() || !when || !location.trim()}
+              busy={book.isPending}
+              onClick={() =>
+                book.mutate(
+                  {
+                    request: request.trim(),
+                    method: method as 'pickup',
+                    requested: when!,
+                    location: location.trim(),
+                  },
+                  {
+                    onSuccess: () => {
+                      close();
+                      toast(t('booked'));
+                    },
+                  },
+                )
+              }
+            >
+              {t('book_')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </Adding>
   );
 }
 
@@ -225,8 +235,11 @@ export function AppointmentsPage() {
   const [dialog, setDialog] = useState<{ kind: Kind; visit: Appointment } | null>(null);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <Field label={t('day')}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>{t('title')}</PageTitle>
+        <Book />
+      </div>
+      <Field label={t('day')} filter>
         <DateInput value={day} onChange={setDay} />
       </Field>
       <QueryView query={query} empty={t('empty')}>
@@ -237,7 +250,7 @@ export function AppointmentsPage() {
           ) : (
             <ol aria-label={t('title')} className="grid gap-4">
               {hours.map((h) => (
-                <li key={h.hour} className="sm:grid-cols-[5rem_1fr] grid gap-2">
+                <li key={h.hour} className="grid gap-2 md:grid-cols-[5rem_1fr]">
                   <span className="ltr-data text-lg font-semibold">
                     {t('hour', { hour: String(h.hour).padStart(2, '0') })}
                   </span>
@@ -257,7 +270,6 @@ export function AppointmentsPage() {
           );
         }}
       </QueryView>
-      <Book />
       {dialog && <Act kind={dialog.kind} visit={dialog.visit} onClose={() => setDialog(null)} />}
     </div>
   );

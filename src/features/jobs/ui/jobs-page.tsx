@@ -2,7 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { Named } from '@/shared/names/named';
 import { Age, Ref } from '@/shared/ui/data';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { StatusBadge } from '@/shared/ui/status';
 import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
@@ -30,14 +32,14 @@ export function JobsPage() {
     {
       id: 'coordinator',
       header: t('coordinator'),
-      cell: (j) => <Ref>{j.coordinator.slice(0, 8)}</Ref>,
+      cell: (j) => <Named id={j.coordinator} />,
       priority: 'low',
     },
     { id: 'age', header: t('age'), cell: (j) => <Age at={j.created_at} />, priority: 'low' },
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Queue
         query={query}
         state={state}

@@ -1,7 +1,11 @@
 import type { RecordOf } from '@/shared/api/types';
 import type { Locale } from '@/shared/i18n/config';
 
-export type TemplateQuestion = RecordOf<'question'>;
+/** A question as `GET /templates/{id}/fields` gives it: the record without its bookkeeping. */
+export type TemplateQuestion = Omit<
+  RecordOf<'question'>,
+  'version' | 'created_at' | 'updated_at' | 'template'
+>;
 
 export const labelOf = (q: Pick<TemplateQuestion, 'label_en' | 'label_ar'>, locale: Locale) =>
   (locale === 'ar' ? q.label_ar : q.label_en) || q.label_en || q.label_ar;

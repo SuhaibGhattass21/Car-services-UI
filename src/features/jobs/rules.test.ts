@@ -54,6 +54,7 @@ test('the closing list reads work, quality, money and return from the records', 
     'done',
   );
   expect(closingList({ ...base, work: [{ id: 'w', state: 'in_progress' }] })[0]!.state).toBe('open');
+  expect(closingList({ ...base, work: [] })[0]!.state).toBe('na');
 });
 
 test('release is for jobs without custody; a custody job is closed after its return', () => {

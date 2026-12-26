@@ -9,6 +9,7 @@ import { ApiProblem } from '@/shared/api/problem';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
 import type { Locale } from '@/shared/i18n/config';
 import { formatDate } from '@/shared/lib/time';
+import { CarCell, Named } from '@/shared/names/named';
 import { CustomerPicker, LookupPicker, MakeModelPicker } from '@/shared/pickers/pickers';
 import { lookupQuery } from '@/shared/pickers/api';
 import { useSession } from '@/shared/session';
@@ -17,6 +18,7 @@ import { Checkbox, DateTimeInput, DecimalInput, TextArea, TextInput } from '@/sh
 import { Plate, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -89,7 +91,7 @@ function Register({ onClose }: { onClose: () => void }) {
         </p>
       )}
       <MakeModelPicker value={mm} onChange={setMm} />
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('plate')} required>
           <TextInput value={v.plate} onChange={(e) => setV({ ...v, plate: e.target.value })} />
         </Field>
@@ -137,14 +139,14 @@ export function VehiclesPage() {
   const makeName = useLabel('make');
   const [adding, setAdding] = useState(false);
   const columns: Column<Vehicle>[] = [
-    { id: 'plate', header: t('plate'), cell: (v) => <Plate>{v.plate}</Plate> },
+    { id: 'plate', header: t('plate'), cell: (v) => <CarCell id={v.id} plate={v.plate} /> },
     { id: 'make', header: t('make'), cell: (v) => makeName(v.make) },
     { id: 'year', header: t('year'), cell: (v) => v.model_year, priority: 'low' },
   ];
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayRegisterVehicle(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('register')}
@@ -173,7 +175,7 @@ export function VehiclesPage() {
 
 function OwnerName({ id }: { id: string }) {
   const c = useQuery({ ...customerQuery(id), retry: false });
-  return <span className="font-semibold">{c.data?.full_name ?? <Ref>{id.slice(0, 8)}</Ref>}</span>;
+  return <span className="font-semibold">{c.data?.full_name ?? <Named id={id} />}</span>;
 }
 
 function Technical({ v, roles }: { v: Vehicle; roles: string[] }) {
@@ -317,6 +319,7 @@ function VehicleView({ v }: { v: Vehicle }) {
     <div className="grid gap-6">
       <RecordHeader
         reference={v.plate}
+        subject={v.id}
         plate={v.plate}
         at={v.updated_at}
         actions={

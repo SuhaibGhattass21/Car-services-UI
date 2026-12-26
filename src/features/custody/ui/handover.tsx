@@ -7,17 +7,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
+import { Word } from '@/shared/i18n/word';
 import { cn } from '@/shared/lib/cn';
+import { Named } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, DecimalInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
-import { Age, Ref } from '@/shared/ui/data';
+import { Age } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { useToast } from '@/shared/ui/toast';
+import { useUnsavedGuard } from '@/shared/ui/unsaved';
 import {
   type Handover,
   handoverQuery,
@@ -109,6 +114,7 @@ export function NewHandover({ custody }: { custody: string }) {
   const [pin, setPin] = useState<string | null>(null);
   const [photos, setPhotos] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  useUnsavedGuard(!!(v.from || v.to || v.location || v.note || Object.values(text).some(Boolean)));
   const job = v.job || jobs.data?.items[0]?.id || '';
   const evidence = [...new Set(Object.values(photos).flat())];
   const ready = !!job && !!v.from.trim() && !!v.to.trim() && !!v.location.trim() && !!captured && !busy;
@@ -131,7 +137,7 @@ export function NewHandover({ custody }: { custody: string }) {
   });
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('newTitle')}</h1>
+      <PageTitle>{t('newTitle')}</PageTitle>
       <form
         noValidate
         className="grid gap-6"
@@ -147,7 +153,7 @@ export function NewHandover({ custody }: { custody: string }) {
         }}
       >
         <Section title={t('title')}>
-          <div className="sm:grid-cols-2 grid gap-3">
+          <div className="grid gap-3 md:grid-cols-2">
             <Field label={t('job')} required>
               <Select
                 bare
@@ -180,7 +186,7 @@ export function NewHandover({ custody }: { custody: string }) {
         </Section>
         <Section title={t('pin')}>
           <p className="text-sm text-muted">{t('pinHelp')}</p>
-          <div className="sm:grid-cols-3 grid gap-3">
+          <div className="grid gap-3 md:grid-cols-3">
             <Field label={t('pinAt')}>
               <DateTimeInput value={pin} onChange={setPin} />
             </Field>
@@ -200,7 +206,7 @@ export function NewHandover({ custody }: { custody: string }) {
           </Field>
         </Section>
         <Section title={t('sections')}>
-          <div className="sm:grid-cols-2 grid gap-3">
+          <div className="grid gap-3 md:grid-cols-2">
             <Field label={t('mileage')}>
               <DecimalInput
                 value={v.mileage}
@@ -211,21 +217,23 @@ export function NewHandover({ custody }: { custody: string }) {
               <DecimalInput value={v.fuel} onChange={(x) => setV({ ...v, fuel: x.replace(/\..*/, '') })} />
             </Field>
           </div>
-          {sections.map((s) => (
-            <div key={s} className="grid gap-2 rounded-md border border-line p-3">
-              <Field label={t(s)}>
-                <TextArea value={text[s]} onChange={(e) => setText({ ...text, [s]: e.target.value })} />
-              </Field>
-              <EvidencePicker
-                label={`${t('photos')}: ${t(s)}`}
-                purpose="handover_evidence"
-                target={custody}
-                value={photos[s] ?? []}
-                onChange={(ids) => setPhotos({ ...photos, [s]: ids })}
-                onBusyChange={setBusy}
-              />
-            </div>
-          ))}
+          <div className="grid gap-3 lg:grid-cols-2">
+            {sections.map((s) => (
+              <div key={s} className="grid content-start gap-2 rounded-md border border-line p-3">
+                <Field label={t(s)}>
+                  <TextArea value={text[s]} onChange={(e) => setText({ ...text, [s]: e.target.value })} />
+                </Field>
+                <EvidencePicker
+                  label={`${t('photos')}: ${t(s)}`}
+                  purpose="handover_evidence"
+                  target={custody}
+                  value={photos[s] ?? []}
+                  onChange={(ids) => setPhotos({ ...photos, [s]: ids })}
+                  onBusyChange={setBusy}
+                />
+              </div>
+            ))}
+          </div>
           <Field label={t('note')}>
             <TextArea value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} />
           </Field>
@@ -289,7 +297,8 @@ function HandoverView({ h }: { h: Handover }) {
   return (
     <div className="grid gap-6">
       <RecordHeader
-        reference={`${t(`kinds.${h.kind}`)} · ${h.id.slice(0, 8)}`}
+        reference={t(`kinds.${h.kind}`)}
+        subject={h.job}
         status={<StatusBadge entity="handover" state={h.state} />}
         at={h.captured}
         primary={
@@ -321,9 +330,9 @@ function HandoverView({ h }: { h: Handover }) {
             },
             {
               label: t('exception'),
-              value: h.exception ? <Ref>{h.exception.slice(0, 8)}</Ref> : t('noException'),
+              value: h.exception ? <Named id={h.exception} /> : t('noException'),
             },
-            ...(h.verifier ? [{ label: t('verified'), value: <Ref>{h.verifier.slice(0, 8)}</Ref> }] : []),
+            ...(h.verifier ? [{ label: t('verified'), value: <Named id={h.verifier} /> }] : []),
             ...(h.mileage != null ? [{ label: t('mileage'), value: h.mileage }] : []),
             ...(h.fuel_pct != null ? [{ label: t('fuel'), value: `${h.fuel_pct}%` }] : []),
             ...sections.flatMap((s) => (h[s] ? [{ label: t(s), value: h[s] }] : [])),
@@ -333,7 +342,7 @@ function HandoverView({ h }: { h: Handover }) {
       {h.state !== 'draft' && (
         <Section title={t('signatures')}>
           <p className="text-sm text-muted">{t('signHelp')}</p>
-          <dl className="sm:grid-cols-2 grid gap-2">
+          <dl className="grid gap-2 md:grid-cols-2">
             {(['customer', 'field'] as const).map((s) => (
               <div key={s} className="grid gap-1 rounded-md border border-line bg-surface p-3">
                 <dt className="font-semibold">{t(`seat.${s}`)}</dt>
@@ -368,7 +377,9 @@ function HandoverView({ h }: { h: Handover }) {
             ...(exception.trim() ? { exception: exception.trim() } : {}),
           })}
           ready={!missing && !busy}
-          blocker={({ code }) => (code === 'pin_required' || code === 'pin_stale' ? t('pinRefused') : code)}
+          blocker={({ code }) =>
+            code === 'pin_required' || code === 'pin_stale' ? t('pinRefused') : <Word code={code} />
+          }
           onDone={() => toast(t('sealed'))}
         >
           <p className="text-sm text-muted">{t('sealHelp')}</p>
@@ -384,7 +395,7 @@ function HandoverView({ h }: { h: Handover }) {
           )}
           {!h.exception && (
             <Field label={t('exception')} hint={t('exceptionHelp')}>
-              <TextInput dir="ltr" value={exception} onChange={(e) => setException(e.target.value)} />
+              <RecordPicker kind="exception" value={exception} onChange={setException} />
             </Field>
           )}
           <EvidencePicker

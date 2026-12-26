@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import type { Role } from '@/domain/roles';
 import { api, unwrap } from '@/shared/api/client';
 import type { RecordOf } from '@/shared/api/types';
 
@@ -71,6 +72,41 @@ export const policyOptionsQuery = () =>
       unwrap(api.GET('/policies', { params: { query: { limit: PAGE } }, signal })) as Promise<{
         items: RecordOf<'policy'>[];
       }>,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+/** Records a form can point at, and who may list them in the contract. SA may list everything. */
+export const recordLists = {
+  request: { path: '/requests', readers: ['CS', 'Ops', 'Finance'] },
+  job: { path: '/jobs', readers: ['Ops', 'CS', 'Finance', 'Technical', 'QC'] },
+  work: { path: '/work-orders', readers: ['Workshop', 'Ops', 'Technical', 'QC'] },
+  unit: { path: '/fleet-units', readers: ['Fleet'] },
+  vehicle: { path: '/vehicles', readers: ['CS', 'Technical'] },
+  // The contract gives the list to SA alone; the people who fill the forms are proposed as readers too (P-08).
+  form: { path: '/templates', readers: ['Technical', 'Workshop', 'QC'] },
+  diagnosis: { path: '/diagnoses', readers: ['Technical', 'Workshop'] },
+  exception: { path: '/exception-records', readers: ['Manager'] },
+  movement: { path: '/movements', readers: ['Proc'] },
+  line: { path: '/quote-lines', readers: ['Finance'] },
+  payment: { path: '/payments', readers: ['Finance'] },
+  invoice: { path: '/invoices', readers: ['Finance'] },
+  case: { path: '/support-cases', readers: ['CS', 'Ops'] },
+} as const satisfies Record<string, { path: string; readers: readonly Role[] }>;
+export type RecordKind = keyof typeof recordLists;
+
+/** Enough to find the record by its number or its car; an older one is pasted. */
+const RECENT = 100;
+export const recordsQuery = (kind: RecordKind, filter: Record<string, string> = {}) =>
+  queryOptions({
+    queryKey: ['records', 'picker', kind, filter] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET(recordLists[kind].path as '/jobs', {
+          params: { query: { ...filter, limit: RECENT } as never },
+          signal,
+        }),
+      ) as Promise<{ items: { id: string; ref?: string }[] }>,
     staleTime: 60_000,
     retry: false,
   });

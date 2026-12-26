@@ -91,7 +91,7 @@ function Skeleton() {
   return (
     <div className="grid gap-3" aria-hidden>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-12 rounded-md bg-sunken" />
+        <div key={i} className="shimmer h-14 rounded-md" />
       ))}
     </div>
   );

@@ -1,0 +1,275 @@
+{
+  "intro": {
+    "work": "The tasks that wait for you, the most urgent first.",
+    "team": "Every task of the department, and who holds it.",
+    "approvals": "Decisions that need your vote before the work goes on.",
+    "me": "Your shifts, your attendance and your leave.",
+    "emergency": "Record a roadside call in under a minute.",
+    "requests": "Every call and booking, before it becomes a job.",
+    "appointments": "The booked visits of each day.",
+    "jobs": "Every confirmed job, from the first dispatch to the last payment.",
+    "dispatch": "Send the right team to the right car.",
+    "teams": "The field teams and who works in each one.",
+    "fleet": "The company vehicles, their papers and their service.",
+    "map": "Where the teams and the customer cars are now.",
+    "custody": "The customer cars that we are responsible for.",
+    "deliveries": "Cars that are ready to go back to their owners.",
+    "workOrders": "The repairs in progress and what each one waits for.",
+    "workshop": "The bays, the tools and the hours booked on them.",
+    "quality": "Finished repairs that wait for a second pair of eyes.",
+    "quotes": "The prices sent to customers, and their answers.",
+    "payments": "Money received, and the transfers that wait for a check.",
+    "invoices": "What each customer has to pay.",
+    "adjustments": "Money given back or corrected. Two people decide.",
+    "cash": "The cash that each collector hands in, day by day.",
+    "expenses": "What the company spent, with its paper.",
+    "settlements": "What we owe to partners, and what was paid.",
+    "partners": "The suppliers, workshops and towing companies we work with.",
+    "parts": "The parts that the workshop asked for.",
+    "orders": "What we ordered, and what arrived.",
+    "customers": "The people we serve and everything we know about their cars.",
+    "vehicles": "Every car we have seen, with its history.",
+    "support": "Complaints, questions and warranty calls.",
+    "teamAccess": "Decide which pages each person can open.",
+    "people": "The staff, their departments and their accounts.",
+    "roster": "Who works, and when.",
+    "attendance": "The days that wait for a check.",
+    "leave": "Leave requests, and who is away.",
+    "training": "Certificates and training, and when they end.",
+    "reports": "The numbers of the company, one subject at a time.",
+    "exports": "Files made from the reports.",
+    "lists": "The words that appear in every list of the portal.",
+    "forms": "The checklists that teams fill in.",
+    "policies": "The rules for prices, deposits and cancelling.",
+    "services": "What the company sells, and what each service needs.",
+    "access": "The departments, the roles and what each role may do.",
+    "districts": "The areas we serve, drawn on the map.",
+    "audit": "Who did what, and when. Nothing here can be changed."
+  },
+  "steps": {
+    "work": {
+      "1": "Read the first row: it is the next thing to do.",
+      "2": "Press “Claim” so that nobody else starts the same task.",
+      "3": "Open it, finish the work, then mark it done."
+    },
+    "team": {
+      "1": "Look for rows without an owner.",
+      "2": "Give a task to the person who has the least work.",
+      "3": "Tasks past their time have a red mark: start with them."
+    },
+    "approvals": {
+      "1": "Open a decision and read the reason and the amount.",
+      "2": "Some decisions need two different people. The page says who voted.",
+      "3": "Approve, or refuse and say why."
+    },
+    "me": {
+      "1": "Check in when your shift starts, check out when it ends.",
+      "2": "Ask for leave from the same page.",
+      "3": "Your manager answers here."
+    },
+    "emergency": {
+      "1": "Write the name, the phone and the place first.",
+      "2": "Tick the hazards: is anyone hurt, is the car on a fast road?",
+      "3": "Save. The request goes straight to the dispatcher."
+    },
+    "requests": {
+      "1": "Open the oldest request that is still “Submitted”.",
+      "2": "Check the car, the place and the service.",
+      "3": "Offer a fee. When the customer accepts, it becomes a job."
+    },
+    "appointments": {
+      "1": "Pick a day.",
+      "2": "Choose a free hour for the request.",
+      "3": "Tell the customer the time."
+    },
+    "jobs": {
+      "1": "The line under each job shows how far it is.",
+      "2": "Open a job to see the car, the team, the work and the money.",
+      "3": "A job closes only when nothing is left open."
+    },
+    "dispatch": {
+      "1": "Choose a job that waits.",
+      "2": "Pick a free team. The page shows where it is and what it can do.",
+      "3": "Send it, then follow the arrival time."
+    },
+    "teams": {
+      "1": "Open a team to see its people.",
+      "2": "Move a person when a shift changes.",
+      "3": "A team without a driver cannot tow."
+    },
+    "fleet": {
+      "1": "A coloured mark means a paper ends soon.",
+      "2": "Open a vehicle to record fuel, service or a fault.",
+      "3": "A vehicle in repair is not offered for dispatch."
+    },
+    "map": {
+      "1": "A blue ring means the position is live.",
+      "2": "A dashed mark is an old position.",
+      "3": "Choose a mark to open its job."
+    },
+    "custody": {
+      "1": "Every car here has a photo record of its state.",
+      "2": "Check the fuel, the counter and the belongings when it arrives.",
+      "3": "The car leaves only with the owner’s signature."
+    },
+    "deliveries": {
+      "1": "Agree the time with the owner.",
+      "2": "Check that nothing is left to pay.",
+      "3": "Record the handover with a signature."
+    },
+    "workOrders": {
+      "1": "Open an order to see its checklist and photos.",
+      "2": "Start with the diagnosis, then the parts, then the work.",
+      "3": "Send it to quality when it is finished."
+    },
+    "workshop": {
+      "1": "Each row is a bay or a tool.",
+      "2": "Pick a free hour to book it for a repair.",
+      "3": "Two repairs cannot book the same hour."
+    },
+    "quality": {
+      "1": "Open a repair and go through the checklist.",
+      "2": "Add a photo to each failed point.",
+      "3": "Another person decides: pass, or back to the workshop."
+    },
+    "quotes": {
+      "1": "A quote is made from the diagnosis and the parts.",
+      "2": "Review it, then send it to the customer.",
+      "3": "Work starts only on the lines that the customer accepted."
+    },
+    "payments": {
+      "1": "Compare the picture of the transfer with the bank message.",
+      "2": "Verify it, or refuse it and say why.",
+      "3": "Then match it to an invoice."
+    },
+    "invoices": {
+      "1": "An invoice starts from the accepted quote.",
+      "2": "Issue it when the numbers are right. It cannot be changed after that.",
+      "3": "Print it or send it."
+    },
+    "adjustments": {
+      "1": "Say which payment and why.",
+      "2": "A second person must approve it.",
+      "3": "Record the transfer when the money is sent."
+    },
+    "cash": {
+      "1": "Count the money with the collector.",
+      "2": "Write the counted amount.",
+      "3": "A difference needs a reason."
+    },
+    "expenses": {
+      "1": "Add the paper first.",
+      "2": "Choose the job if the expense belongs to one.",
+      "3": "A manager approves it before it is paid."
+    },
+    "settlements": {
+      "1": "Choose the partner and the period.",
+      "2": "Check the jobs in the list.",
+      "3": "Approve, then record the transfer."
+    },
+    "partners": {
+      "1": "Find a partner by kind or by name.",
+      "2": "Open one to see its services, papers and rating.",
+      "3": "A stopped partner is not offered for new work."
+    },
+    "parts": {
+      "1": "Open a part and ask suppliers for a price.",
+      "2": "Compare the offers: price, time and warranty.",
+      "3": "Choose one. It goes into the quote."
+    },
+    "orders": {
+      "1": "Make an order from the chosen offers.",
+      "2": "A manager approves it.",
+      "3": "Receive the parts and count them."
+    },
+    "customers": {
+      "1": "Search by name or by phone.",
+      "2": "Open a customer to see cars, jobs and calls.",
+      "3": "The phone number shows only when you ask for it."
+    },
+    "vehicles": {
+      "1": "Search by plate.",
+      "2": "Open a car to see its owners and repairs.",
+      "3": "The counter helps you find the next service."
+    },
+    "support": {
+      "1": "Open the oldest case first.",
+      "2": "Write each step you take.",
+      "3": "Close it only when the customer is satisfied."
+    },
+    "teamAccess": {
+      "1": "Choose a person.",
+      "2": "Turn a page on or off. It works at once.",
+      "3": "Requests from your team wait at the top."
+    },
+    "people": {
+      "1": "Find a person by name or department.",
+      "2": "Open the person to see shifts, leave and training.",
+      "3": "Only HR changes personal details."
+    },
+    "roster": {
+      "1": "Choose the week.",
+      "2": "Add a shift to a person.",
+      "3": "A striped day is approved leave."
+    },
+    "attendance": {
+      "1": "Compare the hours with the shift.",
+      "2": "Correct a wrong hour and say why.",
+      "3": "Approve the day."
+    },
+    "leave": {
+      "1": "See who else is away on those days.",
+      "2": "Approve, or refuse and say why.",
+      "3": "The roster changes by itself."
+    },
+    "training": {
+      "1": "Rows that end soon come first.",
+      "2": "Record the new certificate.",
+      "3": "Without a valid one, a person is not sent to that work."
+    },
+    "reports": {
+      "1": "Choose a report.",
+      "2": "Choose the period.",
+      "3": "Every number has a table under the chart."
+    },
+    "exports": {
+      "1": "Choose the report and the period.",
+      "2": "Wait for the file to be ready.",
+      "3": "A file is deleted after a few days."
+    },
+    "lists": {
+      "1": "Choose a list.",
+      "2": "Add a word in both languages.",
+      "3": "Turn a word off instead of deleting it."
+    },
+    "forms": {
+      "1": "Open a form to see its questions.",
+      "2": "A change makes a new version.",
+      "3": "Old records keep the version they were filled with."
+    },
+    "policies": {
+      "1": "Open a rule to see its numbers.",
+      "2": "A new version starts on the day you choose.",
+      "3": "Two people approve a change."
+    },
+    "services": {
+      "1": "Open a service to see its parts and skills.",
+      "2": "Say which cars it suits.",
+      "3": "A stopped service is not offered to customers."
+    },
+    "access": {
+      "1": "Choose a role to see its permissions.",
+      "2": "Change a permission and say why.",
+      "3": "For one person only, use “Team access”."
+    },
+    "districts": {
+      "1": "Choose an area to see its border.",
+      "2": "Each area can have its own towing price.",
+      "3": "Turn an area off to stop new requests there."
+    },
+    "audit": {
+      "1": "Filter by person or by record.",
+      "2": "Open a row to see the values before and after."
+    }
+  }
+}

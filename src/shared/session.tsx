@@ -22,7 +22,11 @@ export function Allow({ roles, children }: { roles: Role[]; children: ReactNode 
   return hasRole(useSession(), ...roles) ? children : null;
 }
 
+/** True on the exact page that a department head or the Super Admin turned on for this person. Set by the shell. */
+export const PageGranted = createContext(false);
+
 /** A page for some roles only: anyone else sees the same screen as a record they may not read. */
 export function RequireRoles({ roles, children }: { roles: Role[]; children: ReactNode }) {
-  return hasRole(useSession(), ...roles) ? children : <Denied />;
+  const granted = useContext(PageGranted);
+  return hasRole(useSession(), ...roles) || granted ? children : <Denied />;
 }

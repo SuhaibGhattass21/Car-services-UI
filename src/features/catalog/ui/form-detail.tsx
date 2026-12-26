@@ -7,6 +7,7 @@ import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { conditionIssue } from '@/domain/questions';
 import { DynamicForm } from '@/shared/forms/dynamic-form';
+import { useWord } from '@/shared/i18n/word';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
 import { Checkbox, Select, TextInput } from '@/shared/ui/controls';
@@ -264,6 +265,7 @@ function Preview({ questions }: { questions: Question[] }) {
 }
 
 export function FormDetail({ id }: { id: string }) {
+  const word = useWord();
   const t = useTranslations('catalog.forms');
   const toast = useToast();
   const template = useQuery(templateQuery(id));
@@ -284,7 +286,7 @@ export function FormDetail({ id }: { id: string }) {
         return (
           <div className="grid gap-6">
             <RecordHeader
-              reference={tpl.code}
+              reference={word(tpl.code)}
               status={
                 <>
                   <StatusBadge entity="template" state={tpl.state} />

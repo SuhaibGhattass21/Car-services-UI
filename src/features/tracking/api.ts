@@ -17,15 +17,6 @@ export const fleetMapQuery = (district?: string) =>
     refetchIntervalInBackground: false,
   });
 
-export const jobLocationQuery = (job: string) =>
-  queryOptions({
-    queryKey: [...trackKeys.all, 'job', job] as const,
-    queryFn: ({ signal }) =>
-      unwrap(api.GET('/jobs/{id}/location', { params: { path: { id: job } }, signal })),
-    refetchInterval: poll.live,
-    refetchIntervalInBackground: false,
-  });
-
 export const sessionsQuery = () =>
   queryOptions({
     queryKey: [...trackKeys.all, 'sessions'] as const,

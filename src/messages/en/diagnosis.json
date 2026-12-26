@@ -13,7 +13,7 @@
   "eta": "Ready by",
   "notes": "Notes",
   "noComponents": "None listed",
-  "form": "Diagnosis form submission id",
+  "form": "Diagnosis form",
   "write": "Write the diagnosis",
   "writeTitle": "Write the diagnosis",
   "componentsInput": "Components (comma separated)",
@@ -38,8 +38,9 @@
   "revised": "Revision saved",
   "returnedWhy": "Returned: {reason}",
   "supervisorNote": "You see the technical review. Labour cost is not shown to Operations.",
-  "pickDiagnosis": "You cannot list diagnoses. Enter the diagnosis id you were given.",
-  "diagnosisId": "Diagnosis id",
+  "pickDiagnosis": "Choose the diagnosis to open.",
+  "diagnosisId": "Diagnosis",
   "open": "Open",
-  "required": "Fill in the highlighted fields."
+  "required": "Fill in the highlighted fields.",
+  "showForm": "Show the answers of the form"
 }

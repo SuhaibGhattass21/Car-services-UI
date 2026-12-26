@@ -7,5 +7,10 @@
   "started": "Started {time}",
   "ends": "ends {time}",
   "end": "End session",
-  "ended": "Session ended"
+  "ended": "Session ended",
+  "you": "You",
+  "pages": "Pages you can open",
+  "pagesHelp": "Your department and your role decide them.",
+  "locked": "Pages you can ask for",
+  "lockedHelp": "They belong to your department and are off for you. Open one to ask the head of your department."
 }

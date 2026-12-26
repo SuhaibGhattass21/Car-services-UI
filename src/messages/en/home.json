@@ -1,0 +1,259 @@
+{
+  "title": "Home",
+  "morning": "Good morning, {name}",
+  "afternoon": "Good afternoon, {name}",
+  "evening": "Good evening, {name}",
+  "plain": "Welcome back",
+  "waiting": "{count, plural, =0 {Nothing waits for you. Well done.} one {# thing waits for you.} other {# things wait for you.}}",
+  "start": "Start with the first",
+  "guideShow": "Show the guide",
+  "guideHide": "Hide the guide",
+  "guideTitle": "Your day in three steps",
+  "open": "Open",
+  "needs": "Needs you now",
+  "needsEmpty": "Nothing waits for you right now.",
+  "needsAll": "All my work",
+  "urgent": "Urgent",
+  "jobs": "Cars in progress",
+  "jobsAll": "All jobs",
+  "eta": "Arrives {time}",
+  "step": "Step {at} of {all}: {name}",
+  "people": "On shift today",
+  "peopleEmpty": "Nobody is on shift today.",
+  "quick": "Shortcuts",
+  "change": "{value} against the week before",
+  "minutes": "{value} min",
+  "outOf5": "{value} / 5",
+  "tiles": {
+    "new_requests": "New requests",
+    "follow_ups": "Follow-up calls",
+    "open_cases": "Open cases",
+    "satisfaction": "Customer rating",
+    "waiting_dispatch": "Waiting for a team",
+    "teams_out": "Teams out now",
+    "response": "Average arrival",
+    "cars_here": "Cars in our care",
+    "open_jobs": "Open jobs",
+    "closed_month": "Closed this month",
+    "in_repair": "In repair now",
+    "to_diagnose": "Diagnoses to check",
+    "due_today": "With a deadline",
+    "first_pass": "Passed first time",
+    "parts_waiting": "Parts to find",
+    "orders_open": "Open orders",
+    "partners_active": "Active partners",
+    "parts_time": "Time to find a part",
+    "to_check": "Waiting for a check",
+    "returned": "Sent back",
+    "checks_month": "Checks this month",
+    "income_today": "Received today",
+    "income_month": "Received this month",
+    "to_verify": "Transfers to check",
+    "unpaid": "Unpaid invoices",
+    "cash_open": "Cash to settle",
+    "on_shift": "On shift now",
+    "attendance_open": "Attendance to approve",
+    "leave_open": "Leave requests",
+    "certificates": "Certificates ending",
+    "approvals": "Waiting for a vote"
+  },
+  "charts": {
+    "requests": "Requests and jobs, last 14 days",
+    "income": "Money in and out, last 14 days",
+    "response": "Minutes until a team arrives",
+    "first_pass": "Repairs that pass the first check",
+    "services": "What customers ask for",
+    "by_district": "Requests by area",
+    "shifts": "People on shift, next days",
+    "parts": "Parts by step",
+    "bays": "How busy each place is today"
+  },
+  "series": {
+    "requests": "Requests",
+    "income": "Received",
+    "response": "Minutes",
+    "first_pass": "Passed",
+    "services": "Jobs",
+    "by_district": "Requests",
+    "shifts": "People",
+    "parts": "Parts",
+    "bays": "Busy"
+  },
+  "compare": {
+    "requests": "Jobs",
+    "income": "Spent"
+  },
+  "status": {
+    "working": "Working",
+    "free": "Free",
+    "late": "Late",
+    "off": "Off",
+    "leave": "On leave"
+  },
+  "needKinds": {
+    "request": "Request",
+    "dispatch": "Dispatch",
+    "approval": "Vote",
+    "money": "Money",
+    "part": "Part",
+    "quality": "Workshop",
+    "people": "People",
+    "support": "Support",
+    "custody": "Custody",
+    "access": "Access"
+  },
+  "lines": {
+    "owner": "The whole company on one screen.",
+    "executive": "The numbers of the company, ready to read.",
+    "customer_service": "Every caller gets an answer.",
+    "operations": "The right team, at the right car, on time.",
+    "technical": "One repair at a time, done well.",
+    "procurement": "The part arrives before the car needs it.",
+    "quality": "Nothing leaves before a second look.",
+    "finance": "Every pound has a paper.",
+    "hr": "The right people on the right day.",
+    "staff": "Your work and your time."
+  },
+  "guide": {
+    "owner": {
+      "1": {
+        "title": "See what waits",
+        "text": "Votes and late work are in “Needs you now”."
+      },
+      "2": {
+        "title": "Open pages for people",
+        "text": "Choose a person and turn a page on."
+      },
+      "3": {
+        "title": "Read the numbers",
+        "text": "Every report has a chart and a table."
+      }
+    },
+    "executive": {
+      "1": {
+        "title": "Start with this month",
+        "text": "The cards show the month so far."
+      },
+      "2": {
+        "title": "Open a report",
+        "text": "Thirteen reports, one subject each."
+      },
+      "3": {
+        "title": "Take it with you",
+        "text": "Make a file from any report."
+      }
+    },
+    "customer_service": {
+      "1": {
+        "title": "Answer the call",
+        "text": "Use the emergency form for a roadside call."
+      },
+      "2": {
+        "title": "Finish the request",
+        "text": "Check the car and the place, then offer the fee."
+      },
+      "3": {
+        "title": "Call back",
+        "text": "Follow-ups wait in Support."
+      }
+    },
+    "operations": {
+      "1": {
+        "title": "Look at the board",
+        "text": "Red jobs wait too long."
+      },
+      "2": {
+        "title": "Send a team",
+        "text": "Pick a free team near the car."
+      },
+      "3": {
+        "title": "Follow the job",
+        "text": "The line shows how far it is."
+      }
+    },
+    "technical": {
+      "1": {
+        "title": "Take a work order",
+        "text": "Start with the nearest deadline."
+      },
+      "2": {
+        "title": "Book a place",
+        "text": "Choose a free hour on the board."
+      },
+      "3": {
+        "title": "Send it to quality",
+        "text": "Add the photos, then send."
+      }
+    },
+    "procurement": {
+      "1": {
+        "title": "Find the part",
+        "text": "Ask two suppliers at least."
+      },
+      "2": {
+        "title": "Order it",
+        "text": "Make an order from the best offer."
+      },
+      "3": {
+        "title": "Know the partners",
+        "text": "Look at price, time and rating."
+      }
+    },
+    "quality": {
+      "1": {
+        "title": "Open the oldest repair",
+        "text": "It waits for your checklist."
+      },
+      "2": {
+        "title": "Look at the work",
+        "text": "The work order has the photos."
+      },
+      "3": {
+        "title": "Decide",
+        "text": "Pass it, or send it back with a reason."
+      }
+    },
+    "finance": {
+      "1": {
+        "title": "Check the transfers",
+        "text": "Compare the picture with the bank."
+      },
+      "2": {
+        "title": "Issue the invoices",
+        "text": "Only after the numbers are right."
+      },
+      "3": {
+        "title": "Settle the cash",
+        "text": "Count it with each collector."
+      }
+    },
+    "hr": {
+      "1": {
+        "title": "Look at today",
+        "text": "See who is late or away."
+      },
+      "2": {
+        "title": "Approve attendance",
+        "text": "Correct an hour with a reason."
+      },
+      "3": {
+        "title": "Watch the certificates",
+        "text": "Renew them before they end."
+      }
+    },
+    "staff": {
+      "1": {
+        "title": "Check in",
+        "text": "Do it when your shift starts."
+      },
+      "2": {
+        "title": "Take a task",
+        "text": "The first row is the most urgent."
+      },
+      "3": {
+        "title": "Ask for leave",
+        "text": "Your manager answers on the same page."
+      }
+    }
+  }
+}

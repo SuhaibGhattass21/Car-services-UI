@@ -3,6 +3,7 @@
 import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, type ReactNode, useContext, useId } from 'react';
+import { cn } from '@/shared/lib/cn';
 
 const known = ['required', 'invalid', 'money', 'phone', 'date', 'dateTime', 'mismatch'] as const;
 
@@ -28,12 +29,15 @@ export function Field({
   hint,
   error,
   required,
+  filter,
   children,
 }: {
   label: string;
   hint?: string;
   error?: FieldIssue;
   required?: boolean;
+  /** Narrows the list below it: never "optional", and only as wide as its words need. */
+  filter?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations('form');
@@ -43,10 +47,10 @@ export function Field({
   const shown = error ? t(`errors.${known.find((k) => k === error.message) ?? 'invalid'}`) : null;
   const describedBy = shown ? errorId : hint ? hintId : undefined;
   return (
-    <div className="grid content-start gap-1.5">
+    <div className={cn('grid content-start gap-1.5', filter && 'md:w-72')}>
       <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
-        {!required && <span className="ms-2 font-normal text-muted">{t('optional')}</span>}
+        {!required && !filter && <span className="ms-2 font-normal text-muted">{t('optional')}</span>}
       </label>
       <Wiring.Provider
         value={{

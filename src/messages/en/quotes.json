@@ -45,7 +45,7 @@
   "sendInputs": "Send inputs to Finance",
   "sendHelp": "Send the approved scope and the indicative costs. Finance prices them.",
   "work": "Work order",
-  "diagnosis": "Diagnosis id",
+  "diagnosis": "Diagnosis",
   "offers": "Supplier offers to include",
   "sent": "Inputs sent",
   "newQuote": "Create a quotation",
@@ -76,5 +76,6 @@
   "needLines": "Add at least one complete line.",
   "financeOnly": "Only Finance can price a quotation.",
   "open": "Open",
-  "workPicker": "Work order"
+  "workPicker": "Work order",
+  "laborKnown": "Labour price in this diagnosis"
 }

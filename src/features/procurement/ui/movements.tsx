@@ -7,12 +7,16 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
 import type { Locale } from '@/shared/i18n/config';
+import { Word } from '@/shared/i18n/word';
 import { formatInt } from '@/shared/lib/money';
+import { Named, useNames } from '@/shared/names/named';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { Button } from '@/shared/ui/button';
 import { DecimalInput, Select, TextInput } from '@/shared/ui/controls';
-import { Age, Ref } from '@/shared/ui/data';
+import { Age } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
@@ -58,6 +62,7 @@ function Record({ line, onClose }: { line: PurchaseLine; onClose: () => void }) 
   const [busy, setBusy] = useState(false);
   const way = defaultsOf(kind);
   const issues = reversible(history.data?.items ?? []);
+  const nameOf = useNames(issues.map((m) => m.work));
   const ready =
     Number(qty) > 0 &&
     !busy &&
@@ -86,7 +91,7 @@ function Record({ line, onClose }: { line: PurchaseLine; onClose: () => void }) 
         ...(files.length ? { evidence: files } : {}),
       })}
       ready={ready}
-      blocker={({ code }) => (code === 'insufficient' ? t('refused') : code)}
+      blocker={({ code }) => (code === 'insufficient' ? t('refused') : <Word code={code} />)}
       onDone={() => toast(t('done'))}
     >
       <Field label={t('kind')} required>
@@ -102,7 +107,7 @@ function Record({ line, onClose }: { line: PurchaseLine; onClose: () => void }) 
       </Field>
       {(kind === 'issue' || kind === 'reverse_issue') && (
         <Field label={t('work')} hint={t('workHelp')} required={kind === 'issue'}>
-          <TextInput dir="ltr" value={work} onChange={(e) => setWork(e.target.value)} />
+          <RecordPicker kind="work" value={work} onChange={setWork} />
         </Field>
       )}
       {needsOriginal(kind) && (
@@ -113,7 +118,7 @@ function Record({ line, onClose }: { line: PurchaseLine; onClose: () => void }) 
             onChange={setOriginal}
             options={issues.map((m) => ({
               value: m.id,
-              label: `${formatInt(m.qty, locale)} · ${m.id.slice(0, 8)}`,
+              label: `${formatInt(m.qty, locale)} · ${m.work ? nameOf(m.work) : m.id.slice(0, 8)}`,
             }))}
           />
         </Field>
@@ -157,7 +162,7 @@ function Line({ line }: { line: PurchaseLine }) {
                 { label: t('available'), value: formatInt(b.available, locale) },
               ]}
             />
-            <div className="sm:grid-cols-3 grid gap-3" aria-label={t('line')}>
+            <div className="grid gap-3 md:grid-cols-3" aria-label={t('line')}>
               <Bay name={t('bays.stock')} n={b.available} bay="stock" />
               <Bay name={t('bays.work')} n={b.issued} bay="work" />
               <Bay name={t('bays.gone')} n={b.returned} bay="gone" />
@@ -179,7 +184,7 @@ function Line({ line }: { line: PurchaseLine }) {
                   {m.original && (
                     <>
                       {' '}
-                      · {t('pointsAt')} <Ref>{m.original.slice(0, 8)}</Ref>
+                      · {t('pointsAt')} <Named id={m.original} />
                     </>
                   )}
                 </span>
@@ -200,7 +205,7 @@ export function MovementsPage({ purchase }: { purchase: string }) {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         <Button asChild>
           <Link href={`/procurement/orders/${purchase}` as Route}>{t('back')}</Link>
         </Button>

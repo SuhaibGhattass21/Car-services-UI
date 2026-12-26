@@ -126,3 +126,18 @@ test('the job tab lists the job’s work orders and Operations can add one', asy
   const dialog = await screen.findByRole('dialog');
   expect(within(dialog).getByRole('button', { name: 'New work order' })).toBeDisabled();
 });
+
+import { reportWork } from '@/mocks/quality';
+
+test('finished work shows the quality result to the people who did it', async () => {
+  app(<WorkOrderPage id={reportWork.critical} />, ['Workshop']);
+  const box = (await screen.findByRole('heading', { name: 'Quality result' })).closest('section')!;
+  expect(within(box).getByText('Brake pedal sinks')).toBeVisible();
+  expect(within(box).getByText(/A safety point failed/)).toBeVisible();
+});
+
+test('finished work that nobody checked yet says quality is next', async () => {
+  app(<WorkOrderPage id={workIds.done} />, ['Workshop']);
+  expect(await screen.findByText(/quality/i, { selector: '[role=status]' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Quality result' })).toBeNull();
+});

@@ -189,6 +189,19 @@ export const useSendDispatch = (job: Pick<WaitingJob, 'id' | 'version'>) =>
       ),
     { refresh: [dispatchKeys.all, ['dispatch-board'], ['jobs'], teamKeys.all] },
   );
+export type DispatchEvent = 'accept' | 'arrive' | 'finish' | 'fail' | 'cancel';
+/** The crew reports from its own app. Operations records the same step when the crew calls in. */
+export const useMoveDispatch = (d: Pick<Dispatch, 'id' | 'version'>) =>
+  useCommand(
+    (body: { event: DispatchEvent; captured: string; reason?: string }, headers) =>
+      unwrap(
+        api.POST('/dispatches/{id}/status', {
+          params: { path: { id: d.id }, header: { ...headers, ...ifMatch(d.version) } },
+          body,
+        }),
+      ),
+    { refresh: [dispatchKeys.all, ['dispatch-board'], ['jobs'], teamKeys.all] },
+  );
 export const useRecordDelay = () =>
   useCommand(
     (

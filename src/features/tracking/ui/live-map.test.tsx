@@ -91,15 +91,14 @@ test('tracing a vehicle over a period draws its route', async () => {
 
 test('a tracking session follows exactly one subject', async () => {
   app();
-  const section = (await screen.findByRole('heading', { name: 'Start a tracking session' })).closest(
-    'section',
-  )!;
+  await userEvent.click(await screen.findByRole('button', { name: 'Start a tracking session' }));
+  const section = await screen.findByRole('dialog');
   const start = within(section).getByRole('button', { name: 'Start tracking' });
   expect(start).toBeDisabled();
   await userEvent.type(within(section).getByLabelText(/^Id/), '00000000-0000-4000-8000-000000009801');
   await userEvent.type(within(section).getByLabelText(/^Device/), 'GPS-7');
   await userEvent.type(
-    within(section).getByLabelText(/Approved authority/),
+    within(section).getByLabelText(/Who allowed it/),
     '00000000-0000-4000-8000-000000000001',
   );
   expect(start).toBeEnabled();
@@ -125,8 +124,8 @@ test('ending a session needs a reason', async () => {
 test('authorising a source is for Operations only', async () => {
   const { unmount } = app(['Fleet']);
   await screen.findByRole('region', { name: 'Vehicles' });
-  expect(screen.queryByRole('heading', { name: 'Authorise a source' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Authorise a source' })).toBeNull();
   unmount();
   app(['Ops']);
-  expect(await screen.findByRole('heading', { name: 'Authorise a source' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Authorise a source' })).toBeVisible();
 });

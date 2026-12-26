@@ -6,14 +6,16 @@ import { useTranslations } from 'next-intl';
 import { DropdownMenu } from 'radix-ui';
 import { type ReactNode, useState } from 'react';
 import { hasRole } from '@/domain/roles';
+import { Word } from '@/shared/i18n/word';
+import { Named } from '@/shared/names/named';
 import { StaffPicker } from '@/shared/pickers/pickers';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { Select } from '@/shared/ui/controls';
-import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Drawer } from '@/shared/ui/drawer';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Timeline } from '@/shared/ui/timeline';
 import { useToast } from '@/shared/ui/toast';
@@ -32,8 +34,8 @@ import { TaskRow } from './task-row';
 type Kind = 'approve' | 'return' | 'reassign' | 'cancel' | 'parallel' | 'history';
 
 const facts = (t: ReturnType<typeof useTranslations<'tasks'>>, task: Task) => [
-  { label: t('kind'), value: task.kind },
-  { label: t('target'), value: <Ref>{`${task.target_type} ${task.target}`}</Ref> },
+  { label: t('kind'), value: <Word code={task.kind} /> },
+  { label: t('target'), value: <Named id={task.target} /> },
   { label: 'v', value: task.version },
 ];
 
@@ -271,7 +273,7 @@ export function TeamQueue() {
   if (dialog?.kind === 'history') panel = <History task={dialog.task} onClose={close} />;
   return (
     <div className="grid gap-8">
-      <h1 className="text-3xl font-bold">{t('team.title')}</h1>
+      <PageTitle>{t('team.title')}</PageTitle>
       <Section title={t('team.review')} query={submitted} empty={t('team.emptyReview')} open={open} />
       <Section title={t('team.unclaimed')} query={queued} empty={t('team.emptyUnclaimed')} open={open} />
       {panel}

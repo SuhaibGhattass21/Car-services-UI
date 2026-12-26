@@ -5,11 +5,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { formatInt } from '@/shared/lib/money';
 import type { Locale } from '@/shared/i18n/config';
 import { useState } from 'react';
+import { Named, Pictured } from '@/shared/names/named';
 import { StaffPicker } from '@/shared/pickers/pickers';
+import { Adding } from '@/shared/ui/adding';
 import { Button } from '@/shared/ui/button';
 import { Checkbox, DateTimeInput, DecimalInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
-import { Age, Ref } from '@/shared/ui/data';
+import { Age } from '@/shared/ui/data';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -55,55 +58,60 @@ function AddUnit() {
   const [tried, setTried] = useState(false);
   const bad = (x: string) => (tried && !x.trim() ? { message: 'required' } : undefined);
   return (
-    <Section title={t('add')}>
-      <form
-        noValidate
-        className="sm:grid-cols-2 grid gap-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setTried(true);
-          if (!v.plate.trim() || !v.kind.trim() || !v.capacity.trim() || v.odometer === '') return;
-          create.mutate(
-            {
-              plate: v.plate.trim(),
-              kind: v.kind.trim(),
-              capacity: v.capacity.trim(),
-              odometer: Number(v.odometer),
-              ...(driver ? { driver } : {}),
-            },
-            {
-              onSuccess: () => {
-                toast(t('added'));
-                setV({ plate: '', kind: '', capacity: '', odometer: '' });
-                setDriver(null);
-                setTried(false);
-              },
-            },
-          );
-        }}
-      >
-        <Field label={t('plate')} required error={bad(v.plate)}>
-          <TextInput value={v.plate} onChange={(e) => setV({ ...v, plate: e.target.value })} />
-        </Field>
-        <Field label={t('kind')} required error={bad(v.kind)}>
-          <TextInput value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })} />
-        </Field>
-        <Field label={t('capacity')} required error={bad(v.capacity)}>
-          <TextInput value={v.capacity} onChange={(e) => setV({ ...v, capacity: e.target.value })} />
-        </Field>
-        <Field label={t('odometer')} required error={bad(v.odometer)}>
-          <DecimalInput value={v.odometer} onChange={(odometer) => setV({ ...v, odometer })} />
-        </Field>
-        <Field label={t('driver')}>
-          <StaffPicker value={driver} onChange={setDriver} />
-        </Field>
-        <div className="sm:col-span-2">
-          <Button type="submit" variant="primary" busy={create.isPending}>
-            {t('add')}
-          </Button>
+    <Adding label={t('add')}>
+      {(close) => (
+        <div className="grid gap-4">
+          <form
+            noValidate
+            className="grid gap-3 md:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setTried(true);
+              if (!v.plate.trim() || !v.kind.trim() || !v.capacity.trim() || v.odometer === '') return;
+              create.mutate(
+                {
+                  plate: v.plate.trim(),
+                  kind: v.kind.trim(),
+                  capacity: v.capacity.trim(),
+                  odometer: Number(v.odometer),
+                  ...(driver ? { driver } : {}),
+                },
+                {
+                  onSuccess: () => {
+                    close();
+                    toast(t('added'));
+                    setV({ plate: '', kind: '', capacity: '', odometer: '' });
+                    setDriver(null);
+                    setTried(false);
+                  },
+                },
+              );
+            }}
+          >
+            <Field label={t('plate')} required error={bad(v.plate)}>
+              <TextInput value={v.plate} onChange={(e) => setV({ ...v, plate: e.target.value })} />
+            </Field>
+            <Field label={t('kind')} required error={bad(v.kind)}>
+              <TextInput value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })} />
+            </Field>
+            <Field label={t('capacity')} required error={bad(v.capacity)}>
+              <TextInput value={v.capacity} onChange={(e) => setV({ ...v, capacity: e.target.value })} />
+            </Field>
+            <Field label={t('odometer')} required error={bad(v.odometer)}>
+              <DecimalInput value={v.odometer} onChange={(odometer) => setV({ ...v, odometer })} />
+            </Field>
+            <Field label={t('driver')}>
+              <StaffPicker value={driver} onChange={setDriver} />
+            </Field>
+            <div className="md:col-span-2">
+              <Button type="submit" variant="primary" busy={create.isPending}>
+                {t('add')}
+              </Button>
+            </div>
+          </form>
         </div>
-      </form>
-    </Section>
+      )}
+    </Adding>
   );
 }
 
@@ -134,7 +142,7 @@ export function FleetPage() {
     : units;
   type Row = FleetUnit & { due: Due | null };
   const columns: Column<Row>[] = [
-    { id: 'plate', header: t('plate'), cell: (u) => u.plate },
+    { id: 'plate', header: t('plate'), cell: (u) => <Pictured id={u.id}>{u.plate}</Pictured> },
     { id: 'due', header: t('due'), cell: (u) => <DueCell due={u.due} /> },
     {
       id: 'status',
@@ -151,7 +159,10 @@ export function FleetPage() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle>{t('title')}</PageTitle>
+        <AddUnit />
+      </div>
       <Queue
         query={rows as never}
         state={state}
@@ -160,7 +171,6 @@ export function FleetPage() {
         label={t('table')}
         empty={t('empty')}
       />
-      <AddUnit />
     </div>
   );
 }
@@ -185,7 +195,7 @@ function RecordEvent({ unit, events }: { unit: FleetUnit; events: FleetEvent[] }
     <Section title={t('event')}>
       <form
         noValidate
-        className="sm:grid-cols-2 grid gap-3"
+        className="grid gap-3 md:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
           setTried(true);
@@ -246,18 +256,18 @@ function RecordEvent({ unit, events }: { unit: FleetUnit; events: FleetEvent[] }
         <Field label={t('nextDue')}>
           <DateTimeInput value={due} onChange={setDue} />
         </Field>
-        <div className="sm:col-span-2">
+        <div className="md:col-span-2">
           <Field label={t('notes')}>
             <TextArea value={notes} onChange={(e) => setNotes(e.target.value)} />
           </Field>
         </div>
         {lower && (
-          <div role="alert" className="sm:col-span-2 grid gap-2 rounded-md bg-waiting-bg p-3 text-waiting-fg">
+          <div role="alert" className="grid gap-2 rounded-md bg-waiting-bg p-3 text-waiting-fg md:col-span-2">
             <p>{t('lower', { last: fmt(last) })}</p>
             <Checkbox label={t('confirmLower')} checked={confirmed} onChange={setConfirmed} />
           </div>
         )}
-        <div className="sm:col-span-2">
+        <div className="md:col-span-2">
           <Button type="submit" variant="primary" busy={record.isPending} disabled={lower && !confirmed}>
             {t('save')}
           </Button>
@@ -282,6 +292,7 @@ export function FleetUnitPage({ id }: { id: string }) {
             <RecordHeader
               heading="h1"
               reference={u.plate}
+              subject={u.id}
               status={<ToneBadge tone={tone[u.status]}>{t(`statuses.${u.status}`)}</ToneBadge>}
               at={u.updated_at}
             />
@@ -295,8 +306,8 @@ export function FleetUnitPage({ id }: { id: string }) {
                     value: <span className="ltr-data">{fmt(lastOdometer(u, list))}</span>,
                   },
                   { label: t('due'), value: <DueCell due={due} /> },
-                  ...(u.driver ? [{ label: t('driver'), value: <Ref>{u.driver}</Ref> }] : []),
-                  ...(u.team ? [{ label: t('team'), value: <Ref>{u.team}</Ref> }] : []),
+                  ...(u.driver ? [{ label: t('driver'), value: <Named id={u.driver} /> }] : []),
+                  ...(u.team ? [{ label: t('team'), value: <Named id={u.team} /> }] : []),
                 ]}
               />
             </Section>

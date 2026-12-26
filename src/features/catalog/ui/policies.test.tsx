@@ -27,7 +27,7 @@ afterEach(() => server.events.removeAllListeners());
 
 test('the active revision is on top and the history is below it', async () => {
   renderApp(<PoliciesPage />);
-  const group = await screen.findByRole('region', { name: 'pricing tow' });
+  const group = await screen.findByRole('region', { name: 'Prices Towing' });
   const headings = within(group)
     .getAllByRole('heading', { level: 3 })
     .map((h) => h.textContent);
@@ -42,21 +42,22 @@ test('the active revision is on top and the history is below it', async () => {
 test('with no approved pricing the screen says Not configured and names the decision', async () => {
   server.use(http.get('*/api/v1/policies', () => HttpResponse.json({ items: [], next_cursor: null })));
   renderApp(<PoliciesPage />);
-  expect(await screen.findByText('No policies yet. Create the first draft below.')).toBeVisible();
+  expect(await screen.findByText('No policies yet. Create the first draft.')).toBeVisible();
 });
 
 test('no pricing field is prefilled, and only what is typed is sent', async () => {
   renderApp(<PoliciesPage />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Create a draft' }));
   await userEvent.type(await screen.findByLabelText(/^Family/), 'pricing');
   for (const label of [/Fixed amount/, /Minimum/, /^Rate/, /Rounding method/, /Eligible components/])
     expect(screen.getByLabelText(label)).toHaveValue('');
   await userEvent.type(screen.getByLabelText(/^Scope/), 'tow');
   await userEvent.type(screen.getByLabelText(/^Revision/), '3');
-  await userEvent.click(screen.getByRole('button', { name: 'Create a draft' }));
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create a draft' }));
   expect(await screen.findByText('Set at least one value.')).toBeVisible();
   expect(sent).toEqual([]);
   await userEvent.type(screen.getByLabelText(/Fixed amount/), '120.5');
-  await userEvent.click(screen.getByRole('button', { name: 'Create a draft' }));
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create a draft' }));
   await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]!.body).toEqual({
     family: 'pricing',
@@ -68,12 +69,13 @@ test('no pricing field is prefilled, and only what is typed is sent', async () =
 
 test('another family takes validated JSON', async () => {
   renderApp(<PoliciesPage />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Create a draft' }));
   await userEvent.type(await screen.findByLabelText(/^Family/), 'sla');
   await userEvent.type(screen.getByLabelText(/^Scope/), 'all');
   await userEvent.type(screen.getByLabelText(/^Revision/), '1');
   await userEvent.click(screen.getByLabelText(/Values \(JSON\)/));
   await userEvent.paste('{"minutes": 30}');
-  await userEvent.click(screen.getByRole('button', { name: 'Create a draft' }));
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create a draft' }));
   await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]!.body).toMatchObject({ values: { minutes: 30 } });
 });
@@ -86,9 +88,9 @@ test('the comparison lists every changed value against the active revision', asy
     .slice(1)
     .map((r) => r.textContent);
   expect(rows).toHaveLength(3);
-  expect(rows.join('|')).toMatch(/eligible_components/);
-  expect(rows.join('|')).toMatch(/fixed_minor/);
-  expect(rows.join('|')).toMatch(/rounding_method/);
+  expect(rows.join('|')).toMatch(/Counts on/);
+  expect(rows.join('|')).toMatch(/Fixed amount/);
+  expect(rows.join('|')).toMatch(/Rounding/);
   expect(within(table).getByText('Not set')).toBeVisible();
 });
 

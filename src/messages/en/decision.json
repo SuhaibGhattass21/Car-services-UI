@@ -10,10 +10,17 @@
   "blocked": "This cannot go ahead yet",
   "blockedHelp": "Each condition is owned by a department. Ask them to resolve it.",
   "ownedBy": "Owned by {department}",
-  "blockerUnknown": "A condition is not met",
   "conflict": "Someone else acted on this first",
   "conflictHelp": "The latest version is loaded. Check it and decide again.",
   "votes": "Approvals needed",
-  "seat": { "manager": "Manager", "superAdmin": "Super Admin" },
-  "vote": { "empty": "Waiting", "approved": "Approved", "rejected": "Rejected" }
+  "seat": {
+    "manager": "Manager",
+    "superAdmin": "Super Admin"
+  },
+  "vote": {
+    "empty": "Waiting",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "version": "Version"
 }

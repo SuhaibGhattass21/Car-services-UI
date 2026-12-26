@@ -55,7 +55,7 @@ test('the author of a returned version is offered a revision that needs a reason
   const confirm = within(dialog).getByRole('button', { name: 'Revise' });
   expect(confirm).toBeDisabled();
   await userEvent.type(
-    within(dialog).getByLabelText(/Diagnosis form submission id/),
+    within(dialog).getByLabelText(/^Diagnosis form/),
     '00000000-0000-4000-8000-000000026001',
   );
   await userEvent.type(within(dialog).getByLabelText(/^Labour/), '500');
@@ -70,7 +70,7 @@ test('the author of a returned version is offered a revision that needs a reason
 
 test('Operations reads the technical review only: no labour cost, no cost operation, no full record', async () => {
   app(diagWork.submitted, ['Ops']);
-  await userEvent.type(await screen.findByLabelText(/Diagnosis id/), diagIds.submitted);
+  await userEvent.type(await screen.findByLabelText(/^Diagnosis/), diagIds.submitted);
   await userEvent.click(screen.getByRole('button', { name: 'Open' }));
   expect(await screen.findByText('Pads worn to the metal')).toBeVisible();
   expect(screen.getByText(/Labour cost is not shown to Operations/)).toBeVisible();
@@ -83,7 +83,7 @@ test('Operations reads the technical review only: no labour cost, no cost operat
 
 test('Operations validates, returns or refers a submitted diagnosis; return needs a reason', async () => {
   app(diagWork.submitted, ['Ops']);
-  await userEvent.type(await screen.findByLabelText(/Diagnosis id/), diagIds.submitted);
+  await userEvent.type(await screen.findByLabelText(/^Diagnosis/), diagIds.submitted);
   await userEvent.click(screen.getByRole('button', { name: 'Open' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Decide on this diagnosis' }));
   const dialog = await screen.findByRole('dialog');
@@ -140,4 +140,39 @@ test('writing a diagnosis needs every required field', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Write the diagnosis' }));
   const dialog = await screen.findByRole('dialog');
   expect(within(dialog).getByRole('button', { name: 'Write the diagnosis' })).toBeDisabled();
+});
+
+test('the answers of the form open on request, and never for a role that may not read them', async () => {
+  const first = app(diagWork.submitted, ['Technical']);
+  const open = await screen.findByText('Show the answers of the form');
+  expect(gets.some((g) => g.includes('/submissions/'))).toBe(false);
+  await userEvent.click(open);
+  expect(await screen.findByText('Brakes hold under load')).toBeVisible();
+  first.unmount();
+  app(diagWork.submitted, ['Workshop']);
+  await screen.findByText('Pads worn to the metal');
+  expect(screen.queryByText('Show the answers of the form')).toBeNull();
+});
+
+test('the form is answered inside the diagnosis and the saved answers are attached', async () => {
+  const sheet = '00000000-0000-4000-8000-000000031001';
+  server.use(
+    http.get('*/api/v1/templates', () =>
+      HttpResponse.json({
+        items: [{ id: sheet, version: 1, kind: 'diagnosis', code: 'd', revision: 1, rules: {}, state: 'published' }],
+        next_cursor: null,
+      }),
+    ),
+  ); // prettier-ignore
+  app(diagWork.fresh, ['Technical']);
+  await userEvent.click(await screen.findByRole('button', { name: 'Write the diagnosis' }));
+  const dialog = await screen.findByRole('dialog');
+  for (const yes of await within(dialog).findAllByRole('radio', { name: 'Yes' })) await userEvent.click(yes);
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save the answers' }));
+  expect(await within(dialog).findByText(/answers saved/)).toBeVisible();
+  expect(sent.find((s) => s.path.endsWith('/forms'))!.body).toMatchObject({
+    template: sheet,
+    work: diagWork.fresh,
+    answers: expect.arrayContaining([expect.objectContaining({ value: { value: true } })]),
+  });
 });

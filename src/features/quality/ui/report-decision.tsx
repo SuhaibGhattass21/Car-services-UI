@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Named } from '@/shared/names/named';
 import { Button } from '@/shared/ui/button';
 import { Select, TextArea } from '@/shared/ui/controls';
-import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
 import { Section } from '@/shared/ui/record';
@@ -38,13 +38,13 @@ function Consequence({ report, routed }: { report: QcReport; routed: boolean }) 
           <li>
             {t('corrective')}:{' '}
             <Link className="underline" href={`/work-orders/${made.corrective_work}` as Route}>
-              <Ref>{made.corrective_work.slice(0, 8)}</Ref>
+              <Named id={made.corrective_work} />
             </Link>
           </li>
           <li>
             {t('taskFor')}:{' '}
             <Link className="underline" href={`/work/${made.task}` as Route}>
-              <Ref>{made.task.slice(0, 8)}</Ref>
+              <Named id={made.task} />
             </Link>
           </li>
         </ul>
@@ -75,7 +75,7 @@ function Decide({ report, onClose }: { report: QcReport; onClose: () => void }) 
       onOpenChange={(o) => !o && onClose()}
       title={t('decideTitle')}
       facts={[
-        { label: t('thisReport'), value: <Ref>{report.id.slice(0, 8)}</Ref> },
+        { label: t('thisReport'), value: <Named id={report.id} /> },
         { label: t('critical'), value: report.critical ? t('critical') : '—' },
         { label: 'v', value: report.version },
       ]}
@@ -143,7 +143,7 @@ export function ReportPanel({ report, roles }: { report: QcReport; roles: string
       {report.result !== 'draft' && <Consequence report={report} routed={false} />}
       {report.result === 'conditional' && (
         <Section title={t('seats')}>
-          <dl className="sm:grid-cols-3 grid gap-2">
+          <dl className="grid gap-2 md:grid-cols-3">
             {(['technical', 'operations', 'customer'] as const).map((s) => (
               <div key={s} className="grid gap-1 rounded-md border border-line bg-surface p-3">
                 <dt className="font-semibold">{t(`seat.${s}`)}</dt>

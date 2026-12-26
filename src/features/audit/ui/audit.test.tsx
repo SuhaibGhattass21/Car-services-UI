@@ -15,7 +15,7 @@ const app = (ui: React.ReactElement) =>
 
 test('the list shows when, who and what, and offers only reading', async () => {
   app(<AuditPage />);
-  expect(await screen.findByText('policy.publish')).toBeVisible();
+  expect(await screen.findByText('Policy publish')).toBeVisible();
   expect(screen.queryByRole('button', { name: /edit|delete|save|add/i })).toBeNull();
 });
 

@@ -12,6 +12,7 @@
     "settings": "الإعدادات"
   },
   "items": {
+    "home": "الرئيسية",
     "work": "عملي",
     "team": "قائمة الفريق",
     "approvals": "الموافقات",
@@ -42,6 +43,7 @@
     "customers": "العملاء",
     "vehicles": "السيارات",
     "support": "الدعم",
+    "teamAccess": "صلاحيات الفريق",
     "people": "الموظفون",
     "roster": "الجدول",
     "attendance": "الحضور",

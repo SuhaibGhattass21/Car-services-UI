@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
 import { Age, Ref } from '@/shared/ui/data';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { HazardFlag, StatusBadge, ToneBadge } from '@/shared/ui/status';
 import { type Request, requestsQuery } from '../api';
@@ -52,7 +53,7 @@ export function RequestsPage() {
   ];
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Queue
         query={query}
         state={state}

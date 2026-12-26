@@ -3,9 +3,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { usePlates, VehicleCell } from '@/shared/pickers/vehicle-cell';
 import { Button } from '@/shared/ui/button';
-import { Checkbox, Select, TextInput } from '@/shared/ui/controls';
+import { Checkbox, Select } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
@@ -46,7 +47,7 @@ export function ClosingList({ job }: { job: Job }) {
   return (
     <Section title={t('list')}>
       <p className="text-sm text-muted">{t('listHelp')}</p>
-      <ul className="sm:grid-cols-2 grid gap-2">
+      <ul className="grid gap-2 md:grid-cols-2">
         {list.map((s) => (
           <li
             key={s.step}
@@ -242,7 +243,7 @@ function FinishDialog({ job, which, onClose }: { job: Job; which: Which; onClose
     >
       <p className="text-sm text-muted">{t('reopenHelp')}</p>
       <Field label={t('exception')} hint={t('exceptionHelp')} required>
-        <TextInput dir="ltr" value={exception} onChange={(e) => setException(e.target.value)} />
+        <RecordPicker kind="exception" value={exception} onChange={setException} />
       </Field>
     </Decision>
   );

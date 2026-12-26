@@ -43,8 +43,8 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
             <p>{e.text}</p>
             <p className="text-sm text-muted">
               {e.actor} ·{' '}
-              <time dateTime={e.at} className="ltr-data">
-                {formatDateTime(e.at, locale)}
+              <time dateTime={e.at}>
+                <bdi>{formatDateTime(e.at, locale)}</bdi>
               </time>
             </p>
           </div>

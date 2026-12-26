@@ -1,26 +1,28 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 import { lookupQuery } from '@/shared/pickers/api';
 import { CustomerPicker, VehiclePicker } from '@/shared/pickers/pickers';
 import { Button } from '@/shared/ui/button';
-import { Checkbox, DateTimeInput, DecimalInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
+import { DateTimeInput, DecimalInput, Select, TextArea, TextInput } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { Section } from '@/shared/ui/record';
 import { useToast } from '@/shared/ui/toast';
+import { useUnsavedGuard } from '@/shared/ui/unsaved';
 import { type NewRequest, useCreateRequest } from '../api';
 import { hasPlace } from '../rules';
+import { ServiceTiles } from './service-tiles';
 
 const methods = ['roadside', 'onsite', 'pickup', 'dropoff', 'tow', 'undecided'] as const;
 
 export function NewRequest() {
   const t = useTranslations('scheduling.new');
-  const locale = useLocale();
   const toast = useToast();
   const create = useCreateRequest();
   const services = useQuery(lookupQuery('service')).data?.items ?? [];
@@ -34,6 +36,7 @@ export function NewRequest() {
   const [preferred, setPreferred] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const [made, setMade] = useState<{ id: string; similar: string[] } | null>(null);
+  useUnsavedGuard(!made && !!(customer || issue || place.address));
   const placeOk = hasPlace(place);
   const complete = !!vehicle && picked.length > 0 && !!issue.trim() && placeOk;
   const need = (ok: boolean) => (tried && !ok ? { message: 'required' } : undefined);
@@ -41,7 +44,7 @@ export function NewRequest() {
   if (made)
     return (
       <div className="grid max-w-2xl gap-4">
-        <h1 className="text-3xl font-bold">{t('saved')}</h1>
+        <PageTitle>{t('saved')}</PageTitle>
         {made.similar.length > 0 && (
           <section role="alert" className="grid gap-2 rounded-md bg-waiting-bg p-4 text-waiting-fg">
             <h2 className="font-semibold">{t('duplicateTitle')}</h2>
@@ -97,7 +100,7 @@ export function NewRequest() {
       }}
     >
       <header className="grid gap-1">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         <p className="text-muted">{t('intro')}</p>
       </header>
       {tried && !complete && (
@@ -106,7 +109,7 @@ export function NewRequest() {
         </p>
       )}
       <Section title={t('customer')}>
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label={t('customer')}>
             <CustomerPicker value={customer} onChange={setCustomer} />
           </Field>
@@ -118,21 +121,13 @@ export function NewRequest() {
       <Section title={t('services')}>
         <fieldset className="grid gap-1">
           <legend className="sr-only">{t('services')}</legend>
-          {services.length === 0 && <p className="text-sm text-muted">{t('servicesEmpty')}</p>}
-          {services.map((s) => (
-            <Checkbox
-              key={s.id}
-              label={locale === 'ar' ? s.label_ar : s.label_en}
-              checked={picked.includes(s.id)}
-              onChange={(on) => setPicked(on ? [...picked, s.id] : picked.filter((x) => x !== s.id))}
-            />
-          ))}
+          <ServiceTiles services={services} picked={picked} onChange={setPicked} />
           {tried && picked.length === 0 && <p className="text-sm text-danger-fg">{t('servicesEmpty')}</p>}
         </fieldset>
         <Field label={t('issue')} required error={need(!!issue.trim())}>
           <TextArea value={issue} onChange={(e) => setIssue(e.target.value)} />
         </Field>
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label={t('priority')} required>
             <Select
               bare
@@ -164,7 +159,7 @@ export function NewRequest() {
             onChange={(e) => setPlace({ ...place, address: e.target.value })}
           />
         </Field>
-        <div className="sm:grid-cols-2 grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label={t('lat')}>
             <DecimalInput value={place.lat} onChange={(lat) => setPlace({ ...place, lat })} />
           </Field>

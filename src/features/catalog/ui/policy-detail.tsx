@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useWord } from '@/shared/i18n/word';
 import { Button } from '@/shared/ui/button';
 import { Money, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
@@ -16,12 +17,18 @@ import { diffValues } from '../rules';
 /** `*_minor` values are amounts in piastres; everything else is shown as it is stored. */
 function Value({ path, value }: { path: string; value: unknown }) {
   const t = useTranslations('catalog.policies');
+  const word = useWord();
   if (value === undefined) return <span className="text-muted">{t('noValue')}</span>;
   if (path.endsWith('_minor') && typeof value === 'number') return <Money minor={value} />;
-  return <Ref>{typeof value === 'string' ? value : JSON.stringify(value)}</Ref>;
+  if (path === 'rate' && typeof value === 'number')
+    return <span className="ltr-data">{`${+(value * 100).toFixed(2)}%`}</span>;
+  if (typeof value === 'string') return word(value);
+  if (Array.isArray(value) && value.every((x) => typeof x === 'string')) return value.map(word).join(' · ');
+  return <Ref>{JSON.stringify(value)}</Ref>;
 }
 
 export function PolicyDetail({ id }: { id: string }) {
+  const word = useWord();
   const t = useTranslations('catalog.policies');
   const toast = useToast();
   const policy = useQuery(policyQuery(id));
@@ -38,7 +45,7 @@ export function PolicyDetail({ id }: { id: string }) {
         return (
           <div className="grid gap-6">
             <RecordHeader
-              reference={`${p.family} · ${p.scope}`}
+              reference={`${word(p.family)} · ${word(p.scope)}`}
               status={
                 <>
                   <StatusBadge entity="policy" state={p.state} />
@@ -61,7 +68,9 @@ export function PolicyDetail({ id }: { id: string }) {
             />
             <Section title={t('values')}>
               {entries.length ? (
-                <Facts items={entries.map(([k, v]) => ({ label: k, value: <Value path={k} value={v} /> }))} />
+                <Facts
+                  items={entries.map(([k, v]) => ({ label: word(k), value: <Value path={k} value={v} /> }))}
+                />
               ) : (
                 <p className="text-muted">{t('noValue')}</p>
               )}
@@ -73,7 +82,7 @@ export function PolicyDetail({ id }: { id: string }) {
                 ) : changes.length === 0 ? (
                   <p className="text-muted">{t('noChanges')}</p>
                 ) : (
-                  <table className="w-full text-start" aria-label={t('compare')}>
+                  <table className="stack w-full text-start" aria-label={t('compare')}>
                     <thead>
                       <tr className="text-sm text-muted">
                         <th className="p-2 text-start font-semibold">{t('field')}</th>
@@ -84,13 +93,13 @@ export function PolicyDetail({ id }: { id: string }) {
                     <tbody>
                       {changes.map((c) => (
                         <tr key={c.path} className="border-t border-line">
-                          <th scope="row" className="p-2 text-start font-normal" dir="ltr">
-                            {c.path}
+                          <th scope="row" className="p-2 text-start font-normal">
+                            {word(c.path)}
                           </th>
-                          <td className="p-2">
+                          <td data-label={t('before')} className="p-2">
                             <Value path={c.path} value={c.before} />
                           </td>
-                          <td className="p-2 font-semibold">
+                          <td data-label={t('after')} className="p-2 font-semibold">
                             <Value path={c.path} value={c.now} />
                           </td>
                         </tr>

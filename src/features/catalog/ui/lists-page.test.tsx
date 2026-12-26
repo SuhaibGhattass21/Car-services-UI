@@ -25,8 +25,8 @@ afterEach(() => server.events.removeAllListeners());
 test('lists the families and nests models under their make', async () => {
   renderApp(<ListsPage />);
   const nav = await screen.findByRole('navigation', { name: 'Lists' });
-  expect(within(nav).getByText('color')).toBeVisible();
-  await userEvent.click(within(nav).getByText('model'));
+  expect(within(nav).getByText('Car colours')).toBeVisible();
+  await userEvent.click(within(nav).getByText('Car models'));
   const items = within(screen.getByRole('region', { name: 'Options' })).getAllByRole('listitem');
   expect(items.length).toBe(3);
   expect(items[0]).toHaveTextContent('Cerato');
@@ -34,6 +34,7 @@ test('lists the families and nests models under their make', async () => {
 
 test('a missing translation blocks saving', async () => {
   renderApp(<ListsPage />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Add option' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Save option' }));
   expect((await screen.findAllByText('This field is required.')).length).toBeGreaterThanOrEqual(3);
   await userEvent.type(screen.getByLabelText(/^Code/), 'blue');
@@ -49,7 +50,7 @@ test('a missing translation blocks saving', async () => {
 test('merge names both options before it runs', async () => {
   renderApp(<ListsPage />);
   const nav = await screen.findByRole('navigation', { name: 'Lists' });
-  await userEvent.click(within(nav).getByText('make'));
+  await userEvent.click(within(nav).getByText('Car makes'));
   await userEvent.click(screen.getByRole('button', { name: 'Actions for Kia' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Merge' }));
   const dialog = screen.getByRole('dialog');
@@ -76,7 +77,7 @@ test('archiving an option still in use explains what blocks it', async () => {
   );
   renderApp(<ListsPage />);
   const nav = await screen.findByRole('navigation', { name: 'Lists' });
-  await userEvent.click(within(nav).getByText('make'));
+  await userEvent.click(within(nav).getByText('Car makes'));
   await userEvent.click(screen.getByRole('button', { name: 'Actions for Kia' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Archive' }));
   await userEvent.type(screen.getByLabelText(/Reason/), 'Retired');

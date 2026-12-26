@@ -84,7 +84,7 @@ export function useQueueState(defs: FilterDef[]) {
 export type QueueState = ReturnType<typeof useQueueState>;
 
 /**
- * The list every department lives in. A real table; filters and paging in the URL; new rows wait behind a bar
+ * The list every department lives in. A real table, and on a phone one card per row; filters and paging in the URL; new rows wait behind a bar
  * so nothing moves under the pointer or focus. Arrows move between rows, Enter opens, `/` goes to the filters.
  * Polling is the query's `refetchInterval: poll.queue`; React Query pauses it while the tab is hidden.
  */
@@ -192,7 +192,7 @@ export function Queue<T extends { id: string }>({
       <QueryView query={query} empty={empty}>
         {() => (
           <div className="overflow-x-auto rounded-card border border-line bg-surface">
-            <table className="w-full border-collapse text-start" aria-label={label}>
+            <table className="stack w-full border-collapse text-start" aria-label={label}>
               <thead>
                 <tr className="border-b border-line text-sm text-muted">
                   {columns.map((c, i) => (
@@ -213,15 +213,16 @@ export function Queue<T extends { id: string }>({
                 {rows.map((row) => (
                   <tr
                     key={row.id}
-                    className="openable border-b border-line last:border-b-0"
+                    className="openable border-b border-line last:border-b-0 max-md:py-2"
                     onMouseEnter={() => markRead(row.id)}
                     onFocus={() => markRead(row.id)}
                   >
                     {columns.map((c, i) => (
                       <td
                         key={c.id}
+                        data-label={c.header}
                         className={cn(
-                          'px-4 py-3 align-middle',
+                          'px-4 py-3 align-middle max-md:py-1.5',
                           i > 0 && c.priority === 'low' && 'hidden lg:table-cell',
                         )}
                       >

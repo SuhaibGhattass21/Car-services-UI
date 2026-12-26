@@ -49,7 +49,7 @@ test('sealing is refused without a fresh pin or an exception, before anything is
     .find((b) => b.textContent === 'Seal the packet')!;
   expect(go).toBeDisabled();
   await userEvent.type(
-    within(dialog).getByLabelText(/Exception record id/),
+    within(dialog).getByLabelText(/^Exception record/),
     '00000000-0000-4000-8000-000000000999',
   );
   expect(go).toBeEnabled();
@@ -71,7 +71,7 @@ test('a stale pin refused by the server is explained in words', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Seal the packet' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.type(
-    within(dialog).getByLabelText(/Exception record id/),
+    within(dialog).getByLabelText(/^Exception record/),
     '00000000-0000-4000-8000-000000000999',
   );
   await userEvent.click(

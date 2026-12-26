@@ -119,3 +119,9 @@ test('an incomplete line blocks saving and says so', async () => {
   expect(await within(form).findByText('Add at least one complete line.')).toBeVisible();
   expect(sent).toEqual([]);
 });
+
+test('the labour price of the chosen diagnosis is shown before the inputs are sent', async () => {
+  app(<JobQuotes job={jobIds.active} />, ['Technical']);
+  await userEvent.type(await screen.findByLabelText(/^Diagnosis/), '00000000-0000-4000-8000-000000025001');
+  expect(await screen.findByText(/450\.00/)).toBeVisible();
+});

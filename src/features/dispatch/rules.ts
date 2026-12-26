@@ -29,7 +29,7 @@ export function groupByDistrict<T extends { id: string; district: string; name: 
 export const skillsOf = (team: Pick<Team, 'skills'>): string[] =>
   Array.isArray(team.skills) ? team.skills.filter((s): s is string => typeof s === 'string') : [];
 
-import type { FleetEvent, FleetUnit } from './api';
+import type { Dispatch, DispatchEvent, FleetEvent, FleetUnit } from './api';
 
 export interface Due {
   kind: FleetEvent['kind'];
@@ -116,3 +116,14 @@ export const attemptsOf = <D extends { job: string; assigned: string }>(all: D[]
 
 export const readinessItems = ['crew', 'vehicle', 'equipment'] as const;
 export const allReady = (r: Record<string, boolean>) => readinessItems.every((k) => r[k] === true);
+
+/** What can happen next to an attempt, the usual step first. A finished, failed or cancelled one never moves again. */
+export const nextEvents = (state: Dispatch['state']): DispatchEvent[] =>
+  state === 'assigned'
+    ? ['accept', 'fail', 'cancel']
+    : state === 'accepted'
+      ? ['arrive', 'fail', 'cancel']
+      : state === 'arrived'
+        ? ['finish', 'fail']
+        : [];
+export const eventNeedsReason = (event: DispatchEvent) => event === 'fail' || event === 'cancel';

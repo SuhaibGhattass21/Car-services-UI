@@ -8,13 +8,16 @@ import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
 import type { Locale } from '@/shared/i18n/config';
 import { formatDate } from '@/shared/lib/time';
+import { Named } from '@/shared/names/named';
 import { LookupPicker } from '@/shared/pickers/pickers';
+import { RecordPicker } from '@/shared/pickers/record-picker';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
 import { DateInput, MoneyInput, Segmented, TextInput } from '@/shared/ui/controls';
 import { Money, Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -103,7 +106,7 @@ function Add({ existing, onClose }: { existing: Expense[]; onClose: () => void }
       )}
       {scope === 'job' && (
         <Field label={t('job')} hint={t('jobHelp')} required>
-          <TextInput dir="ltr" value={job} onChange={(e) => setJob(e.target.value)} />
+          <RecordPicker kind="job" value={job} onChange={setJob} />
         </Field>
       )}
       {scope && (
@@ -117,7 +120,7 @@ function Add({ existing, onClose }: { existing: Expense[]; onClose: () => void }
           <Field label={t('amount')} required>
             <MoneyInput value={amount} onChange={setAmount} />
           </Field>
-          <div className="sm:grid-cols-2 grid gap-3">
+          <div className="grid gap-3 md:grid-cols-2">
             <Field label={t('incurred')} required>
               <DateInput value={incurred} onChange={setIncurred} />
             </Field>
@@ -188,7 +191,7 @@ export function ExpensesPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayAddExpense(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('new')}
@@ -270,7 +273,7 @@ function ExpenseView({ e }: { e: Expense }) {
               label: t('scope'),
               value: e.job ? (
                 <Link className="underline" href={`/jobs/${e.job}` as Route}>
-                  <Ref>{e.job.slice(0, 8)}</Ref>
+                  <Named id={e.job} />
                 </Link>
               ) : (
                 t('scopes.company')

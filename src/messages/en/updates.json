@@ -2,7 +2,7 @@
   "title": "Update the customer",
   "standing": "Internal changes are never sent to the customer by themselves. Only what you publish here reaches them. Only staff see everything else.",
   "code": "Milestone",
-  "codeHelp": "A short code for the kind of update, for example arrived or repair_started.",
+  "codeHelp": "What kind of news this is.",
   "ar": "Message in Arabic",
   "en": "Message in English",
   "eta": "New estimated time (Cairo time)",

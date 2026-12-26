@@ -59,5 +59,13 @@
   "next": "Next",
   "qualityNext": "Quality control is next",
   "open": "Open",
-  "feedback": "Workshop feedback"
+  "feedback": "Workshop feedback",
+  "quality": "Quality result",
+  "qualityCritical": "A safety point failed. The car cannot be given back yet.",
+  "results": {
+    "draft": "Being checked",
+    "pass": "Passed",
+    "fail": "Failed",
+    "conditional": "Passed with a condition"
+  }
 }

@@ -12,6 +12,7 @@ import { Button } from '@/shared/ui/button';
 import { DateTimeInput, TextInput } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { StatusBadge, ToneBadge } from '@/shared/ui/status';
@@ -222,12 +223,11 @@ export function MyTimePage() {
   };
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="text-muted">{t('help')}</p>
+      <PageTitle>{t('title')}</PageTitle>
       <QueryView query={roster} empty={t('noWeek')}>
         {() => (
           <Section title={t('today')}>
-            <p className="text-sm text-muted" dir="ltr">
+            <p className="text-sm text-muted">
               {t('serverTime', { time: formatDateTime(new Date(now).toISOString(), locale) })}
             </p>
             {shift ? (
@@ -244,7 +244,7 @@ export function MyTimePage() {
               <div className="grid gap-2">
                 <Button
                   variant="primary"
-                  className="sm:w-fit w-full"
+                  className="w-full md:w-fit"
                   busy={checkIn.isPending || checkOut.isPending}
                   onClick={press}
                 >

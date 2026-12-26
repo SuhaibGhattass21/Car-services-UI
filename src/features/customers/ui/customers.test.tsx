@@ -122,10 +122,7 @@ test('deactivation is offered to the Super Admin only and a refusal lists what b
   await user.click(await screen.findByRole('button', { name: 'More actions' }));
   await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }));
   const dialog = await screen.findByRole('dialog');
-  await user.type(
-    within(dialog).getByLabelText(/^Approved review id/),
-    '00000000-0000-4000-8000-0000000cafe2',
-  );
+  await user.type(within(dialog).getByLabelText(/^Approved review/), '00000000-0000-4000-8000-0000000cafe2');
   await user.click(
     within(dialog)
       .getAllByRole('button', { name: 'Deactivate' })

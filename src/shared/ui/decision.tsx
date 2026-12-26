@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
 import { useProblemText } from '@/shared/i18n/problem';
+import { useWord } from '@/shared/i18n/word';
 import { Button } from './button';
 import { Dialog } from './dialog';
 import { Field } from './field';
@@ -79,9 +80,10 @@ export function Decision<V>({
   blocker,
 }: Props<V>) {
   const t = useTranslations('decision');
+  const word = useWord();
   const problemText = useProblemText();
   const p = useTranslations('problems') as unknown as { (k: string): string; has(k: string): boolean };
-  const conditionText = (code: string) => (p.has(`code.${code}`) ? p(`code.${code}`) : t('blockerUnknown'));
+  const conditionText = (code: string) => (p.has(`code.${code}`) ? p(`code.${code}`) : word(code));
   const [text, setText] = useState('');
   // A new answer asks for a new review: the tick belongs to the error it was given for.
   const [reviewedFor, setReviewedFor] = useState<unknown>(null);
@@ -125,14 +127,17 @@ export function Decision<V>({
         </>
       }
     >
-      <dl className="grid gap-2 rounded-md bg-sunken p-4">
-        {facts.map((f) => (
-          <div key={f.label} className="flex flex-wrap justify-between gap-x-4">
-            <dt className="text-muted">{f.label}</dt>
-            <dd className="font-semibold">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {facts.length > 0 && (
+        <dl className="grid gap-2 rounded-md bg-sunken p-4">
+          {facts.map((f) => (
+            <div key={f.label} className="flex flex-wrap items-center justify-between gap-x-4">
+              {/* 'v' is the version of the record that this answer is about. */}
+              <dt className="text-muted">{f.label === 'v' ? t('version') : f.label}</dt>
+              <dd className="min-w-0 font-semibold">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {children}
 
@@ -194,8 +199,8 @@ export function Decision<V>({
                   blocker(b)
                 ) : (
                   <>
-                    {conditionText(b.code)} <span className="ltr-data">{`(${b.code})`}</span>
-                    {b.department && <> · {t('ownedBy', { department: b.department })}</>}
+                    {conditionText(b.code)}
+                    {b.department && <> · {t('ownedBy', { department: word(b.department) })}</>}
                   </>
                 )}
               </li>

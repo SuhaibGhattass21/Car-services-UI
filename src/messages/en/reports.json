@@ -1,6 +1,5 @@
 {
   "title": "Reports",
-  "help": "Answers with their numbers, their period and how many records stand behind them.",
   "names": {
     "funnel": "Funnel",
     "response": "Response time",
@@ -21,7 +20,7 @@
   "until": "Until",
   "department": "Department",
   "allDepartments": "All departments",
-  "headline": "{unit}, {from} to {to}",
+  "headline": "{from} to {to}",
   "units": {
     "count": "count",
     "minutes": "minutes",
@@ -72,5 +71,20 @@
     "sessionNote": "Only the request is kept for this session, never the file or its link.",
     "expires": "Expires",
     "list": "This session"
+  },
+  "lines": {
+    "funnel": "How many calls become closed jobs.",
+    "response": "How fast a team reaches the car.",
+    "operations": "What the teams did in the field.",
+    "backlog": "Where the jobs stop, and how many.",
+    "quotations": "Sent, accepted and declined.",
+    "quality": "How many repairs pass the first time.",
+    "callbacks": "Repairs that needed a second visit.",
+    "satisfaction": "What customers answered after the job.",
+    "finance": "Money received, invoiced and given back.",
+    "payables": "Suppliers, workshops and tow partners.",
+    "profitability": "Income, direct cost and margin.",
+    "workforce": "Tasks done, on time, and the manager’s view.",
+    "accountant": "Cash and InstaPay, ready to match."
   }
 }

@@ -29,7 +29,7 @@ const on = {
 
 test('the list shows what waits for my seat: one approval already, from someone else', async () => {
   app(<ApprovalsPage />);
-  expect(await screen.findByText('refund')).toBeVisible();
+  expect(await screen.findByText('Give money back')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Review' })).toHaveAttribute(
     'href',
     `/finance/adjustments/${on.target}`,
@@ -116,6 +116,6 @@ test('apply is offered once: after it is applied the button is gone', async () =
 
 test('an exception cannot be applied until both seats approved', async () => {
   app(<ExceptionsPage />);
-  await screen.findByText('missing_photo');
+  await screen.findByText('Missing photo');
   expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull();
 });

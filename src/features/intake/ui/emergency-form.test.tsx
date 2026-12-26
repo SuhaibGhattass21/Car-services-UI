@@ -114,6 +114,16 @@ test('no personal data reaches any storage, and only safe answers survive a relo
   expect(screen.getByText('6 of 6 answered')).toBeVisible();
 });
 
+test('the next caller starts clean: answers of a call that was left do not carry over', async () => {
+  const { unmount } = app();
+  await fillCall(userEvent.setup());
+  unmount();
+  history.pushState(null, '', '/requests/emergency'); // opened again from the menu: a new entry
+  app();
+  expect(await screen.findByLabelText(/Problem in the caller/)).toHaveValue('');
+  expect(screen.getByText('0 of 6 answered')).toBeVisible();
+});
+
 test('after saving, the contact is verified manually with evidence', async () => {
   const user = userEvent.setup();
   app();

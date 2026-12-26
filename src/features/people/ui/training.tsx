@@ -12,6 +12,7 @@ import { Button } from '@/shared/ui/button';
 import { DateInput, DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -85,7 +86,7 @@ function Add({ onClose }: { onClose: () => void }) {
       <Field label={t('trainer')}>
         <TextInput value={v.trainer} onChange={(e) => setV({ ...v, trainer: e.target.value })} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('completed')}>
           <DateTimeInput value={completed} onChange={setCompleted} />
         </Field>
@@ -144,7 +145,7 @@ export function TrainingPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayManageTraining(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('add')}
@@ -152,7 +153,7 @@ export function TrainingPage() {
         )}
       </div>
       <p className="text-muted">{t('help')}</p>
-      <Field label={t('view')}>
+      <Field label={t('view')} filter>
         <Select
           bare
           value={by}
@@ -230,7 +231,7 @@ function Write({ onClose }: { onClose: () => void }) {
       <Field label={t('person')} required>
         <StaffPicker value={staff} onChange={setStaff} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('starts')} required>
           <DateInput value={v.starts} onChange={(starts) => setV({ ...v, starts })} />
         </Field>
@@ -257,7 +258,7 @@ export function EvaluationsPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayEvaluate(roles) && (
           <Button variant="primary" onClick={() => setWriting(true)}>
             {t('new')}
@@ -271,7 +272,7 @@ export function EvaluationsPage() {
             {page.items.map((e: Evaluation) => (
               <li
                 key={e.id}
-                className="sm:grid-cols-2 grid gap-3 rounded-md border border-line bg-surface p-4"
+                className="grid gap-3 rounded-md border border-line bg-surface p-4 md:grid-cols-2"
               >
                 <div className="grid gap-1">
                   <span className="font-semibold">{name(e.staff)}</span>

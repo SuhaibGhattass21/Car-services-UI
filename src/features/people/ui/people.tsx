@@ -8,6 +8,7 @@ import { useState } from 'react';
 import type { Locale } from '@/shared/i18n/config';
 import { formatDate } from '@/shared/lib/time';
 import { toE164 } from '@/shared/lib/phone';
+import { Named, Pictured } from '@/shared/names/named';
 import { ListPicker, StaffPicker } from '@/shared/pickers/pickers';
 import { useSession } from '@/shared/session';
 import { Button } from '@/shared/ui/button';
@@ -15,6 +16,7 @@ import { Checkbox, DateInput, Select, TextInput } from '@/shared/ui/controls';
 import { Ref } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { type Column, Queue, useQueueState } from '@/shared/ui/queue';
 import { QueryView } from '@/shared/ui/query-view';
 import { Facts, RecordHeader, Section } from '@/shared/ui/record';
@@ -33,6 +35,7 @@ import { byEmployment, employments, mayAdd, maySuspend, periodOf } from '../rule
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function Add({ onClose }: { onClose: () => void }) {
+  const locale = useLocale();
   const t = useTranslations('people');
   const toast = useToast();
   const add = useAddStaff();
@@ -88,7 +91,7 @@ function Add({ onClose }: { onClose: () => void }) {
       <Field label={t('actor')} hint={t('actorHelp')} required>
         <TextInput dir="ltr" value={v.actor} onChange={(e) => setV({ ...v, actor: e.target.value })} />
       </Field>
-      <div className="sm:grid-cols-2 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label={t('number')} required>
           <TextInput dir="ltr" value={v.no} onChange={(e) => setV({ ...v, no: e.target.value })} />
         </Field>
@@ -127,7 +130,9 @@ function Add({ onClose }: { onClose: () => void }) {
       <Field label={t('department')} required>
         <ListPicker
           query={departments}
-          options={(items) => items.map((d) => ({ value: d.id, label: d.name_en }))}
+          options={(items) =>
+            items.map((d) => ({ value: d.id, label: locale === 'ar' ? d.name_ar : d.name_en }))
+          }
           thing={t('department')}
           things={t('department')}
           value={department}
@@ -144,6 +149,7 @@ function Add({ onClose }: { onClose: () => void }) {
 }
 
 export function PeoplePage() {
+  const locale = useLocale();
   const t = useTranslations('people');
   const roles = useSession().roles;
   const departments = useQuery(departmentOptionsQuery());
@@ -151,7 +157,10 @@ export function PeoplePage() {
     {
       key: 'department',
       label: t('department'),
-      options: (departments.data?.items ?? []).map((d) => ({ value: d.id, label: d.name_en })),
+      options: (departments.data?.items ?? []).map((d) => ({
+        value: d.id,
+        label: locale === 'ar' ? d.name_ar : d.name_en,
+      })),
     },
     {
       key: 'employment',
@@ -168,7 +177,15 @@ export function PeoplePage() {
     : query;
   const [adding, setAdding] = useState(false);
   const columns: Column<Staff>[] = [
-    { id: 'name', header: t('name'), cell: (s) => s.full_name },
+    {
+      id: 'name',
+      header: t('name'),
+      cell: (s) => (
+        <Pictured id={s.id} round>
+          {s.full_name}
+        </Pictured>
+      ),
+    },
     { id: 'job', header: t('job'), cell: (s) => s.job_title },
     {
       id: 'employment',
@@ -185,7 +202,7 @@ export function PeoplePage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <PageTitle>{t('title')}</PageTitle>
         {mayAdd(roles) && (
           <Button variant="primary" onClick={() => setAdding(true)}>
             {t('add')}
@@ -247,6 +264,7 @@ export function PersonPage({ id }: { id: string }) {
           <div className="grid gap-6">
             <RecordHeader
               reference={s.full_name}
+              subject={s.id}
               status={
                 <ToneBadge tone={s.active ? 'success' : 'danger'}>
                   {s.active ? t('active') : t('suspended')}
@@ -267,13 +285,7 @@ export function PersonPage({ id }: { id: string }) {
                   { label: t('employment'), value: t(`employments.${s.employment}`) },
                   {
                     label: t('manager'),
-                    value: manager.data ? (
-                      manager.data.full_name
-                    ) : s.manager ? (
-                      <Ref>{s.manager.slice(0, 8)}</Ref>
-                    ) : (
-                      '—'
-                    ),
+                    value: manager.data ? manager.data.full_name : s.manager ? <Named id={s.manager} /> : '—',
                   },
                   {
                     label: t('period'),

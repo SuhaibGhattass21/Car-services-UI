@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { useWord } from '@/shared/i18n/word';
+import { useAbout } from '@/shared/names/named';
 import { Age } from '@/shared/ui/data';
 import { StatusBadge } from '@/shared/ui/status';
 import type { Task } from '../api';
@@ -21,18 +23,22 @@ export function TaskRow({
   showReason?: boolean;
 }) {
   const t = useTranslations('tasks');
+  const word = useWord();
+  const about = useAbout(task.target);
   const reason = reasonOf(task);
   return (
-    <div className="openable flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface p-4">
-      <div className="grid min-w-0 gap-1">
+    <div className="openable flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-3 shadow-card md:pe-4">
+      {about.picture}
+      <div className="grid min-w-0 flex-1 gap-1">
         <Link
           href={`/work/${task.id}` as Route}
           className="font-semibold after:absolute after:inset-0 after:content-['']"
         >
-          {task.kind}
+          {word(task.kind)}
         </Link>
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
           <StatusBadge entity="task" state={task.state} />
+          {about.text && <span className="min-w-0 truncate">{about.text}</span>}
           {task.due && (
             <span>
               {t('due')} <Age at={task.due} />

@@ -35,6 +35,7 @@ export function DynamicForm({
   submit,
   busy = false,
   purpose = 'form',
+  quiet = false,
 }: {
   questions: TemplateQuestion[];
   onSubmit: (answers: Sent[]) => void;
@@ -43,6 +44,8 @@ export function DynamicForm({
   busy?: boolean;
   /** The evidence `purpose` photos are uploaded under. */
   purpose?: string;
+  /** Inside a dialog that has its own primary button. */
+  quiet?: boolean;
 }) {
   const t = useTranslations('dynamic');
   const locale = useLocale() as 'ar' | 'en';
@@ -160,7 +163,7 @@ export function DynamicForm({
                   />
                 ))}
               {q.kind === 'location' && (
-                <div className="sm:grid-cols-3 grid gap-2">
+                <div className="grid gap-2 md:grid-cols-3">
                   <DecimalInput
                     disabled={off}
                     placeholder={t('lat')}
@@ -218,7 +221,12 @@ export function DynamicForm({
         );
       })}
       <div>
-        <Button type="submit" variant="primary" busy={busy} disabled={checking.length > 0}>
+        <Button
+          type="submit"
+          variant={quiet ? 'secondary' : 'primary'}
+          busy={busy}
+          disabled={checking.length > 0}
+        >
           {submit}
         </Button>
       </div>
