@@ -13,6 +13,7 @@ import { jobsMock } from './jobs';
 import { journeyMock } from './journey';
 import { peopleMock } from './people';
 import { pickers } from './pickers';
+import { proposedMock } from './proposed';
 import { supportMock } from './support';
 import { tasksMock } from './tasks';
 import { procurementMock } from './procurement';
@@ -32,6 +33,7 @@ export const handlers: RequestHandler[] = [
   ...session,
   ...files,
   ...pickers,
+  ...proposedMock,
   ...tasksMock,
   ...catalog,
   ...access,

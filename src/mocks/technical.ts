@@ -98,6 +98,12 @@ export const technicalMock = [
       state: d.state,
     });
   }),
+  http.get('*/api/v1/diagnoses/:id/cost', ({ params }) => {
+    const d = diagnoses.find((x) => x.id === params.id);
+    return d
+      ? HttpResponse.json({ id: d.id, labor: d.labor })
+      : HttpResponse.json({ code: 'not_found', message: 'x' }, { status: 404 });
+  }),
   http.post('*/api/v1/diagnoses', () => receipt('diagnosis')),
   ...['submit', 'decide', 'revise'].map((op) =>
     http.post(`*/api/v1/diagnoses/:id/${op}`, ({ params }) => receipt(String(params.id))),

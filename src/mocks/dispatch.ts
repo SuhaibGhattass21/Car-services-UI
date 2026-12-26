@@ -181,6 +181,7 @@ export const dispatchMock = [
     });
   }),
   http.get('*/api/v1/dispatches', () => HttpResponse.json({ items: attempts, next_cursor: null })),
+  http.post('*/api/v1/dispatches/:id/status', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/jobs/:id/dispatch', ({ params }) => receipt(String(params.id))),
   http.post('*/api/v1/delays', () => receipt('delay')),
   http.post('*/api/v1/field-reports/:id/tow-decision', ({ params }) => receipt(String(params.id))),

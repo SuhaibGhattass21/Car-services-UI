@@ -98,6 +98,35 @@ export const qualityMock = [
       next_cursor: null,
     });
   }),
+  http.get('*/api/v1/submissions/:id', ({ params }) =>
+    HttpResponse.json({
+      ...stamp,
+      id: params.id,
+      template: qcTemplate,
+      author: uuid(200),
+      captured: '2026-12-20T09:00:00Z',
+    }),
+  ),
+  http.get('*/api/v1/answers', ({ request }) =>
+    HttpResponse.json({
+      items: criteria.map((c, i) => ({
+        ...stamp,
+        id: uuid(33_100 + i),
+        submission: new URL(request.url).searchParams.get('submission'),
+        question: c.id,
+        status: i === 2 ? 'na' : 'answered',
+        ...(i === 2 ? {} : { value: { value: i === 0 } }),
+        ...(i === 1 ? { note: 'A drop every minute' } : {}),
+      })),
+      next_cursor: null,
+    }),
+  ),
+  http.get('*/api/v1/work-orders/:id/qc-result', ({ params }) => {
+    const r = byWork[String(params.id)];
+    return HttpResponse.json({
+      items: r ? [{ id: r.id, result: r.result, critical: r.critical, findings: r.findings }] : [],
+    });
+  }),
   http.post('*/api/v1/forms', () => receipt(uuid(33_001))),
   http.post('*/api/v1/work-orders/:id/qc', ({ params }) => receipt(String(params.id))),
 ];
