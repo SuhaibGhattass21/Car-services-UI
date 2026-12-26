@@ -35,7 +35,7 @@ Raw values live in `src/styles/tokens.css` only. Part 1 there repeats the docume
 | `danger` | red | failed, blocked, returned, cancelled |
 | `neutral` | grey | draft, or over |
 
-**Charts** use `chart-1` to `chart-6` in that order. A seventh series becomes "Other". `tokens.test.ts` compares part 1 with the document and recomputes the contrast of every pair in both themes.
+**Charts** are in `shared/ui/plots.tsx`, drawn in plain SVG and HTML. One series is one colour, `chart-1`, whatever its size. Several series take `chart-1` to `chart-6` in that order and a seventh becomes "Other". Two units never share an axis: they are two charts. Every bar and point says its value on hover and by keyboard, and each chart has its table one key away. `tokens.test.ts` compares part 1 with the document and recomputes the contrast of every pair in both themes.
 
 ## Type
 
@@ -74,11 +74,28 @@ Small, few, and each one means something. The track is the large one: at most on
 | **Openable** class `openable` | this leads somewhere | a row or card you can open: pale teal, a teal edge on the reading side | on things that do nothing |
 | **Hazard** `HazardFlag` | danger on the road | the hazard flag only. Solid red, unlike any status | for priority or errors |
 | **Welcome panel** | you have arrived | sign-in page only | anywhere inside |
+| **Night header** class `night` | this is your day | the header of the first screen, navy with one 3D picture | on a second panel, or behind a form |
+
+## Pictures
+
+A picture is there because it is quicker to recognise than a word. Three kinds, each with its own component in `shared/ui/picture.tsx`:
+
+| Kind | Component | Where |
+|---|---|---|
+| **3D pictures**, `public/art/` | `<Art name="tow" />` | sign-in, the header of the first screen, a department, a step of the guide, an empty page, a locked page. One subject, navy, teal and light metal, no text. At most one large one on a screen |
+| **Photographs** of cars, parts and evidence | `<Photo />`, `<Thumb />` | beside a record, so a person knows the car before reading the number |
+| **People** | `<Avatar />` | wherever a name is. Initials when there is no picture |
+
+- The 3D pictures are still pictures, rendered once (most under 30KB). Nothing is drawn in 3D in the browser, so an old laptop stays fast. `float` lets one of them move slowly, only on the first screen and the locked page.
+- Every picture is decoration for a screen reader (`alt=""`) unless it is evidence: then `alt` says what it shows.
+- Everything in `public/demo/` belongs to the sample company; `CREDITS.md` there lists the photographers. The company's own photographs replace them: Egyptian context, clean workshops, natural light.
+- The map is a drawing of the coast of Alexandria in the brand's own colours (`shared/map/alexandria.ts`), for orientation only. It loads no tiles from anybody.
 
 ## Motion
 
 - 120ms for hover and press, 220ms for things that open, 700ms for the track and marks on the map. All `ease-brand`.
 - Something moves because it changed, was touched, or is live. Nothing moves to be noticed.
+- Entrances are three classes: `rise` for cards that arrive one after another (`--i` sets the turn), `fade` for a panel that replaces another, `pop` for a dialog or a menu. `lift` answers a hover on a card that opens. A figure counts up once, when the first screen opens.
 - Start to end follows the reading direction.
 - With reduced motion everything still says the same, without moving.
 
@@ -86,7 +103,7 @@ Small, few, and each one means something. The track is the large one: at most on
 
 `<Logo />` from 120px wide, `kind="mark"` below, `onNav` on navy. Files for other uses are in `public/brand/`. Keep free space of half the mark's height around it. Never recolour, tilt, outline or mirror it.
 
-The name "AutoServe" and the tagline "Driven by Trust." are the same in Arabic and English, in Latin letters (G-16). If they ever change: the two paths in `shared/brand/logo.tsx`, `common.appName` and `common.tagline` in both languages, `public/brand/`, `src/app/icon.svg`.
+**AutoServe is a working name** (document, page 1; G-16). To change it: the two paths in `shared/brand/logo.tsx`, `common.appName` in both languages, `public/brand/`, `src/app/icon.svg`.
 
 ## Words
 
@@ -97,9 +114,19 @@ The name "AutoServe" and the tagline "Driven by Trust." are the same in Arabic a
 - One name per thing. In Arabic: السيارة the car, أمر الشغل the job, الطلب the request, عرض السعر the quote.
 - Arabic is clear, neutral modern Arabic, understood in Egypt. Write it as its own text, not word for word.
 
-## Pictures
+## On a phone
 
-Real photographs only: Egyptian context, clean workshops, professional staff, natural light. No cartoons, no generic stock, no heavy gradients. The portal uses none until approved photos exist.
+- Under 768px the menu is a drawer behind the button in the corner, with language and theme inside it.
+- A table with the class `stack` becomes a list of cards. Each cell says its column with `data-label`.
+- Actions of a record go under its title, across the full width.
+
+## For someone on their first day
+
+- Every page has one sentence under its title that says what it is for, and a "?" that explains it in three steps (`messages/*/guide.json`).
+- The first screen says what needs the person now, in order, and leads there in one press.
+- Forms wait behind one button that says the verb (`<Adding />`). A list never starts with a form.
+- Never show an id or a code. Names come from `<Named />`, words from `<Word />` or `useWord()`.
+- A locked page says who can open it and lets the person ask for it there.
 
 ## Before you finish
 

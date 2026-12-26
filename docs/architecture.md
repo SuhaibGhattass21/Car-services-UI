@@ -19,6 +19,8 @@ This is clean architecture with the parts a browser client needs. The server own
 contracts/openapi.json        source of the types (draft, see G-01)
 docs/                         AGENTS.md says what to open when
 public/brand/                 logo, mark and app icons as SVG
+public/art/                   3D pictures of the interface, rendered once
+public/demo/                  photographs of the sample company, with CREDITS.md
 scripts/                      task.mjs and plan.mjs behind `pnpm task`
 src/
   app/
@@ -34,11 +36,12 @@ src/
     api/                      client, problem, useCommand, polling, types
     brand/                    logo, job track, live dot, loader
     ui/                       buttons, fields, queue, dialogs, page states
-    pickers/ forms/ evidence/ map/     shared pieces that do call the API
+    pickers/ forms/ evidence/ map/ names/     shared pieces that do call the API
     i18n/ lib/                locale config, money, time, cn
   domain/                     states, roles, stage, targets, questions
   messages/{ar,en}/<name>.json
-  mocks/<name>.ts             mock API per feature, plus render.tsx for tests
+  mocks/<name>.ts             mock API per feature, small and neutral, for tests
+  mocks/demo/                 the sample company behind `pnpm dev`: 16 accounts, 40 people, a day of jobs
   styles/                     tokens.css (all raw colours) · brand.css (brand elements) · globals.css
 tests/e2e/                    pages.spec.ts, flows, journeys/
 ```
@@ -49,7 +52,9 @@ tests/e2e/                    pages.spec.ts, flows, journeys/
 
 | Feature | Routes | Contract file |
 |---|---|---|
-| `access` | sign-in, account, settings/access | 01, 02 delegations |
+| `access` | sign-in, account, settings/access, team/access, locked page | 01, 02 delegations, `proposed.md` P-01 to P-04 |
+| `home` | the first screen, one per level and department | `proposed.md` P-05 |
+| `notices` | the bell | `proposed.md` P-06 |
 | `tasks` | work, team, approvals | 06 |
 | `catalog` | settings: lists, forms, policies, services | 04 |
 | `intake` | requests, appointments | 05 |
@@ -67,6 +72,19 @@ tests/e2e/                    pages.spec.ts, flows, journeys/
 | `support` | support | 12 cases, claims, warranties |
 | `people` | people, me | 02 |
 | `reports` | reports, audit | 15 |
+
+## Who sees what
+
+- `domain/access.ts` holds the levels (Super Admin, department head, employee, Executive) and the departments with their roles. `domain/roles.ts` gives the Super Admin every role.
+- `app/nav.ts` is the one list of pages: id, address, icon, the roles that reach it. `pageAccess()` answers `open`, `locked` or `hidden` for a session. The menu, the page search, the guard and the tests all ask it.
+- A `page:<id>` permission from the server opens a page beyond the role, `page:<id>:off` shows it locked. The server makes the decision; see `docs/contract/proposed.md`.
+
+## The sample company
+
+- `NEXT_PUBLIC_API_MOCK=1` answers the API in the browser. `pnpm dev` sets it by itself while no `API_ORIGIN` is set. `mocks/demo` comes first. What one account does, the next one sees: records stay in memory until the page is reloaded, page access stays in the browser's local storage.
+- It checks permissions the way the server should: roles, department, two people per decision. `mocks/demo/access.ts` is the reference for P-01 to P-04.
+- Unit tests use the plain mocks. A test that needs the company adds `beforeEach(() => server.use(...demo))` and signs in with `signInAs('cs.staff')`.
+- With `NEXT_PUBLIC_API_MOCK` empty none of it is in the bundle, the demo accounts on the sign-in page included (`security.spec.ts` proves it).
 
 ## How data moves
 
@@ -94,7 +112,7 @@ tests/e2e/                    pages.spec.ts, flows, journeys/
 - **Zod 4**: `z.email()`, `z.uuid()`, `z.iso.datetime()` instead of methods on `z.string()`.
 - **MSW 3**: the option is `onUnhandledFrame`. Import `msw/browser` only inside the guard in `mock-gate.tsx`, or it lands in the production bundle.
 - **Radix**: one package. `import { Dialog, Slot } from 'radix-ui'`.
-- **Motion**: `import { motion } from 'motion/react'`. Use it only for layout moves. The rest is CSS.
+- **Motion**: CSS classes, and `Sliding` (`src/shared/ui/sliding.tsx`) for a list whose rows move. No animation library: it cost 40KB for one list.
 - **Playwright 1.63.0** is pinned to the installed browser.
 
 ## Decided, do not reopen

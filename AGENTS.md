@@ -27,6 +27,8 @@ The backend comes last, in task 13.4. Until then everything runs on mocks. An op
 | One endpoint or record                                | `grep -h "/jobs/{id}" docs/contract/*.md`                    |
 | Notation of the contract lines                        | `docs/contract/00-common.md`                                 |
 | Business rule or open question by id                  | `grep -rhE "R-05\|G-03" docs/rules.md docs/contract/gaps.md` |
+| Operations proposed to the backend                    | `docs/contract/proposed.md`                                  |
+| Who sees which page                                   | `docs/architecture.md`, "Who sees what"                      |
 | Components that exist                                 | `ls src/shared/*`, seen at `/identity`                       |
 | Record states, tones, allowed moves                   | `src/domain/states.ts`                                       |
 
@@ -45,7 +47,7 @@ Marked ✓ = a check fails if you break it.
 
 **Data**
 
-- Only the operations on the card. Record types come from `@/shared/api/types`. ✓
+- Only the operations on the card, and those in `docs/contract/proposed.md`. Record types come from `@/shared/api/types`. ✓
 - Reads: `queryOptions` in `api.ts`. Writes: `useCommand`, with `ifMatch(version)` on existing records. Never `fetch`, never `useMutation` directly.
 - Never calculate money, totals, fees or permissions. Never retry or resubmit a command.
 - Hide what a role may not do. Explain what a state does not allow.
@@ -69,7 +71,7 @@ Marked ✓ = a check fails if you break it.
 
 ## Commands
 
-`pnpm dev` with mocks (`cp .env.example .env.local`) · `pnpm check` types, lint, unit · `pnpm e2e` build and browser · `pnpm verify` everything · `pnpm format`
+`pnpm dev` with the sample company · `pnpm check` types, lint, unit · `pnpm e2e` build and browser · `pnpm verify` everything · `pnpm format`
 
 Long output: add `2>&1 | grep -v WebServer | tail -40`.
 

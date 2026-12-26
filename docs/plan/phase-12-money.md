@@ -45,7 +45,7 @@ Route: `/reports`, `/reports/[key]`
 Who: Executive, Manager, Finance
 Goal: Answers with their numerator, denominator and date, not decoration.
 Ops: `GET /reports/{report}`
-Build: install `recharts` here, wrapped once in `shared/ui/chart.tsx`. Pages for funnel, response, operations, backlog, quotations, quality, callbacks, satisfaction, finance, payables, profitability, workforce, accountant. Period and department filters. Every chart has its table one key away.
+Build: the charts of `shared/ui/plots.tsx` (plain SVG and HTML; `recharts` was removed, it weighed 100KB). Pages for funnel, response, operations, backlog, quotations, quality, callbacks, satisfaction, finance, payables, profitability, workforce, accountant. Period and department filters. Every chart has its table one key away.
 Look: chart colours in fixed order, never recycled; a seventh series becomes "Other". One axis per chart. The headline number is `text-3xl font-bold`, with its unit and period in words.
 Rules: R-01, R-11, R-24, G-09
 Test: no data shows no rate. Provisional figures say so. Each chart equals its table. Manager evaluation and measured output stay apart.

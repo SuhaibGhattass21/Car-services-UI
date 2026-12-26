@@ -38,9 +38,10 @@ Each item is something the plan or the contract leaves open that only the owner 
 
 ## D6 Script budget: 220KB is not met yet (task 13.2)
 
-- **Measured** (gzip, first-load scripts in the page's own HTML, the mock service worker left out): the lightest signed-in pages are about 240KB, most pages 245–265KB, Work, Approvals and the form and list settings up to about 300KB, Reports about 365KB (recharts) and the map pages about 510KB (maplibre). The sign-in page alone is 233KB: react-dom (70KB) and the Next runtime (44KB) are already half of the card's 220KB.
-- **What the test does:** `tests/e2e/budget.spec.ts` holds every route to the ceiling it has now (265, 310, 380 and 560KB by class) and prints how far each one is from 220KB. It is a regression guard, not the card's number, because meeting 220KB needs a product decision, not a fix.
-- **Decision for you:** to reach 220KB on ordinary pages the portal would have to drop or replace one or more of: zod with react-hook-form (about 23KB), translations loaded per route instead of per page (about 15KB), or the Radix pieces on the shell (about 20KB). Say which, or accept the ceilings above.
+- **Measured** (gzip, first-load scripts in the page's own HTML, the mock service worker left out): the lightest signed-in pages are about 232KB, most pages 240–265KB, the pages that still use zod with react-hook-form (exceptions, forms and lists settings) 290–300KB, and the map pages about 520KB (maplibre). react-dom (70KB) and the Next runtime (44KB) are already half of the card's 220KB.
+- **What was taken out:** recharts (the charts are plain SVG), the animation library (one list used it), three copies of the error page, and the reader of message syntax (the build prepares the messages now). The contact form and the locked page load when they are needed.
+- **What the test does:** `tests/e2e/budget.spec.ts` holds every route to the ceiling it has now (265, 305 and 525KB by class) and prints how far each one is from 220KB. It is a regression guard, not the card's number, because the rest needs a product decision, not a fix.
+- **Decision for you:** to reach 220KB on ordinary pages the portal would have to replace the Radix pieces of the shell (menus and dialogs, about 30KB) with its own. Say so, or accept the ceilings above.
 - Also measured and passing: a queue of 200 rows scrolls with no long task over 200ms; a visible queue asks once per 15 seconds and a hidden tab asks not at all.
 
 ## D7 Security headers: what is allowed and why (task 13.3)
@@ -49,3 +50,20 @@ Each item is something the plan or the contract leaves open that only the owner 
 - **Accepted looseness:** `style-src-attr 'unsafe-inline'`, because bars, marks and the chart position themselves with inline `style` attributes. Scripts are never `unsafe-inline` and there is no `unsafe-eval` in production.
 - **Location is switched off for the portal.** The portal never reads the device's position; coordinates come only from the operations meant for them. Say if a screen ever needs the device location and this should change.
 - **The mock service worker file** `public/mockServiceWorker.js` is a generic worker that does nothing unless the app registers it; it is not in the production bundle (tested), but deployers may drop it from the image.
+
+## D8 Who may open what (sign-in, levels and pages)
+
+- **What was asked:** the portal opens on the sign-in page, with a Super Admin, one admin per department and employee accounts, and pages an employee cannot open until the department's admin or the Super Admin turns them on.
+- **What was built:** four levels. The Super Admin opens everything and turns pages on for anybody. The admin of a department opens all of its pages and turns them on for the own employees. An employee has the daily pages, sees the others with a lock and can ask for them there. The Executive opens reports only.
+- **What stays closed to a department's admin:** pages that move money or permissions (refunds, partner payments, policies, approvals, team access and the like) can be given to an employee by the Super Admin only. Costs and margins stay with Finance, and the private feedback about workshops with its three readers.
+- **Two people still decide** refunds, reopening a job and releasing a car with a condition. The Super Admin holds one of the two seats, never both.
+- **Decision for you:** the list of restricted pages is in `docs/contract/proposed.md`. Say which page should move to the other side. The backend must build the rule before launch (question Q80).
+
+**Answer:**
+
+## D9 Where client errors are reported (task 13.5)
+
+- **Card says:** error reporting that sends codes and correlation ids only.
+- **What was built:** `src/shared/api/report.ts` reduces any failure to `{ code, correlation }` and prints that one line to the console. `src/app/error.tsx` and `src/app/global-error.tsx` show the failure in words with its reference and a retry, and call it. Message, stack and data never leave the component.
+- **Blocker:** the contract has no operation for client errors and no monitoring service is named, so nothing is sent anywhere. I did not guess an endpoint.
+- **Decide:** name the destination (a backend operation or a monitoring service). Then only `reportError` changes.

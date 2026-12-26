@@ -53,5 +53,7 @@ if (process.argv[2] === 'check') {
   console.log('Every acceptance case has a test file.');
 } else {
   writeFileSync(new URL('../docs/plan/acceptance.md', import.meta.url), `${lines.join('\n')}\n`);
-  console.log(`docs/plan/acceptance.md written. Cases without a test file: ${missing.length ? missing.join(', ') : 'none'}`);
+  console.log(
+    `docs/plan/acceptance.md written. Cases without a test file: ${missing.length ? missing.join(', ') : 'none'}`,
+  );
 }

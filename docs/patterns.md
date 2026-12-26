@@ -112,7 +112,7 @@ This is the only place two features meet. A new route also gets a line in `app/n
 
 ## 6 Words: `messages/en/intake.json` and `messages/ar/intake.json`
 
-Same keys in both, added to both objects in `messages/index.ts`. Numbers and plurals through ICU: `"{count, plural, one {# request} other {# requests}}"`. Arabic needs `zero one two few many other`. States and API errors already have words: use `StatusBadge` and `problemText`.
+Same keys in both, added to both objects in `messages/index.ts`. Every value is a string, never a list: the build prepares the messages ahead of time (`next.config.ts`), so `t.raw` does not work. Numbered steps use the keys `"1"`, `"2"`, `"3"`. Numbers and plurals through ICU: `"{count, plural, one {# request} other {# requests}}"`. Arabic needs `zero one two few many other`. States and API errors already have words: use `StatusBadge` and `problemText`.
 
 ## 7 Mock: `mocks/intake.ts`
 
@@ -165,3 +165,31 @@ test('operations declines a request', async ({ page, baseURL }) => {
 ```
 
 Use a flow test only for what crosses screens. Looks and accessibility are covered by `pages.spec.ts`.
+
+## 10 Pieces every page uses
+
+```tsx
+<div className="grid gap-6">
+  <PageTitle>{t('title')}</PageTitle>            {/* adds the icon, the sentence and the "?" from messages/*/guide.json */}
+  <Adding label={t('add')}>                      {/* the form of a new record, in a panel beside the list; it asks before typed work is lost */}
+    {(close) => <ExpenseForm onDone={close} />}
+  </Adding>
+  <Named id={job.vehicle} detail />              {/* picture, name and link for any id; one call for a whole page */}
+  <Word code={part.condition} />                 {/* useWord() gives the same word as text; words in codes.json */}
+  <RecordPicker kind="job" value={v} onChange={setV} />
+</div>
+```
+
+- Never render an id or a code by itself. `Named` falls back to the short reference when nobody may tell the name.
+- A new page gets `intro.<id>` and `steps.<id>` (three short steps) in `messages/*/guide.json`, where `<id>` is its id in `nav.ts`.
+- A long form that fills a page calls `useUnsavedGuard(dirty)` from `shared/ui/unsaved.ts`; `Adding` already does.
+- A page of one record needs nothing for tasks: the frame shows "You are working on this" with "Hand in the work" when a task of the reader points at a record in the address.
+- A list whose rows come and go uses `Sliding` from `shared/ui/sliding.tsx`.
+- Speed: something most visits never open (a form behind a button, a map) loads with `next/dynamic`, as `quick-contact.tsx` does. `tests/e2e/budget.spec.ts` weighs every page.
+- Pictures: `Art`, `Photo`, `Avatar` from `shared/ui/picture.tsx`. When to use which: `docs/brand/identity.md`, "Pictures".
+
+## 11 The sample company: `mocks/demo/`
+
+What `pnpm dev` shows. `world/` holds the records, tied to `world/stories.ts` (one line per car and what happened to it), `access.ts` the permissions, `directory.ts` the names. A list or a single record needs no handler: `api.ts` serves every table in `db` by its address, with the reader's permissions. Add a handler there only for a command that changes something or an answer made of several records.
+
+Text a person reads is `say('English', 'العربية')`. Times are `ago(minutes)`, `ahead(minutes)` or `clock(day, hour)`, so the day never gets old.

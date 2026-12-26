@@ -11,10 +11,6 @@ corepack enable && pnpm install
 ```
 
 ```bash
-cp .env.example .env.local
-```
-
-```bash
 pnpm exec playwright install chromium
 ```
 
@@ -22,13 +18,32 @@ pnpm exec playwright install chromium
 pnpm dev
 ```
 
-Open http://localhost:3004/identity. It runs on mock data until `API_ORIGIN` is set.
+Open http://localhost:3004. The portal opens on the sign-in page and runs on a sample company, so every screen has something in it. No settings file is needed for that; `.env.example` lists what can be set. The component gallery is at http://localhost:3004/identity.
+
+Decided for now: the name and tagline are the same in Arabic and English, the backend is connected after the screens are finished (task 13.4), and the marketing website is not built here.
+
+## Demo accounts
+
+Press an account on the sign-in page: it fills the form and signs in. The password of all of them is `AutoServe@2026`. The Super Admin and the finance admin also need a code: `123456`.
+
+| Department                    | Admin                     | Employee                  |
+| ----------------------------- | ------------------------- | ------------------------- |
+| Whole company                 | `super.admin`, everything | `executive`, reports only |
+| Customer service              | `cs.admin`                | `cs.staff`                |
+| Operations                    | `ops.admin`               | `ops.staff`               |
+| Technical office and workshop | `tech.admin`              | `tech.staff`              |
+| Quality                       | `qc.admin`                | `qc.staff`                |
+| Purchasing                    | `proc.admin`              | `proc.staff`              |
+| Finance                       | `finance.admin`           | `finance.staff`           |
+| Human resources               | `hr.admin`                | `hr.staff`                |
+
+To see how pages are turned on: sign in as `cs.staff`, press a page with a lock and ask for it. Sign in as `cs.admin`, open Team access and approve. Sign in as `cs.staff` again: the page is open. The browser remembers page access; everything else you change starts fresh when you reload the page.
+
+The accounts and the sample company exist only while `NEXT_PUBLIC_API_MOCK=1`. `pnpm dev` turns it on by itself while no backend is set. Connecting the backend means putting `API_ORIGIN=` with its address in `.env.local`, without that line; the sign-in page then shows the form alone. What the backend has to add is in `docs/contract/proposed.md`.
 
 ## Where things stand
 
-The foundation is done: design tokens, brand components, API client, contract index, tests. The screens are planned in 83 small tasks. `pnpm task list` shows progress.
-
-Decided for now: the name and tagline are the same in Arabic and English, the backend is connected after the screens are finished (task 13.4), and the marketing website is not built here.
+Every screen of the plan is built. Three tasks are open and wait for the real backend: 13.3 security with real roles, 13.4 the real contract, 13.5 the release. `pnpm task list` shows them. `docs/handoff/` holds the questions for the backend team and the decisions for the owner.
 
 ## Build it with an agent
 
@@ -84,3 +99,5 @@ Start a new session after each task or phase: the files hold the progress, so no
 - `docs/architecture.md`: layers and folders
 - `docs/plan/README.md`: phases and how a task card works
 - `docs/contract/gaps.md`: open questions for the backend team and the business
+- `docs/contract/proposed.md`: what the backend has to add for accounts, page access and the first screen
+- `public/demo/CREDITS.md`: photographers of the sample pictures

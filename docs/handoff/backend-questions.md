@@ -637,3 +637,43 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please give** the exact redaction marker (or a `redacted: [paths]` list), a read of principals by name for actors who are not staff (customers), and filters by action and target.
 
 **Answer:**
+
+## Q80 Pages by person: who may open what, and who decides it
+
+- **Contract today:** roles and `grant_rule` decide the operations; `GET /auth/me` returns `permissions` without saying how they are written (G-03). There is no way for a department head to open one more page for an employee, or for an employee to ask for it.
+- **Portal behaviour:** the owner of the product asked for four levels (Super Admin, department head, employee, Executive) and for pages that stay locked until a head or the Super Admin turns them on. The portal reads `page:<id>` and `page:<id>:off` from `permissions`, and proposes three operations. All of it is written down in `docs/contract/proposed.md`, P-01 to P-04, with the list of restricted pages. With a backend that sends no `page:` entry the role decides, as before.
+- **Please confirm** the spelling, the list of restricted pages, that turning a page on adds the smallest role that serves it, and that `SA` is allowed on every operation of the portal.
+
+**Answer:**
+
+## Q81 The first screen, notices and names
+
+- **Contract today:** no summary for a dashboard, no staff inbox (G-13), and no way to turn an id into a name for most roles (G-06, G-07).
+- **Portal behaviour:** three proposed reads, P-05 `GET /home`, P-06 `GET /me/notices` and P-09 `GET /directory`. Every figure of the first screen is worked out by the server (R-01). Without the directory a page shows the short reference.
+- **Please confirm** the shapes in `docs/contract/proposed.md`, and that pictures may come from an address on the same origin or a signed link (the content security policy allows `self`, `blob:` and `data:` today).
+
+**Answer:**
+
+## Q82 Forms inside a diagnosis
+
+- **Contract today:** `POST /diagnoses` and its revision need a `form` that is a submission, but `GET /templates` is `SA` only, so Technical and Workshop cannot find the form to fill. `GET /submissions` and `GET /answers` are readable by CS, Technical, Operations and QC, not by Workshop.
+- **Portal behaviour:** the person who writes the diagnosis answers the questions in the same dialog; the portal saves them with `POST /forms` and attaches the result. A quality check opens its form by itself when only one is published. Where the list is refused the field takes the number of a saved form (P-08).
+- **Please give** Technical, Workshop and QC the published templates, a `kind` filter, and say whether a workshop may read back the answers it wrote.
+
+**Answer:**
+
+## Q83 Progress of a field team, recorded by Operations
+
+- **Contract today:** `POST /dispatches/{id}/status` takes `accept`, `arrive`, `finish`, `fail` and `cancel` with `captured` and an optional `reason`. The crew sends it from its own app; Operations is a caller too.
+- **Portal behaviour:** Operations can record a step when the crew calls in, with the time it happened. The portal asks for a reason on `fail` and `cancel`, and offers only the steps that follow the present state (accept, then arrive, then finish; fail at any of them; cancel until the team has arrived).
+- **Please confirm** those steps and that a reason is needed for `fail` and `cancel`.
+
+**Answer:**
+
+## Q84 Handing in a task, and taking up one that came back (task 2.5)
+
+- **Contract today:** `POST /tasks/{id}/submit` takes `result_id:u` and does not say which record is the result. `POST /tasks/{id}/claim` is "atomic exclusive claim" and does not say whether the owner may claim a task whose state is `returned`; the state list only shows that `returned` leads to `claimed`.
+- **Portal behaviour:** while a task is mine, the page of its record shows "You are working on this" with "Hand in the work". It sends the task's own `target` as `result_id`. A task that came back to me offers "Work on it again", which sends the same claim.
+- **Please confirm** both, or name the record that `result_id` should hold for each kind of task.
+
+**Answer:**
