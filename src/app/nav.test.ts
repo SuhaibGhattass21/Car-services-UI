@@ -7,13 +7,14 @@ const ids = (s: Session) => navFor(s).flatMap((g) => g.items.map((i) => i.id));
 test('each role sees exactly the items that name it, plus those for every employee', () => {
   for (const role of roles)
     expect(ids(as(role)), role).toEqual(
-      nav.filter((i) => i.roles === 'all' || i.roles.includes(role)).map((i) => i.id),
+      nav.filter((i) => role === 'SA' || i.roles === 'all' || i.roles.includes(role)).map((i) => i.id),
     );
 });
 
 test('what a role sees, spelled out for the roles people hold most', () => {
   expect(ids(as('CS'))).toEqual(
     [
+      'home',
       'work',
       'me',
       'emergency',
@@ -27,8 +28,8 @@ test('what a role sees, spelled out for the roles people hold most', () => {
       'support',
     ].sort((a, b) => ids(as('CS')).indexOf(a as never) - ids(as('CS')).indexOf(b as never)),
   );
-  expect(ids(as('Cashier'))).toEqual(['work', 'me', 'payments']);
-  expect(ids(as('Executive'))).toEqual(['work', 'me', 'reports', 'exports']);
+  expect(ids(as('Cashier'))).toEqual(['home', 'work', 'me', 'payments']);
+  expect(ids(as('Executive'))).toEqual(['home', 'work', 'me', 'reports', 'exports']);
   expect(ids(as('SA'))).toContain('audit');
   expect(ids(as('Ops'))).not.toContain('audit');
   expect(ids(as('Workshop'))).toContain('workshop');

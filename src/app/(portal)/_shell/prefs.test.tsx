@@ -8,10 +8,12 @@ vi.mock('next/navigation', () => import('@/mocks/navigation'));
 test('the theme applies to the page at once and is remembered in a cookie', async () => {
   document.documentElement.dataset.theme = 'light';
   renderApp(<ThemeToggle />);
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'dark');
+  await userEvent.click(screen.getByRole('button', { name: /^Theme/ }));
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Dark' }));
   expect(document.documentElement.dataset.theme).toBe('dark');
   expect(document.cookie).toContain('theme=dark');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'system');
+  await userEvent.click(screen.getByRole('button', { name: /^Theme/ }));
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: 'System' }));
   expect(document.documentElement.dataset.theme).toBeUndefined();
 });
 

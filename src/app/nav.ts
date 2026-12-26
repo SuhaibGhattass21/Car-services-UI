@@ -17,6 +17,7 @@ import {
   GraduationCap,
   Hammer,
   Handshake,
+  Home,
   Inbox,
   KeyRound,
   Landmark,
@@ -37,6 +38,7 @@ import {
   Truck,
   User,
   UserCog,
+  UserKey,
   UsersRound,
   Wallet,
   Warehouse,
@@ -44,6 +46,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type enNav from '@/messages/en/nav.json';
+import { type PageState, pageState } from '@/domain/access';
 import { hasRole, type Role, type Session } from '@/domain/roles';
 
 export type NavGroup =
@@ -74,6 +77,7 @@ export const groups: NavGroup[] = [
 ];
 
 export const nav: NavItem[] = [
+  { id: 'home', href: '/', group: 'work', icon: Home, roles: 'all' },
   { id: 'work', href: '/work', group: 'work', icon: Inbox, roles: 'all' },
   { id: 'team', href: '/team', group: 'work', icon: UsersRound, roles: ['Manager', 'SA', 'Ops'] },
   { id: 'approvals', href: '/approvals', group: 'work', icon: ClipboardCheck, roles: ['Manager', 'SA'] },
@@ -182,6 +186,7 @@ export const nav: NavItem[] = [
     icon: LifeBuoy,
     roles: ['CS', 'Ops', 'Manager', 'Finance'],
   },
+  { id: 'teamAccess', href: '/team/access', group: 'people', icon: UserKey, roles: ['Manager', 'SA'] },
   { id: 'people', href: '/people', group: 'people', icon: UserCog, roles: ['HR', 'SA'] },
   { id: 'roster', href: '/people/roster', group: 'people', icon: CalendarClock, roles: ['HR', 'Manager'] },
   {
@@ -228,20 +233,36 @@ export const nav: NavItem[] = [
   { id: 'audit', href: '/settings/audit', group: 'settings', icon: ScrollText, roles: ['SA'] },
 ];
 
-export const canSee = (item: NavItem, session: Session) =>
-  item.roles === 'all' || hasRole(session, ...item.roles);
+/** Everyone always has these: a person can never be locked out of their own work, time and home. */
+export const always: NavId[] = ['home', 'work', 'me'];
 
-/** What the menu shows this person, by group, in the order above. */
+/** Open, locked (their department has it, nobody turned it on for them yet) or hidden. */
+export const stateOf = (item: NavItem, session: Session): PageState => {
+  if (always.includes(item.id)) return 'open';
+  return (
+    pageState(session, item.id) ??
+    (item.roles === 'all' || hasRole(session, ...item.roles) ? 'open' : 'hidden')
+  );
+};
+export const canSee = (item: NavItem, session: Session) => stateOf(item, session) === 'open';
+
+/** What the menu shows this person, by group, in the order above. Locked pages stay in place, with a lock. */
 export const navFor = (session: Session) =>
   groups
-    .map((group) => ({ group, items: nav.filter((i) => i.group === group && canSee(i, session)) }))
+    .map((group) => ({
+      group,
+      items: nav
+        .filter((i) => i.group === group)
+        .map((i) => ({ ...i, state: stateOf(i, session) }))
+        .filter((i) => i.state !== 'hidden'),
+    }))
     .filter((g) => g.items.length > 0);
 
 /** The item that owns a path: the longest address that is the path or a parent of it. */
 export const itemFor = (path: string) =>
   [...nav]
     .sort((a, b) => b.href.length - a.href.length)
-    .find((i) => path === i.href || path.startsWith(`${i.href}/`));
+    .find((i) => path === i.href || (i.href !== '/' && path.startsWith(`${i.href}/`)));
 
 /**
  * Pages inside a menu item's folder that a different set of roles may open (the item's roles cannot open them, and
@@ -257,9 +278,10 @@ export const exceptions: { match: RegExp; roles: Role[] }[] = [
 ];
 
 /** A path with no menu item (for example /account) is open to every signed-in person. */
-export const mayOpen = (path: string, session: Session) => {
+export const pathState = (path: string, session: Session): PageState => {
   const exception = exceptions.find((e) => e.match.test(path));
-  if (exception) return hasRole(session, ...exception.roles);
+  if (exception) return hasRole(session, ...exception.roles) ? 'open' : 'hidden';
   const item = itemFor(path);
-  return !item || canSee(item, session);
+  return item ? stateOf(item, session) : 'open';
 };
+export const mayOpen = (path: string, session: Session) => pathState(path, session) === 'open';

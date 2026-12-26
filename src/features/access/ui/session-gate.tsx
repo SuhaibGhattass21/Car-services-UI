@@ -3,11 +3,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect } from 'react';
+import { everything } from '@/domain/roles';
 import { ApiProblem } from '@/shared/api/problem';
 import { handleUnauthorized } from '@/shared/api/unauthorized';
 import { Loader } from '@/shared/brand/loader';
 import { SessionProvider } from '@/shared/session';
-import { Failed } from '@/shared/ui/page-state';
+import { Offline } from '@/shared/ui/page-state';
 import { sessionQuery, useRefreshSession } from '../api';
 
 const LEAD = 60_000;
@@ -49,9 +50,13 @@ export function SessionGate({ children }: { children: ReactNode }) {
     if (signedOut) handleUnauthorized(client);
   }, [signedOut, client]);
 
-  if (session.data) return <SessionProvider session={session.data}>{children}</SessionProvider>;
+  if (session.data) return <SessionProvider session={everything(session.data)}>{children}</SessionProvider>;
   if (session.isError && !signedOut)
-    return <Failed problem={session.error} onRetry={() => void session.refetch()} />;
+    return (
+      <main className="mx-auto grid min-h-dvh w-full max-w-2xl content-center p-4">
+        <Offline onRetry={() => void session.refetch()} />
+      </main>
+    );
   return (
     <div className="grid min-h-dvh place-items-center">
       <Loader label={t('loading')} />

@@ -47,6 +47,18 @@ test('signed out never shows the page and goes to sign-in', async () => {
   expect(screen.queryByText('Secret page')).toBeNull();
 });
 
+test('a server that does not answer is said so, with a way to sign-in, and never blames the role', async () => {
+  server.use(http.get('*/api/v1/auth/me', () => new HttpResponse(null, { status: 404 })));
+  renderApp(
+    <SessionGate>
+      <p>Secret page</p>
+    </SessionGate>,
+  );
+  expect(await screen.findByText('The portal cannot reach its server')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Go to sign-in' })).toHaveAttribute('href', '/sign-in');
+  expect(screen.queryByText(/role/)).toBeNull();
+});
+
 test('Allow hides what a role cannot use and RequireRoles shows the denied screen', async () => {
   as('CS');
   renderApp(

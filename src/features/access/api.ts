@@ -183,3 +183,36 @@ export const useDelegate = () =>
     ) => unwrap(api.POST('/delegations', { params: { header: headers }, body })),
     { refresh: [accessKeys.all] },
   );
+
+// Page access: who may open what. Proposed operations, see docs/contract/proposed.md P-02 to P-04.
+export const pageAccessKeys = { all: ['page-access'] as const };
+export const accessPeopleQuery = () =>
+  queryOptions({
+    queryKey: [...pageAccessKeys.all, 'people'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/access/people', { signal })),
+  });
+export const accessRequestsQuery = () =>
+  queryOptions({
+    queryKey: [...pageAccessKeys.all, 'requests'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/access/requests', { signal })),
+  });
+export const useSetPage = (person: string) =>
+  useCommand(
+    (body: { page: string; on: boolean }, headers) =>
+      unwrap(
+        api.POST('/access/people/{id}/pages', { params: { path: { id: person }, header: headers }, body }),
+      ),
+    { refresh: [pageAccessKeys.all, ['home']] },
+  );
+export const useAskAccess = () =>
+  useCommand(
+    (body: { page: string; reason: string }, headers) =>
+      unwrap(api.POST('/access/requests', { params: { header: headers }, body })),
+    { refresh: [pageAccessKeys.all] },
+  );
+export const useDecideAccess = (id: string) =>
+  useCommand(
+    (body: { decision: 'approve' | 'reject' }, headers) =>
+      unwrap(api.POST('/access/requests/{id}/decide', { params: { path: { id }, header: headers }, body })),
+    { refresh: [pageAccessKeys.all, ['home'], ['notices']] },
+  );

@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
-import { SignInForm } from '@/features/access/ui/sign-in-form';
+import { SignInSheet } from './_sheet';
 
 export default function SignInPage() {
   return (
     <Suspense>
-      <SignInForm />
+      <SignInSheet />
     </Suspense>
   );
 }

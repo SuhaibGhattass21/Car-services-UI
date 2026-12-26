@@ -52,7 +52,9 @@ export function Sessions() {
                 <span className="font-semibold">
                   {s.device}
                   {s.current && (
-                    <span className="ms-2 text-sm font-normal text-muted">{t('thisDevice')}</span>
+                    <span className="ms-2 rounded-full bg-success-bg px-2.5 py-0.5 text-xs font-medium text-success-fg">
+                      {t('thisDevice')}
+                    </span>
                   )}
                 </span>
                 <span className="text-sm text-muted">
@@ -60,7 +62,7 @@ export function Sessions() {
                   {t('ends', { time: formatDateTime(s.expires_at, locale) })}
                 </span>
               </div>
-              <EndButton id={s.id} label={t('end')} done={t('ended')} />
+              {!s.current && <EndButton id={s.id} label={t('end')} done={t('ended')} />}
             </li>
           ))}
         </ul>

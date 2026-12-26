@@ -3,13 +3,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Named } from '@/shared/names/named';
 import { staffQuery } from '@/shared/pickers/api';
 import { StaffPicker } from '@/shared/pickers/pickers';
 import { Button } from '@/shared/ui/button';
 import { DateTimeInput, Select, TextInput } from '@/shared/ui/controls';
-import { Age, Ref } from '@/shared/ui/data';
+import { Age } from '@/shared/ui/data';
 import { Decision } from '@/shared/ui/decision';
 import { Field } from '@/shared/ui/field';
+import { PageTitle } from '@/shared/ui/page-title';
 import { QueryView } from '@/shared/ui/query-view';
 import { Section } from '@/shared/ui/record';
 import { ToneBadge } from '@/shared/ui/status';
@@ -38,7 +40,7 @@ function Invite() {
       <p className="text-sm text-muted">{t('inviteHelp')}</p>
       <form
         noValidate
-        className="sm:grid-cols-3 grid gap-3"
+        className="grid gap-3 md:grid-cols-3"
         onSubmit={(e) => {
           e.preventDefault();
           setTried(true);
@@ -74,7 +76,7 @@ function Invite() {
             options={(['staff', 'contractor'] as const).map((k) => ({ value: k, label: t(`kinds.${k}`) }))}
           />
         </Field>
-        <div className="sm:col-span-3">
+        <div className="md:col-span-3">
           <Button type="submit" variant="primary" busy={invite.isPending}>
             {t('sendInvite')}
           </Button>
@@ -111,7 +113,7 @@ function Roles() {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm"
               >
                 <span>
-                  <Ref>{r.staff}</Ref> {'→'} <Ref>{r.role}</Ref>
+                  <Named id={r.staff} /> {'→'} <Named id={r.role} />
                 </span>
                 <span className="flex items-center gap-2">
                   <Age at={r.starts} />
@@ -122,7 +124,7 @@ function Roles() {
           </ul>
         )}
       </QueryView>
-      <div className="sm:grid-cols-2 grid gap-3 border-t border-line pt-4">
+      <div className="grid gap-3 border-t border-line pt-4 md:grid-cols-2">
         <Field label={t('person')} required>
           <StaffPicker value={staff} onChange={setStaff} />
         </Field>
@@ -186,7 +188,7 @@ function Delegations() {
               >
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    <Ref>{d.delegate}</Ref> {'→'} <Ref>{d.manager}</Ref>
+                    <Named id={d.delegate} /> {'→'} <Named id={d.manager} />
                   </span>
                   <span className="flex items-center gap-2">
                     <ToneBadge tone="waiting">{t('ordinaryOnly')}</ToneBadge>
@@ -199,7 +201,7 @@ function Delegations() {
           </ul>
         )}
       </QueryView>
-      <div className="sm:grid-cols-2 grid gap-3 border-t border-line pt-4">
+      <div className="grid gap-3 border-t border-line pt-4 md:grid-cols-2">
         <Field label={t('department')} required>
           <Select
             value={v.department}
@@ -282,7 +284,7 @@ function Disable() {
           facts={[
             {
               label: t('person'),
-              value: staff.data?.items.find((s) => s.id === person)?.full_name ?? <Ref>{person}</Ref>,
+              value: staff.data?.items.find((s) => s.id === person)?.full_name ?? <Named id={person ?? ''} />,
             },
           ]}
           confirm={t('disable')}
@@ -305,7 +307,7 @@ export function PeopleAccess() {
   const t = useTranslations('peopleAccess');
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <PageTitle>{t('title')}</PageTitle>
       <Invite />
       <Roles />
       <Delegations />

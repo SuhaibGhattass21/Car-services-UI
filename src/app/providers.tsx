@@ -5,6 +5,8 @@ import { Direction } from 'radix-ui';
 import { type ReactNode, useState } from 'react';
 import { ApiProblem } from '@/shared/api/problem';
 import { handleUnauthorized } from '@/shared/api/unauthorized';
+// Loaded here once: the three error pages share it, and each would otherwise bring its own copy to every page.
+import '@/shared/ui/page-state';
 import { ToastProvider } from '@/shared/ui/toast';
 import { MockGate } from './mock-gate';
 
