@@ -19,7 +19,7 @@ const en = {
   verifyRow: 'Review',
   verify: 'Verify payment',
   closeList: 'Closing list',
-  template: /QC form template id/,
+  template: 'Quality form',
   load: 'Load the checklist',
   send: 'Send the check',
   decide: 'Decide',
@@ -38,7 +38,7 @@ const ar: typeof en = {
   verifyRow: 'مراجعة',
   verify: 'التحقق من الدفعة',
   closeList: 'قائمة الإغلاق',
-  template: /معرّف قالب نموذج الجودة/,
+  template: 'نموذج الجودة',
   load: 'تحميل قائمة الفحص',
   send: 'إرسال الفحص',
   decide: 'قرار',
@@ -105,8 +105,8 @@ for (const look of looks) {
 
     // Quality: the checklist answered by keyboard, sent by QC, decided by the QCManager.
     await go(page, baseURL!, 'QC', `/quality/${ids.work}`);
-    await page.getByLabel(w.template).fill(ids.qcTemplate);
-    await page.getByRole('button', { name: w.load as string }).click();
+    await page.getByRole('combobox', { name: w.template }).fill(ids.qcTemplate);
+    await page.getByRole('button', { name: w.load }).click();
     const groups = page.getByRole('radiogroup');
     await expect(groups).toHaveCount(3);
     for (let i = 0; i < 3; i++) {
@@ -160,7 +160,7 @@ test('refusals: money cannot be allocated before the deposit is verified, and a 
   await expect(page.getByRole('button', { name: 'Allocate', exact: true })).toHaveCount(0);
 
   await go(page, baseURL!, 'QC', `/quality/${ids.work}`);
-  await page.getByLabel(w.template).fill(ids.qcTemplate);
+  await page.getByRole('combobox', { name: w.template }).fill(ids.qcTemplate);
   await page.getByRole('button', { name: w.load }).click();
   const groups = page.getByRole('radiogroup');
   await expect(groups).toHaveCount(3);

@@ -53,7 +53,7 @@ for (const look of [
       close: 'Close',
       verifyRow: 'Review',
       verify: 'Verify payment',
-      template: /QC form template id/,
+      template: /^Quality form/,
       load: 'Load the checklist',
       send: 'Send the check',
       decide: 'Decide',
@@ -72,7 +72,7 @@ for (const look of [
       close: 'إغلاق',
       verifyRow: 'مراجعة',
       verify: 'التحقق من الدفعة',
-      template: /معرّف قالب نموذج الجودة/,
+      template: /^نموذج الجودة/,
       load: 'تحميل قائمة الفحص',
       send: 'إرسال الفحص',
       decide: 'قرار',
@@ -112,7 +112,7 @@ for (const look of [
     await press(page, confirm(page, w.verify));
 
     await go(page, baseURL!, 'QC', `/quality/${ids.work}`);
-    await type(page, page.getByLabel(w.template), ids.qcTemplate);
+    await type(page, page.getByRole('combobox', { name: w.template }), ids.qcTemplate);
     await press(page, page.getByRole('button', { name: w.load }));
     const groups = page.getByRole('radiogroup');
     await expect(groups).toHaveCount(3);

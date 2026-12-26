@@ -1,5 +1,7 @@
 /** Every route of the portal, once, with a role that may open it. A new page adds one line here. */
 export const pages: { path: string; as: string[] }[] = [
+  { path: '/', as: ['CS'] },
+  { path: '/team/access', as: ['SA'] },
   { path: '/identity', as: ['SA'] },
   { path: '/work', as: ['SA'] },
   { path: '/work/00000000-0000-4000-8000-000000005001', as: ['SA'] },

@@ -12,12 +12,10 @@ import { pages } from './pages';
 const TARGET_KB = 220;
 const ceilingKb = (path: string) =>
   /^\/(map|settings\/districts)/.test(path)
-    ? 560
-    : /^\/reports/.test(path)
-      ? 380
-      : /^\/(work|approvals|settings\/(forms|lists))/.test(path)
-        ? 310
-        : 265;
+    ? 525
+    : /^\/(approvals\/exceptions|settings\/(forms|lists))/.test(path)
+      ? 305
+      : 265;
 
 /** The mock service worker and its handlers are not part of the product: leave them out of the weight. */
 const isMock = (text: string) =>

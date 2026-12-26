@@ -16,8 +16,6 @@ const ids = {
 };
 
 const en = {
-  template: /QC form template id/,
-  load: 'Load the checklist',
   send: 'Send the check',
   decide: 'Decide',
   pass: 'Pass',
@@ -26,7 +24,9 @@ const en = {
   show: 'Show what was created',
   corrective: 'Corrective work order',
   seal: 'Seal the packet',
-  exception: /Exception record id/,
+  exception: /^Exception record/,
+  template: 'Quality form',
+  load: 'Load the checklist',
   approve: 'Approve',
   blocked: 'The car cannot be released yet',
   allowed: 'The car can be released',
@@ -40,8 +40,6 @@ const en = {
   releaseCheck: 'Release check',
 };
 const ar: typeof en = {
-  template: /معرّف قالب نموذج الجودة/,
-  load: 'تحميل قائمة الفحص',
   send: 'إرسال الفحص',
   decide: 'قرار',
   pass: 'نجاح',
@@ -50,7 +48,9 @@ const ar: typeof en = {
   show: 'عرض ما أُنشئ',
   corrective: 'أمر الإصلاح التصحيحي',
   seal: 'ختم الحزمة',
-  exception: /معرّف سجل الاستثناء/,
+  exception: /^سجل الاستثناء/,
+  template: 'نموذج الجودة',
+  load: 'تحميل قائمة الفحص',
   approve: 'اعتماد',
   blocked: 'لا يمكن تسليم السيارة بعد',
   allowed: 'يمكن تسليم السيارة',
@@ -102,7 +102,7 @@ for (const look of [
     // Pickup packet: sealed with a documented exception, then verified.
     await go(page, baseURL!, 'Ops', `/handovers/${ids.pickup}`);
     await page.getByRole('button', { name: w.seal, exact: true }).first().click();
-    await page.getByLabel(w.exception).fill(ids.exception);
+    await page.getByRole('combobox', { name: w.exception }).fill(ids.exception);
     await confirm(page, w.seal).click();
     await go(page, baseURL!, 'Ops', `/handovers/${ids.pickup}`);
     await page.getByRole('button', { name: w.approve, exact: true }).first().click();
@@ -110,7 +110,7 @@ for (const look of [
 
     // A failed check leads to a corrective order; the corrective order is checked and passed.
     await go(page, baseURL!, 'QC', `/quality/${ids.work}`);
-    await page.getByLabel(w.template).fill(ids.qcTemplate);
+    await page.getByRole('combobox', { name: w.template }).fill(ids.qcTemplate);
     await page.getByRole('button', { name: w.load }).click();
     const groups = page.getByRole('radiogroup');
     await expect(groups).toHaveCount(3);
@@ -132,7 +132,7 @@ for (const look of [
     await expect(page.getByText(w.corrective, { exact: false })).toBeVisible();
 
     await go(page, baseURL!, 'QC', `/quality/${ids.work2}`);
-    await page.getByLabel(w.template).fill(ids.qcTemplate);
+    await page.getByRole('combobox', { name: w.template }).fill(ids.qcTemplate);
     await page.getByRole('button', { name: w.load }).click();
     await expect(page.getByRole('radiogroup')).toHaveCount(3);
     for (let i = 0; i < 3; i++) {
