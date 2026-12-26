@@ -28,6 +28,8 @@ Open http://localhost:3004/identity. It runs on mock data until `API_ORIGIN` is 
 
 The foundation is done: design tokens, brand components, API client, contract index, tests. The screens are planned in 83 small tasks. `pnpm task list` shows progress.
 
+Decided for now: the name and tagline are the same in Arabic and English, the backend is connected after the screens are finished (task 13.4), and the marketing website is not built here.
+
 ## Build it with an agent
 
 Open this folder in your coding agent. It reads `AGENTS.md` by itself. You do not paste documents, colours or endpoints: `pnpm task` gives it everything one task needs in about a page. Copy these messages as they are.
@@ -62,10 +64,10 @@ Task 4.2 is not right: <what you see, on which page, in which language and theme
 Phase 2 is done. Check it against its cards without changing code: run `pnpm task 2.1` to the last one, open every new page in Arabic dark and English light, and list what is missing or differs from docs/brand/identity.md, most important first.
 ```
 
-**6. The backend sends its real openapi.json** (put it at `contracts/openapi.json` first)
+**6. The screens are finished and the backend is ready** (put its official file at `contracts/openapi.json` first)
 
 ```text
-The official contract replaced contracts/openapi.json. Run `pnpm api:types`, `pnpm task check` and `pnpm verify`. Fix the types and mocks that changed. List every operation that is missing or different, and do not work around any of them.
+The official contract is now in contracts/openapi.json. Staging runs at <address>. Do task 13.4. List every operation that is missing or different, and do not work around any of them.
 ```
 
 **7. A question in the gaps list is answered**

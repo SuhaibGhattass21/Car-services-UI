@@ -20,7 +20,7 @@ Who: signed out
 Goal: The one place where the brand may be large, and still a two-field form.
 Ops: `POST /auth/staff`, `POST /auth/mfa/enroll`
 Build: login and password, then the second factor as a second step when asked. Wrong login and wrong password read the same. Caps lock hint. Password managers work.
-Look: the welcome panel. From 1024px the reading side is navy with one slanted teal band and the logo's mark so large that it runs off the edge; it is uncovered once in 700ms, from tail to nose, then rests. Logo, a headline in `text-4xl` and the tagline sit on it, the form is on `canvas` beside it. Below 1024px the panel is a short navy band. Pure CSS and one inline SVG under 12KB, still under reduced motion. The panel has a slot for a photo that stays empty until an approved one exists.
+Look: the welcome panel. From 1024px the reading side is navy with one slanted teal band and the logo's mark so large that it runs off the edge; it is uncovered once in 700ms, from tail to nose, then rests. Logo, a headline in `text-4xl` and `common.tagline` sit on it, the form is on `canvas` beside it. Below 1024px the panel is a short navy band. Pure CSS and one inline SVG under 12KB, still under reduced motion. The panel has a slot for a photo that stays empty until an approved one exists.
 Rules: G-02, G-16
 Test: both steps by keyboard only. Errors are announced. The panel does not move the form or delay it (form interactive before the panel paints).
 Proves: BA-11

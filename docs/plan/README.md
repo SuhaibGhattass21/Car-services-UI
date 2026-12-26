@@ -32,4 +32,4 @@ Order is fixed in `STATUS.md`. With several agents, phases 9, 10, 11 and 12 can 
 
 These portal-role operations are deliberately unused: `GET /devices`, `POST /devices/register`, `POST /devices/{id}/unregister` and `POST /sync/field` serve the mobile apps. `POST /handovers/{id}/sign` waits for G-12.
 
-The public marketing website shown in the AutoServe design document is a separate product and is not in this plan.
+Decided on 24 Dec 2026: the marketing website shown in the AutoServe design document is not built now. Do not start it here.

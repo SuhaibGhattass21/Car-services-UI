@@ -2,6 +2,8 @@
 
 `pnpm task` prints the entries a task needs. Do what the last column says. Do not invent an endpoint, a value or a workaround. When the backend answers one, change the affected code and delete the entry.
 
+**Decided on 24 Dec 2026: the backend comes last.** Every task up to 13.3 is built and tested on the mocks. The part after the arrow is the answer until task 13.4, so an open gap is never a reason to stop or to wait.
+
 ## Gaps: questions for the backend team
 
 - **G-01** The official `contracts/openapi.json` was not in the document pack. The one here was generated from the PDF dictionary. → Task 13.4 swaps it in.
@@ -19,7 +21,7 @@
 - **G-13** There is no staff notification inbox. → My work is the inbox. It polls.
 - **G-14** The operators allowed in `question.condition` are not listed. → Support `eq`, `ne`, `in`. Treat anything else as "show the question".
 - **G-15** `GET /custodies/{id}/release-check` returns `blockers` as codes without a list. → Translate known codes, show the raw code through `Ref` for the rest, and log it once.
-- **G-16** The brand is not final: the design document calls AutoServe a working name and leaves name, logo and tagline to be approved. There is no Arabic name or tagline, and no original logo file. → Use "AutoServe" in both languages and "Driven by Trust." on sign-in, in Arabic the proposal "الثقة تقودنا". Keep them in `common.json` and `shared/brand/logo.tsx` only.
+- **G-16** Decided by the owner on 24 Dec 2026, for now: the name "AutoServe" and the tagline "Driven by Trust." are the same in both languages, in Latin letters. → Use `common.appName` and `common.tagline`, the tagline inside `<bdi lang="en">`. Never translate or transliterate them. The logo is a redraw until the original vector arrives.
 
 ## Open decisions: values the business has not set
 

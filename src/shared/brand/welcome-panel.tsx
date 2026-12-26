@@ -14,7 +14,7 @@ export function WelcomePanel() {
       </svg>
       <div className="relative z-10 grid gap-6">
         <Logo onNav className="w-44 lg:w-56" />
-        <p className="hidden max-w-md text-4xl font-bold lg:block">{t('tagline')}</p>
+        <p className="hidden max-w-md text-4xl font-bold lg:block"><bdi lang="en">{t('tagline')}</bdi></p>
       </div>
       <div data-slot="photo" className="relative z-10 hidden" />
     </aside>

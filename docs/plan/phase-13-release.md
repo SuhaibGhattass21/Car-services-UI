@@ -30,7 +30,7 @@ Proves: BA-11, BA-20
 Route: all
 Who: everyone
 Goal: The portal speaks to the real API.
-Build: put the official file in `contracts/openapi.json`, run `pnpm api:types`, fix what no longer compiles, update the contract index lines that changed, close the gaps that were answered. Then run both journeys against staging with test accounts.
+Build: starts only when the backend team has delivered its official file and a staging address. If they are missing, stop here and ask for them. Put the file in `contracts/openapi.json`, run `pnpm api:types`, fix what no longer compiles, update the contract index lines that changed, close the gaps that were answered. Then run both journeys against staging with test accounts.
 Rules: G-01, G-02, G-03
 Test: types, unit and mock journeys stay green. The staging run is recorded with date, build and result. An offline conflict from the field app is shown correctly and changes nothing by itself.
 Proves: BA-14

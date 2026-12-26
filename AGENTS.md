@@ -14,6 +14,8 @@ Next.js portal for the staff of an Alexandria roadside and repair service. Arabi
 
 If a task cannot be finished as written, stop and say what is missing. Do not guess an endpoint, a value or a business rule.
 
+The backend comes last, in task 13.4. Until then everything runs on mocks. An open gap (`G-..`) is no reason to stop: do what its entry says after the arrow.
+
 ## Where things are
 
 | Need                                                  | Open                                                         |

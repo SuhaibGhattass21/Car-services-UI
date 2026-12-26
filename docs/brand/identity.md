@@ -86,7 +86,7 @@ Small, few, and each one means something. The track is the large one: at most on
 
 `<Logo />` from 120px wide, `kind="mark"` below, `onNav` on navy. Files for other uses are in `public/brand/`. Keep free space of half the mark's height around it. Never recolour, tilt, outline or mirror it.
 
-**AutoServe is a working name** (document, page 1; G-16). To change it: the two paths in `shared/brand/logo.tsx`, `common.appName` in both languages, `public/brand/`, `src/app/icon.svg`.
+The name "AutoServe" and the tagline "Driven by Trust." are the same in Arabic and English, in Latin letters (G-16). If they ever change: the two paths in `shared/brand/logo.tsx`, `common.appName` and `common.tagline` in both languages, `public/brand/`, `src/app/icon.svg`.
 
 ## Words
 
