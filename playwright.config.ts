@@ -5,6 +5,8 @@ const port = 3100;
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  // One production server and one browser per worker: a few workers finish sooner than many on a machine that swaps.
+  workers: process.env.CI ? undefined : 2,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: 'line',

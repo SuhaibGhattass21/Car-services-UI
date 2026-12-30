@@ -96,6 +96,8 @@ A picture is there because it is quicker to recognise than a word. Three kinds, 
 - 120ms for hover and press, 220ms for things that open, 700ms for the track and marks on the map. All `ease-brand`.
 - Something moves because it changed, was touched, or is live. Nothing moves to be noticed.
 - Entrances are three classes: `rise` for cards that arrive one after another (`--i` sets the turn), `fade` for a panel that replaces another, `pop` for a dialog or a menu. `lift` answers a hover on a card that opens. A figure counts up once, when the first screen opens.
+- Between pages the old one fades out in 140ms and the new one rises 8px in 280ms (`page-out`, `page-in`, a React `ViewTransition` in the shell). The menu and the top bar never move. A page that is slow shows its loading state only after 150ms (`late`).
+- What opened closes the same way, faster: `pop`, `fade` and `slide-in` all have a leaving animation (140 to 220ms).
 - Start to end follows the reading direction.
 - With reduced motion everything still says the same, without moving.
 

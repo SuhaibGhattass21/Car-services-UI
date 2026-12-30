@@ -693,3 +693,57 @@ tr.openable:focus-within > :first-child::before {
     }
   }
 }
+
+/* 15. Leaving. What opened closes the same way it came, a little faster. Radix waits for the animation to end. */
+@media (prefers-reduced-motion: no-preference) {
+  .pop[data-state='closed'] {
+    animation: pop-out 140ms var(--ease-brand) forwards;
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  .fade[data-state='closed'] {
+    animation: fade-out 140ms ease-in forwards;
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  .slide-in[data-state='closed'],
+  .slide-from-start[data-state='closed'] {
+    animation: slide-out 220ms var(--ease-brand) forwards;
+  }
+  @keyframes slide-out {
+    to {
+      transform: translateX(var(--from, 100%));
+    }
+  }
+
+  /* 16. Between pages: the old page fades out fast, the new one rises into place. The frame around it never moves. */
+  ::view-transition-old(.page-out) {
+    animation: page-out 140ms ease-in both;
+  }
+  ::view-transition-new(.page-in) {
+    animation: page-in 280ms var(--ease-brand) both;
+  }
+  @keyframes page-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* The loading state of a page appears only if the page is slow: a fast one never flashes it. */
+  .late {
+    animation: fade 200ms ease-out 150ms backwards;
+  }
+}

@@ -68,7 +68,8 @@ export function QueryView<T>({
   if (isEmpty(query.data) && !query.isError)
     return typeof empty === 'string' ? <Empty>{empty}</Empty> : empty;
   return (
-    <div className="grid gap-4">
+    // Arrives once, when the skeleton is replaced. A refetch keeps the same element, so a poll never replays it.
+    <div className="fade grid gap-4">
       {query.isError && (
         <div
           role="status"

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo, ViewTransition } from 'react';
 import { PageGranted, useSession } from '@/shared/session';
 import { Denied } from '@/shared/ui/page-state';
 import { type PageInfo, PageInfoContext } from '@/shared/ui/page-title';
@@ -52,26 +52,28 @@ export function Shell({ collapsed, children }: { collapsed: boolean; children: R
       <Sidebar collapsed={collapsed} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
-        <main
-          id="content"
-          key={path}
-          className="rise mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 print:max-w-none print:p-0"
-        >
-          <PageInfoContext value={info}>
-            <PageGranted value={path === item?.href && session.permissions.includes(`page:${item.id}`)}>
-              {state === 'open' ? (
-                <>
-                  {isRecord(path) && <TaskBar path={path} />}
-                  {children}
-                </>
-              ) : state === 'locked' && item ? (
-                <LockedPage page={item.id} name={t(`items.${item.id}`)} />
-              ) : (
-                <Denied page />
-              )}
-            </PageGranted>
-          </PageInfoContext>
-        </main>
+        {/* One page leaves and the next arrives; the menu and the top bar stay still (docs/brand/identity.md, Motion). */}
+        <ViewTransition key={path} default="none" enter="page-in" exit="page-out">
+          <main
+            id="content"
+            className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 print:max-w-none print:p-0"
+          >
+            <PageInfoContext value={info}>
+              <PageGranted value={path === item?.href && session.permissions.includes(`page:${item.id}`)}>
+                {state === 'open' ? (
+                  <>
+                    {isRecord(path) && <TaskBar path={path} />}
+                    {children}
+                  </>
+                ) : state === 'locked' && item ? (
+                  <LockedPage page={item.id} name={t(`items.${item.id}`)} />
+                ) : (
+                  <Denied page />
+                )}
+              </PageGranted>
+            </PageInfoContext>
+          </main>
+        </ViewTransition>
       </div>
     </div>
   );
