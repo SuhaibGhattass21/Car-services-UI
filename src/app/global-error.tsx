@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import '@/styles/globals.css';
 import { defaultLocale, dirOf, isLocale, localeCookie } from '@/shared/i18n/config';
-import { messages } from '@/messages';
+import arPage from '@/messages/ar/page.json';
+import enPage from '@/messages/en/page.json';
 import { reportError } from '@/shared/api/report';
 
 const saved = () => {
@@ -15,7 +16,7 @@ const saved = () => {
 export default function GlobalError({ error, reset }: { error: unknown; reset: () => void }) {
   useEffect(() => reportError(error), [error]);
   const locale = saved();
-  const t = messages[locale].page;
+  const t = locale === 'ar' ? arPage : enPage;
   const digest = (error as { digest?: string } | null)?.digest;
   return (
     <html lang={locale} dir={dirOf(locale)} data-theme="light">

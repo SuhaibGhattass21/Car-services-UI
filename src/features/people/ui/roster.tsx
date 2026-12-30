@@ -170,7 +170,7 @@ export function RosterPage() {
                                 disabled={s.state === 'completed'}
                                 aria-label={`${p.full_name} · ${crossesMidnight(s, dayOf) ? t('night') : t('shift')} · ${t('hours', { n: lengthHours(s) })}`}
                                 onClick={() => setEnding(s)}
-                                className="border-secondary absolute inset-y-1 overflow-hidden rounded-sm border bg-accent-soft px-1 text-xs font-semibold text-ink"
+                                className="border-secondary absolute inset-y-1 min-w-6 overflow-hidden rounded-sm border bg-accent-soft px-1 text-xs font-semibold text-ink"
                                 style={{ insetInlineStart: `${seg.start}%`, inlineSize: `${seg.span}%` }}
                               >
                                 <span dir="ltr">{lengthHours(s)}</span>

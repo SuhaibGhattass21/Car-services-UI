@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState } from 'react';
 import { LiveDot } from '@/shared/brand/live-dot';
@@ -36,8 +37,10 @@ import {
   useOpenCustody,
   usePlanLeg,
 } from '../api';
-import { HandoverList } from './handover';
 import { legEvents, legOrder, mayChange, underWay } from '../rules';
+
+// Packets are read further down the page: their forms and the evidence picker load when this page does not need them first.
+const HandoverList = dynamic(() => import('./handover').then((m) => m.HandoverList));
 
 const states = ['pending', 'held', 'returned'] as const;
 
