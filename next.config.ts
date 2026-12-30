@@ -20,6 +20,12 @@ const config: NextConfig = {
   // A second build in its own folder lets the security test look at a real production bundle (task 13.3).
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
   typedRoutes: true,
+  experimental: {
+    // Every page is made on demand (the language and theme are cookies), so a page just visited is kept for 30 seconds:
+    // going back to it is instant. The data on it comes from the API and has its own refresh. The language switch
+    // calls `router.refresh()`, which clears this cache.
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   poweredByHeader: false,
   // Same-origin proxy: the staff cookie and CSRF token never cross origins.
   async rewrites() {
