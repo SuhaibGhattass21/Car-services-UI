@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { PolicyPicker } from '@/shared/pickers/pickers';
@@ -51,7 +52,8 @@ export function Propose({
 }) {
   const t = useTranslations('fees');
   const toast = useToast();
-  const propose = usePropose(request);
+  const requestVersion = useVersionOf(request, target.request);
+  const propose = usePropose(request, requestVersion);
   const [purpose, setPurpose] = useState<'initial' | 'transport'>(purposes[0]!);
   const [distance, setDistance] = useState('');
   const [rows, setRows] = useState<Row[]>([]);

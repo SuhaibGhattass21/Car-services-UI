@@ -123,11 +123,12 @@ export function currentShift<S extends { starts: string; ends: string; state: st
 
 /** The one button for today: check in when no attendance is open for the shift, check out when one is. */
 export function checkAction(
-  shift: { id: string; state: string } | undefined,
-  open: { id: string; shift: string; check_out?: string | null } | undefined,
+  shift: { id: string; version?: number; state: string } | undefined,
+  open: { id: string; version?: number; shift: string; check_out?: string | null } | undefined,
 ) {
-  if (open && !open.check_out) return { kind: 'check-out' as const, id: open.id };
-  if (shift && shift.state === 'planned') return { kind: 'check-in' as const, id: shift.id };
+  if (open && !open.check_out) return { kind: 'check-out' as const, id: open.id, version: open.version };
+  if (shift && shift.state === 'planned')
+    return { kind: 'check-in' as const, id: shift.id, version: shift.version };
   return null;
 }
 

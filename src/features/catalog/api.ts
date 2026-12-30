@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
+import type { Condition } from '@/domain/questions';
 import type { RecordOf } from '@/shared/api/types';
 import { ifMatch, useCommand } from '@/shared/api/use-command';
 
@@ -44,24 +45,24 @@ export const useRelabel = (option: Pick<Lookup, 'id' | 'version'>) =>
     { refresh: [lookupKeys.all, ['reference']] },
   );
 
-export const useMerge = (option: Pick<Lookup, 'id' | 'family'>) =>
+export const useMerge = (option: Pick<Lookup, 'id' | 'family' | 'version'>) =>
   useCommand(
     (body: { survivor: string; reason: string }, headers) =>
       unwrap(
         api.POST('/references/{id}/merge', {
-          params: { path: { id: option.id }, header: headers },
+          params: { path: { id: option.id }, header: { ...headers, ...ifMatch(option.version) } },
           body: { family: option.family, ...body },
         }),
       ),
     { refresh: [lookupKeys.all, ['reference']] },
   );
 
-export const useArchive = (option: Pick<Lookup, 'id'>) =>
+export const useArchive = (option: Pick<Lookup, 'id' | 'version'>) =>
   useCommand(
     (body: { reason: string }, headers) =>
       unwrap(
         api.POST('/records/{id}/archive', {
-          params: { path: { id: option.id }, header: headers },
+          params: { path: { id: option.id }, header: { ...headers, ...ifMatch(option.version) } },
           body: { target_type: 'lookup', ...body },
         }),
       ),
@@ -113,7 +114,7 @@ export interface QuestionInput {
   critical: boolean;
   /** `options:a`: a list of codes. */
   options?: string[];
-  condition?: Record<string, unknown>;
+  condition?: Condition;
 }
 
 export const useAddQuestion = () =>
@@ -149,7 +150,7 @@ export const useRetire = (template: Pick<Template, 'id' | 'version'>) =>
 
 /**
  * A published revision is never edited. A new revision is a new draft with the next number, the same rules and
- * copies of the questions; conditions are re-pointed at the copies. The old revision stays exactly as it was (R-21).
+ * copies of the questions; conditions point at question codes, which the copies keep. The old revision stays exactly as it was (R-21).
  */
 export const useNewRevision = (from: Template, questions: Question[]) =>
   useCommand(
@@ -166,11 +167,10 @@ export const useNewRevision = (from: Template, questions: Question[]) =>
           },
         }),
       );
-      const ids = new Map<string, string>();
       const ordered = [...questions].sort((a, b) => a.position - b.position);
       for (const [i, q] of ordered.entries()) {
-        const condition = q.condition as { question?: string } | undefined;
-        const r = await unwrap(
+        const condition = q.condition as Condition | undefined;
+        await unwrap(
           api.POST('/questions', {
             params: { header: step(i + 1) },
             body: {
@@ -182,14 +182,11 @@ export const useNewRevision = (from: Template, questions: Question[]) =>
               kind: q.kind,
               required: q.required,
               critical: q.critical,
-              options: Array.isArray(q.options) ? (q.options as string[]) : undefined,
-              condition: (condition?.question
-                ? { ...condition, question: ids.get(condition.question) ?? condition.question }
-                : q.condition) as Record<string, unknown> | undefined,
+              options: q.options,
+              condition,
             },
           }),
         );
-        ids.set(q.id, r.id);
       }
       return made;
     },
@@ -218,7 +215,7 @@ export const useCreatePolicy = () =>
         family: string;
         scope: string;
         revision: number;
-        values: Record<string, unknown>;
+        values: Policy['values'];
         effective_at?: string;
       },
       headers,

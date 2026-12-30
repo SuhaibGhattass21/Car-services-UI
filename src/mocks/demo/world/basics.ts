@@ -126,7 +126,7 @@ const template = (of: string, kind: Template['kind'], code: string, revision: nu
   ...old, id: of, kind, code, revision, rules: {}, state: 'published', ...over,
 }); // prettier-ignore
 const steps = (...s: [string, string, ...string[]][]) => ({
-  steps: s.map(([code, department, ...predecessors]) => ({ code, department, ...(predecessors.length ? { predecessors } : {}) })),
+  steps: s.map(([code, department, ...predecessors]) => ({ code, department, predecessors, approvals: [] as string[], parallel: false })),
 }); // prettier-ignore
 export const templateRows: Template[] = [
   template(templateId.intake, 'intake', 'emergency-call', 4),
@@ -169,8 +169,8 @@ export const questionRows: Question[] = [
 
 export const policyRows: RecordOf<'policy'>[] = [
   { ...old, id: policyId.pricing, family: 'pricing', scope: 'repair', revision: 3, values: { fixed_minor: 10_000, minimum_minor: 15_000, rate: 0.12, rounding_method: 'nearest_5', eligible_components: ['labor', 'part'] }, effective_at: daysAgo(90), approved_by: who(1).id, state: 'approved' },
-  { ...old, id: policyId.towing, family: 'pricing', scope: 'tow', revision: 2, values: { fixed_minor: 60_000, minimum_minor: 85_000, rate: 0.1, rounding_method: 'nearest_10' }, effective_at: daysAgo(60), approved_by: who(1).id, state: 'approved' },
-  { ...old, id: policyId.deposit, family: 'deposit', scope: 'all', revision: 1, values: { percent: 30, minimum_minor: 20_000 }, effective_at: daysAgo(120), approved_by: who(1).id, state: 'approved' },
+  { ...old, id: policyId.towing, family: 'pricing', scope: 'tow', revision: 2, values: { fixed_minor: 60_000, minimum_minor: 85_000, rate: 0.1, rounding_method: 'nearest_10', eligible_components: ['labor', 'part'] }, effective_at: daysAgo(60), approved_by: who(1).id, state: 'approved' },
+  { ...old, id: policyId.deposit, family: 'deposit', scope: 'all', revision: 1, values: { schema_version: 1, settings: { percent: 30, minimum_minor: 20_000 } }, effective_at: daysAgo(120), approved_by: who(1).id, state: 'approved' },
   { ...base(2_000), id: policyId.pricingNext, family: 'pricing', scope: 'repair', revision: 4, values: { fixed_minor: 12_000, minimum_minor: 15_000, rate: 0.12, rounding_method: 'nearest_10', eligible_components: ['labor', 'part'] }, state: 'draft' },
 ]; // prettier-ignore
 
@@ -190,16 +190,16 @@ export const districtRows: RecordOf<'district'>[] = districts.map(([code, en, ar
 
 type Provider = RecordOf<'provider'>;
 const partner = (n: number, en: string, ar: string, kind: Provider['kind'], address: string, capabilities: string[], more: Partial<Provider> = {}): Provider => ({
-  ...old, id: id('provider', n), name: say(en, ar), kind, internal: false, phone: `+2034${String(200_000 + n * 7_131)}`, address, contacts: [], capabilities, availability: say('Sat to Thu, 9:00 to 18:00', 'السبت إلى الخميس، 9:00 إلى 18:00'), active: true, ...more,
+  ...old, id: id('provider', n), name: say(en, ar), kind, internal: false, phone: `+2034${String(200_000 + n * 7_131)}`, address, contacts: { people: [] }, capabilities, availability: say('Sat to Thu, 9:00 to 18:00', 'السبت إلى الخميس، 9:00 إلى 18:00'), active: true, ...more,
 }); // prettier-ignore
 export const place = {
   main: say('Main workshop, Smouha', 'الورشة الرئيسية، سموحة'),
   second: say('Second workshop, Agami', 'الورشة الثانية، العجمي'),
 };
 export const providerRows: Provider[] = [
-  partner(1, 'AutoServe Main Workshop', 'ورشة أوتو سيرف الرئيسية', 'workshop', say('14 Victor Emanuel St, Smouha', '14 شارع فيكتور عمانويل، سموحة'), [say('Brakes', 'فرامل'), say('Engine', 'محركات'), say('Suspension', 'تعليق'), say('Electrical', 'كهرباء')], { internal: true, rating: 4.8, lat: 31.2136, lon: 29.9489, contacts: [{ name: 'Dina Kamal' }] as never }),
+  partner(1, 'AutoServe Main Workshop', 'ورشة أوتو سيرف الرئيسية', 'workshop', say('14 Victor Emanuel St, Smouha', '14 شارع فيكتور عمانويل، سموحة'), [say('Brakes', 'فرامل'), say('Engine', 'محركات'), say('Suspension', 'تعليق'), say('Electrical', 'كهرباء')], { internal: true, rating: 4.8, lat: 31.2136, lon: 29.9489, contacts: { people: [{ name: 'Dina Kamal', phone: '+201000000001' }] } }),
   partner(2, 'AutoServe Agami Workshop', 'ورشة أوتو سيرف العجمي', 'workshop', say('Km 21, Matrouh Road, Agami', 'الكيلو 21، طريق مطروح، العجمي'), [say('Brakes', 'فرامل'), say('Tyres', 'إطارات'), say('Oil service', 'تغيير زيت')], { internal: true, rating: 4.6, lat: 31.0966, lon: 29.7682 }),
-  partner(3, 'Delta Transmission Centre', 'مركز الدلتا لنواقل الحركة', 'workshop', say('Moharam Bek Industrial Area', 'منطقة محرم بك الصناعية'), [say('Gearbox', 'ناقل الحركة'), say('Clutch', 'دبرياج')], { rating: 4.4, lat: 31.1851, lon: 29.9204, pricing: 'x', terms: 'x' }),
+  partner(3, 'Delta Transmission Centre', 'مركز الدلتا لنواقل الحركة', 'workshop', say('Moharam Bek Industrial Area', 'منطقة محرم بك الصناعية'), [say('Gearbox', 'ناقل الحركة'), say('Clutch', 'دبرياج')], { rating: 4.4, lat: 31.1851, lon: 29.9204 }),
   partner(4, 'Pharos Paint and Body', 'فاروس للسمكرة والدهان', 'workshop', say('Abu Qir Road, Mandara', 'طريق أبو قير، المندرة'), [say('Body work', 'سمكرة'), say('Paint', 'دهان')], { rating: 4.1, lat: 31.2784, lon: 30.0121 }),
   partner(5, 'Mediterranean Auto Parts', 'المتوسط لقطع الغيار', 'supplier', say('El Attarin, Alexandria', 'العطارين، الإسكندرية'), [say('Brake parts', 'قطع فرامل'), say('Filters', 'فلاتر'), say('Batteries', 'بطاريات')], { rating: 4.7, lat: 31.1953, lon: 29.9012 }),
   partner(6, 'Nile Genuine Parts', 'النيل لقطع الغيار الأصلية', 'supplier', say('Fouad St, Raml Station', 'شارع فؤاد، محطة الرمل'), [say('Genuine parts', 'قطع أصلية'), say('Suspension', 'تعليق')], { rating: 4.5, lat: 31.2001, lon: 29.9034 }),
@@ -207,7 +207,6 @@ export const providerRows: Provider[] = [
   partner(8, 'Sea Road Towing', 'طريق البحر للسحب', 'tow', say('Dekheila Port Road', 'طريق ميناء الدخيلة'), [say('Flatbed', 'ونش مسطح'), say('Heavy tow', 'سحب ثقيل')], { rating: 4.3, availability: say('Every day, 24 hours', 'كل يوم، 24 ساعة') }),
   partner(9, 'Alexandria Desert Rescue', 'إنقاذ الإسكندرية الصحراوي', 'tow', say('Desert Road, Km 26', 'الطريق الصحراوي، الكيلو 26'), [say('Flatbed', 'ونش مسطح')], { rating: 3.6, active: false }),
 ]; // prettier-ignore
-providerRows[2] = { ...providerRows[2]!, pricing: undefined, terms: undefined };
 export const commercial: Record<string, { pricing: string; terms: string }> = Object.fromEntries(
   providerRows.map((p, i) => [
     p.id,

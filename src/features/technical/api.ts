@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type WorkOrder = RecordOf<'work_order'>;
 export const workKeys = { all: ['work-orders'] as const };
@@ -53,10 +53,15 @@ type Versioned = Pick<WorkOrder, 'id' | 'version'>;
 const guard = (w: Versioned, h: { 'Idempotency-Key': string }) => ({ ...h, ...ifMatch(w.version) });
 const refresh = { refresh: [workKeys.all, ['jobs']] };
 
-export const useCreateWorkOrder = (job: string) =>
+export const useCreateWorkOrder = (job: string, version: number | undefined) =>
   useCommand(
     (body: { item: string; scope: string; workshop?: string; due?: string }, headers) =>
-      unwrap(api.POST('/jobs/{id}/work-orders', { params: { path: { id: job }, header: headers }, body })),
+      unwrap(
+        api.POST('/jobs/{id}/work-orders', {
+          params: { path: { id: job }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
+      ),
     refresh,
   );
 
@@ -96,6 +101,14 @@ export const diagnosesQuery = (work: string) =>
     queryFn: ({ signal }) =>
       unwrap(api.GET('/diagnoses', { params: { query: { work, limit: 50 } }, signal })),
     refetchInterval: poll.record,
+    retry: false,
+  });
+
+/** The labour price of one diagnosis. It is a separate read, so only the roles allowed to see it ever ask (R-11). */
+export const diagnosisCostQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...diagKeys.all, id, 'cost'] as const,
+    queryFn: ({ signal }) => unwrap(api.GET('/diagnoses/{id}/cost', { params: { path: { id } }, signal })),
     retry: false,
   });
 
@@ -169,11 +182,14 @@ export const feedbackQuery = (work: string) =>
     retry: false,
   });
 
-export const useWriteFeedback = (work: string) =>
+export const useWriteFeedback = (work: string, version: number | undefined) =>
   useCommand(
     (body: { workshop: string; findings: string; recommendations?: string; evidence?: string[] }, headers) =>
       unwrap(
-        api.POST('/work-orders/{id}/feedback', { params: { path: { id: work }, header: headers }, body }),
+        api.POST('/work-orders/{id}/feedback', {
+          params: { path: { id: work }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
       ),
     { refresh: [] },
   );

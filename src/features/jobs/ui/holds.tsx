@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/shared/session';
@@ -18,7 +19,7 @@ import { canClear, holdRoles, openHolds } from '../rules';
 function Clear({ hold, onClose }: { hold: JobHold; onClose: () => void }) {
   const t = useTranslations('jobs');
   const toast = useToast();
-  const clear = useClearHold(hold.id);
+  const clear = useClearHold(hold);
   const [evidence, setEvidence] = useState('');
   return (
     <Decision
@@ -46,7 +47,8 @@ function Clear({ hold, onClose }: { hold: JobHold; onClose: () => void }) {
 function Place({ job, onClose }: { job: string; onClose: () => void }) {
   const t = useTranslations('jobs');
   const toast = useToast();
-  const place = usePlaceHold(job);
+  const jobVersion = useVersionOf(job, target.job);
+  const place = usePlaceHold(job, jobVersion);
   const [reason, setReason] = useState('');
   const [next, setNext] = useState('');
   return (

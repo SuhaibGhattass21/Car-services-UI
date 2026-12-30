@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { Ellipsis } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { DropdownMenu } from 'radix-ui';
@@ -165,6 +166,7 @@ function Book() {
   const toast = useToast();
   const book = useBookVisit();
   const [request, setRequest] = useState('');
+  const requestVersion = useVersionOf(request.trim(), target.request);
   const [method, setMethod] = useState('pickup');
   const [when, setWhen] = useState<string | null>(null);
   const [location, setLocation] = useState('');
@@ -203,6 +205,7 @@ function Book() {
                 book.mutate(
                   {
                     request: request.trim(),
+                    version: requestVersion,
                     method: method as 'pickup',
                     requested: when!,
                     location: location.trim(),

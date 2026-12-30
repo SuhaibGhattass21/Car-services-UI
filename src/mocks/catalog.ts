@@ -62,10 +62,10 @@ const seedQuestions = () => [
   q(2, draftTemplate, 2, {
     kind: 'choice',
     options: ['hood', 'exhaust'],
-    condition: { question: uuid(8101), op: 'eq', value: true },
+    condition: { question_code: 'q1', operator: 'eq', values: ['true'] },
   }),
   q(3, publishedTemplate, 1),
-  q(4, publishedTemplate, 2, { condition: { question: uuid(8103), op: 'eq', value: true } }),
+  q(4, publishedTemplate, 2, { condition: { question_code: 'q3', operator: 'eq', values: ['true'] } }),
 ];
 let templates = seedTemplates();
 let questions = seedQuestions();

@@ -50,7 +50,7 @@ function Upload({ onPreview }: { onPreview: (b: Boundary | null) => void }) {
             {
               code: code.trim(),
               name: name.trim(),
-              boundary: boundary as unknown as Record<string, unknown>,
+              boundary: boundary as { type: 'Polygon'; coordinates: number[][][] },
               active: true,
             },
             {

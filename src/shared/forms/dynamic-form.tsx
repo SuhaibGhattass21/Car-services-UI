@@ -102,7 +102,7 @@ export function DynamicForm({
       {shown.map((q) => {
         const status = draft[q.id]?.status;
         const off = status === 'unknown' || status === 'na';
-        const options = optionsOf(q, locale);
+        const options = optionsOf(q);
         return (
           <fieldset
             key={q.id}

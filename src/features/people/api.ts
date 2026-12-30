@@ -3,6 +3,7 @@ import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
 import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { target } from '@/shared/api/version';
 
 export type Staff = RecordOf<'staff'>;
 export const peopleKeys = { all: ['people'] as const };
@@ -177,7 +178,7 @@ export const useWriteEvaluation = () =>
   );
 
 export interface Clock {
-  items: { id: string; starts: string; ends: string; state: string }[];
+  items: { id: string; version?: number; starts: string; ends: string; state: string }[];
   /** The server's clock at the moment the answer arrived, from the response's own Date header. */
   serverMs: number;
   /** The device's clock at that same moment, so the two can be compared. */
@@ -220,16 +221,41 @@ export const myLeaveQuery = () =>
   });
 
 const mine = { refresh: [peopleKeys.all] };
+/** `/me/roster` and `/me/attendance` carry no version yet (backend-questions Q85), so it is read just before the press. */
+type Own = { id: string; version?: number };
+const versionOf = async (own: Own, targetType: string) =>
+  own.version ??
+  (
+    await unwrap(
+      api.GET('/records/{id}/version', {
+        params: { path: { id: own.id }, query: { target_type: targetType } },
+      }),
+    )
+  ).version;
 export const useCheckIn = () =>
   useCommand(
-    (shift: string, headers) =>
-      unwrap(api.POST('/shifts/{id}/check-in', { params: { path: { id: shift }, header: headers } })),
+    async (shift: Own, headers) =>
+      unwrap(
+        api.POST('/shifts/{id}/check-in', {
+          params: {
+            path: { id: shift.id },
+            header: { ...headers, ...ifMatch(await versionOf(shift, target.shift)) },
+          },
+        }),
+      ),
     mine,
   );
 export const useCheckOut = () =>
   useCommand(
-    (id: string, headers) =>
-      unwrap(api.POST('/attendance/{id}/check-out', { params: { path: { id }, header: headers } })),
+    async (record: Own, headers) =>
+      unwrap(
+        api.POST('/attendance/{id}/check-out', {
+          params: {
+            path: { id: record.id },
+            header: { ...headers, ...ifMatch(await versionOf(record, target.attendance)) },
+          },
+        }),
+      ),
     mine,
   );
 export const useCorrect = (a: { id: string; version: number }) =>

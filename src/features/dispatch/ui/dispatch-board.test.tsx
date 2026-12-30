@@ -70,17 +70,23 @@ test('sending needs the ETA, a starting point and every readiness item', async (
   expect(send).toBeDisabled();
   await userEvent.type(within(dialog).getByLabelText(/^ETA/), '2026-12-21T12:00');
   await userEvent.type(within(dialog).getByLabelText(/Starting point/), 'Smouha');
-  for (const name of [/crew is confirmed/, /vehicle is ready/])
+  for (const name of [/crew is qualified/, /equipment is loaded/, /supplies are loaded/])
     await userEvent.click(within(dialog).getByRole('checkbox', { name }));
   expect(send).toBeDisabled();
-  await userEvent.click(within(dialog).getByRole('checkbox', { name: /equipment is loaded/ }));
+  await userEvent.click(within(dialog).getByRole('checkbox', { name: /vehicle is ready/ }));
   expect(send).toBeEnabled();
   await userEvent.click(send);
   await waitFor(() => expect(sent.some((s) => s.path.endsWith('/dispatch'))).toBe(true));
   expect(sent.find((s) => s.path.endsWith('/dispatch'))!.body).toMatchObject({
     origin: 'Smouha',
     eta: '2026-12-21T10:00:00.000Z',
-    readiness: { crew: true, vehicle: true, equipment: true },
+    readiness: {
+      qualifications: true,
+      equipment: true,
+      supplies: true,
+      vehicle_ready: true,
+      checklist: [],
+    },
   });
 });
 
@@ -97,7 +103,7 @@ test('a team taken in the meantime gives a clear conflict', async () => {
   const dialog = await screen.findByRole('dialog');
   await userEvent.type(within(dialog).getByLabelText(/^ETA/), '2026-12-21T12:00');
   await userEvent.type(within(dialog).getByLabelText(/Starting point/), 'Smouha');
-  for (const name of [/crew is confirmed/, /vehicle is ready/, /equipment is loaded/])
+  for (const name of [/crew is qualified/, /equipment is loaded/, /supplies are loaded/, /vehicle is ready/])
     await userEvent.click(within(dialog).getByRole('checkbox', { name }));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Send' }));
   expect(await screen.findByText('Someone else acted on this first')).toBeVisible();

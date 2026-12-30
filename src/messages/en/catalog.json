@@ -89,6 +89,7 @@
     "qCondNone": "Always shown",
     "qOp": "is",
     "qOps": {
+      "answered": "has an answer",
       "eq": "equal to",
       "ne": "not equal to",
       "in": "one of"

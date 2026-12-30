@@ -7,6 +7,20 @@ const MOST = 50;
 type Answer = (entry: DirectoryEntry | null) => void;
 let waiting = new Map<string, Answer[]>();
 
+/** What the contract answers (`id`, `kind`, `name`), and the richer fields the sample company adds. */
+interface Heard extends Partial<Omit<DirectoryEntry, 'kind'>> {
+  id: string;
+  kind: string;
+  name?: string;
+}
+/** The contract's `staff` is a person here; any other kind reads as it is. */
+const read = (e: Heard): DirectoryEntry => ({
+  ...e,
+  id: e.id,
+  kind: (e.kind === 'staff' ? 'person' : e.kind) as DirectoryEntry['kind'],
+  label: e.label ?? e.name ?? '',
+});
+
 async function flush() {
   const batch = [...waiting];
   waiting = new Map();
@@ -14,7 +28,10 @@ async function flush() {
     const part = batch.slice(i, i + MOST);
     const answer = await unwrap(
       api.GET('/directory', { params: { query: { ids: part.map(([id]) => id).join(',') } } }),
-    ).catch(() => ({ items: [] as DirectoryEntry[] }));
+    ).then(
+      ({ items }) => ({ items: (items as Heard[]).map(read) }),
+      () => ({ items: [] as DirectoryEntry[] }),
+    );
     // An id the server leaves out is one this person may not read, or a record without a name.
     part.forEach(([id, asks]) => asks.forEach((done) => done(answer.items.find((e) => e.id === id) ?? null)));
   }
@@ -26,7 +43,7 @@ const load = (id: string) =>
     waiting.set(id, [...(waiting.get(id) ?? []), done]);
   });
 
-/** Any record by id, in words. Proposed: docs/contract/proposed.md P-09. */
+/** Any record by id, in words: `GET /directory`. */
 export const nameQuery = (id: string) =>
   queryOptions({
     queryKey: ['names', id] as const,

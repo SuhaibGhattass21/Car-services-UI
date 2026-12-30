@@ -56,7 +56,7 @@ export interface Asked {
   id: string;
   report: string;
   format: 'pdf' | 'xlsx';
-  filters: Record<string, string>;
+  filters: { starts: string; ends: string } & Record<string, string>;
 }
 export const keep = (list: Asked[], one: Asked) => [one, ...list.filter((a) => a.id !== one.id)].slice(0, 50);
 export const stillWorking = (state: string) => state === 'queued' || state === 'running';

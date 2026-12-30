@@ -57,7 +57,13 @@ export const exportStatusQuery = (id: string, live: boolean) =>
   });
 export const useExport = () =>
   useCommand(
-    (body: { report: string; filters: Record<string, string>; format: 'pdf' | 'xlsx' }, headers) =>
-      unwrap(api.POST('/exports', { params: { header: headers }, body })),
+    (
+      body: {
+        report: string;
+        filters: { starts: string; ends: string } & Record<string, string>;
+        format: 'pdf' | 'xlsx';
+      },
+      headers,
+    ) => unwrap(api.POST('/exports', { params: { header: headers }, body })),
     { refresh: [['exports']] },
   );

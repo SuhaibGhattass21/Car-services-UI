@@ -154,7 +154,6 @@ export interface HomeView {
 
 export interface Proposed {
   '/home': Get<HomeView>;
-  '/directory': Get<{ items: DirectoryEntry[] }, { ids: string }>;
   '/me/notices': Get<{ items: Notice[]; unread: number }>;
   '/me/notices/read': Empty & { get?: never; post: Post<{ ids: string[] }> };
   '/access/people': Get<{ items: AccessPerson[] }>;

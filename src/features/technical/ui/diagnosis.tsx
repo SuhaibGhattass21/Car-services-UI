@@ -24,6 +24,7 @@ import { useToast } from '@/shared/ui/toast';
 import {
   type Diagnosis,
   diagnosesQuery,
+  diagnosisCostQuery,
   technicalReviewQuery,
   useCreateDiagnosis,
   useDecideDiagnosis,
@@ -266,7 +267,7 @@ function Version({ d, n, roles }: { d: Diagnosis; n: number; roles: string[] }) 
           },
           { label: t('proposed'), value: d.proposed },
           { label: t('severity'), value: <Word code={d.severity ?? '—'} /> },
-          { label: t('labor'), value: <Money minor={d.labor} /> },
+          { label: t('labor'), value: <Labour id={d.id} /> },
           { label: t('eta'), value: <Age at={d.eta} /> },
           ...(d.notes ? [{ label: t('notes'), value: d.notes }] : []),
         ]}
@@ -317,6 +318,12 @@ function Review({ id }: { id: string }) {
       )}
     </QueryView>
   );
+}
+
+/** The labour price is its own read: where this session may not read it, a dash. */
+function Labour({ id }: { id: string }) {
+  const cost = useQuery(diagnosisCostQuery(id));
+  return cost.data ? <Money minor={cost.data.labor} /> : <span className="text-muted">—</span>;
 }
 
 export function DiagnosisPage({ work }: { work: string }) {

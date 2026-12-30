@@ -1,14 +1,21 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { RecordOf } from '@/shared/api/types';
 import { api, unwrap } from '@/shared/api/client';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export const sessionKeys = { all: ['session'] as const };
 
 export const sessionQuery = () =>
   queryOptions({
     queryKey: sessionKeys.all,
-    queryFn: ({ signal }) => unwrap(api.GET('/auth/me', { signal })),
+    queryFn: async ({ signal }) => {
+      const me = await unwrap(api.GET('/auth/me', { signal }));
+      // The server says `null` for what it does not have, such as a photo; the portal reads "absent".
+      return {
+        ...me,
+        profile: me.profile ? { ...me.profile, photo: me.profile.photo ?? undefined } : undefined,
+      };
+    },
     staleTime: 60_000,
     retry: false,
   });
@@ -80,8 +87,15 @@ export const sessionsQuery = () =>
 
 export const useRevokeSession = (id: string) =>
   useCommand(
-    (_: void, headers) =>
-      unwrap(api.POST('/auth/sessions/{id}/revoke', { params: { path: { id }, header: headers } })),
+    async (_: void, headers) => {
+      // A session carries no version in its list, so the current one is read just before ending it.
+      const { version } = await recordVersion(id, 'session');
+      return unwrap(
+        api.POST('/auth/sessions/{id}/revoke', {
+          params: { path: { id }, header: { ...headers, ...ifMatchOf(version) } },
+        }),
+      );
+    },
     { refresh: [['sessions']] },
   );
 
@@ -158,8 +172,15 @@ export const useInvite = () =>
   );
 export const useDisableIdentity = (id: string) =>
   useCommand(
-    (body: { reason: string }, headers) =>
-      unwrap(api.POST('/identities/{id}/disable', { params: { path: { id }, header: headers }, body })),
+    async (body: { reason: string }, headers) => {
+      const { version } = await recordVersion(id, 'identity');
+      return unwrap(
+        api.POST('/identities/{id}/disable', {
+          params: { path: { id }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
+      );
+    },
     { refresh: [accessKeys.all, ['staff'], ['tasks']] },
   );
 export const useGiveRole = () =>

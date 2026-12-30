@@ -65,8 +65,9 @@ test('only ready files download, only expired or failed ones are asked for again
 });
 
 test('the session keeps ids and what was asked, newest first, without duplicates', () => {
-  const a = { id: 'a', report: 'funnel', format: 'pdf' as const, filters: {} };
-  const b = { id: 'b', report: 'quality', format: 'xlsx' as const, filters: {} };
+  const none = { starts: '2026-01-01', ends: '2026-01-31' };
+  const a = { id: 'a', report: 'funnel', format: 'pdf' as const, filters: none };
+  const b = { id: 'b', report: 'quality', format: 'xlsx' as const, filters: none };
   expect(keep(keep([], a), b).map((x) => x.id)).toEqual(['b', 'a']);
   expect(keep([a, b], a).map((x) => x.id)).toEqual(['a', 'b']);
   expect(filtersOf({ starts: '2026-01-01', ends: '2026-01-31', department: null })).toEqual({

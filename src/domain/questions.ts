@@ -12,6 +12,8 @@ export type Value =
 
 export interface Question {
   id: string;
+  /** Conditions point at a question by its code. */
+  code: string;
   position: number;
   kind: Kind;
   required: boolean;
@@ -37,20 +39,35 @@ function plain(answer: Answer | undefined): unknown {
   return v && ('code' in v ? v.code : v.value);
 }
 
+/** The condition of a question as the contract has it: `answered`, `eq`, `ne` or `in` over a question's code. */
+export interface Condition {
+  question_code: string;
+  operator: 'answered' | 'eq' | 'ne' | 'in';
+  values?: string[];
+}
+
 /**
- * G-14: the operators the contract does not list are unknown. Support `eq`, `ne` and `in`. Anything else, and
- * any condition we cannot read, means "show the question": hiding a question wrongly loses an answer.
+ * `answers` is keyed by question code. `eq` and `ne` compare with the first of `values`, `in` with any of them,
+ * all as text. An operator we do not know, or a condition we cannot read, means "show the question": hiding a
+ * question wrongly loses an answer.
  */
 export function conditionHolds(condition: unknown, answers: Draft): boolean {
   if (condition === null || typeof condition !== 'object') return true;
-  const { question, op, value } = condition as { question?: unknown; op?: unknown; value?: unknown };
-  if (typeof question !== 'string' || (op !== 'eq' && op !== 'ne' && op !== 'in')) return true;
-  const given = answers[question];
+  const { question_code, operator, values } = condition as {
+    question_code?: unknown;
+    operator?: unknown;
+    values?: unknown;
+  };
+  if (typeof question_code !== 'string') return true;
+  if (operator !== 'answered' && operator !== 'eq' && operator !== 'ne' && operator !== 'in') return true;
+  const given = answers[question_code];
   if (given?.status !== 'answered') return false; // the question it depends on has no answer yet
-  const have = plain(given);
-  if (op === 'eq') return have === value;
-  if (op === 'ne') return have !== value;
-  return Array.isArray(value) && value.includes(have);
+  if (operator === 'answered') return !isEmpty(given.value);
+  const have = String(plain(given));
+  const list = Array.isArray(values) ? values.map(String) : [];
+  if (operator === 'eq') return list[0] === have;
+  if (operator === 'ne') return list[0] !== have;
+  return list.includes(have);
 }
 
 /** In template order. A question whose condition does not hold is not shown, so it is not asked and not sent. */
@@ -62,7 +79,7 @@ export function visibleQuestions<Q extends Question>(questions: Q[], answers: Dr
   for (const q of ordered) {
     if (!conditionHolds(q.condition, seen)) continue;
     shown.push(q);
-    seen[q.id] = answers[q.id];
+    seen[q.code] = answers[q.id];
   }
   return shown;
 }
@@ -102,15 +119,15 @@ export type ConditionIssue = 'unreadable' | 'missing' | 'self' | 'down';
  * or form a loop. Returns what is wrong, or null when the condition is fine (or there is none).
  */
 export function conditionIssue(
-  question: Pick<Question, 'id' | 'position' | 'condition'>,
-  all: Pick<Question, 'id' | 'position'>[],
+  question: Pick<Question, 'code' | 'position' | 'condition'>,
+  all: Pick<Question, 'code' | 'position'>[],
 ): ConditionIssue | null {
   const c = question.condition;
   if (c === undefined || c === null) return null;
-  const target = (c as { question?: unknown }).question;
+  const target = (c as { question_code?: unknown }).question_code;
   if (typeof c !== 'object' || typeof target !== 'string') return 'unreadable';
-  if (target === question.id) return 'self';
-  const found = all.find((q) => q.id === target);
+  if (target === question.code) return 'self';
+  const found = all.find((q) => q.code === target);
   if (!found) return 'missing';
   return found.position < question.position ? null : 'down';
 }

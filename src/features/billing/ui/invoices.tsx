@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -97,7 +98,8 @@ function Issue({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) 
 function Correct({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
   const t = useTranslations('invoices');
   const toast = useToast();
-  const create = useCreateInvoice(invoice.job);
+  const jobVersion = useVersionOf(invoice.job, target.job);
+  const create = useCreateInvoice(invoice.job, jobVersion);
   const lines = useQuery(invoiceLinesQuery(invoice.id));
   return (
     <Decision
@@ -264,7 +266,8 @@ export function InvoicePage({ id }: { id: string }) {
 export function JobMoney({ job }: { job: string }) {
   const t = useTranslations('invoices');
   const toast = useToast();
-  const create = useCreateInvoice(job);
+  const jobVersion = useVersionOf(job, target.job);
+  const create = useCreateInvoice(job, jobVersion);
   const sources = useQuery(chargeSourcesQuery(job));
   const invoices = useQuery(invoicesQuery({ job }));
   const taken = useQuery(invoiceLinesQuery());

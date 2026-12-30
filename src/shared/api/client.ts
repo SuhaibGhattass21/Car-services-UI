@@ -4,7 +4,7 @@ import type { Proposed } from './proposed';
 import type { paths } from './schema';
 
 const csrf = () =>
-  typeof document === 'undefined' ? undefined : document.cookie.match(/(?:^|; )csrf=([^;]+)/)?.[1];
+  typeof document === 'undefined' ? undefined : document.cookie.match(/(?:^|; )csrf_token=([^;]+)/)?.[1];
 
 const guard: Middleware = {
   onRequest({ request }) {

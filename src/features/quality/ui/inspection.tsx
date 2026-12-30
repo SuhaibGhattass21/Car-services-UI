@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { Check, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useId, useState } from 'react';
@@ -185,7 +186,8 @@ export function InspectionPage({ work }: { work: string }) {
   const roles = useSession().roles;
   const order = useQuery(workOrderQuery(work));
   const existing = useQuery(reportsQuery(work));
-  const inspect = useInspect(work);
+  const workVersion = useVersionOf(work, target.work);
+  const inspect = useInspect(work, workVersion);
   const [template, setTemplate] = useState('');
   const [chosen, setLoaded] = useState('');
   const sheets = useSheets('qc');

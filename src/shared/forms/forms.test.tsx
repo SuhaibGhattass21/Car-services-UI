@@ -27,11 +27,8 @@ const questions = [
     position: 2,
     kind: 'choice',
     label_en: 'Where from?',
-    options: [
-      { code: 'hood', label_en: 'Under the hood', label_ar: 'من الكبوت' },
-      { code: 'exhaust', label_en: 'Exhaust', label_ar: 'العادم' },
-    ],
-    condition: { question: 'smoke', op: 'eq', value: true },
+    options: ['hood', 'exhaust'],
+    condition: { question_code: 'smoke', operator: 'eq', values: ['true'] },
   }),
   q({ id: 'km', position: 3, kind: 'number', label_en: 'Kilometres' }),
   q({ id: 'brakes', position: 4, kind: 'boolean', label_en: 'Brakes hold?', critical: true }),
@@ -40,7 +37,7 @@ const questions = [
     position: 5,
     kind: 'text',
     label_en: 'Anything else?',
-    condition: { question: 'km', op: 'regex', value: '.*' },
+    condition: { question_code: 'km', operator: 'regex', values: ['.*'] } as unknown,
   }),
 ];
 
@@ -50,7 +47,7 @@ test('a hidden question is not shown and never sent', async () => {
   expect(screen.queryByText('Where from?')).toBeNull();
   await pick('Is there smoke?', 'Yes');
   expect(screen.getByText('Where from?')).toBeVisible();
-  await userEvent.click(screen.getByRole('radio', { name: 'Exhaust' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'exhaust' }));
   await pick('Is there smoke?', 'No'); // hides "Where from?" again
   expect(screen.queryByText('Where from?')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Save form' }));
@@ -62,7 +59,7 @@ test('answers leave in the typed shapes, unknown and not applicable without a va
   const send = vi.fn();
   renderApp(<DynamicForm questions={questions} submit="Save form" onSubmit={send} />);
   await pick('Is there smoke?', 'Yes');
-  await userEvent.click(screen.getByRole('radio', { name: 'Under the hood' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'hood' }));
   await userEvent.type(screen.getByLabelText(/Kilometres/), '120500');
   const unknowns = screen.getAllByRole('button', { name: 'Unknown' });
   await userEvent.click(unknowns[3]!); // "Brakes hold?" -> Unknown
@@ -109,7 +106,7 @@ test('answers read back with the labels of the revision they were made with', ()
     />,
   );
   expect(screen.getByText('Is there smoke?')).toBeVisible();
-  expect(screen.getByText('Under the hood')).toBeVisible();
+  expect(screen.getByText('hood')).toBeVisible();
   expect(screen.getByText('Unknown')).toBeVisible();
   expect(screen.getAllByText('No answer').length).toBeGreaterThan(0);
 });

@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type QcReport = RecordOf<'qc_report'>;
 export type WorkOrder = RecordOf<'work_order'>;
@@ -60,7 +60,7 @@ export interface Inspection {
  * Two steps of one inspection: the checklist is saved as the QC form, then the report is recorded against it.
  * Each step has its own idempotency key derived from the attempt's key.
  */
-export const useInspect = (work: string) =>
+export const useInspect = (work: string, version: number | undefined) =>
   useCommand(
     async (input: Inspection, headers) => {
       const step = (n: number) => ({ 'Idempotency-Key': `${headers['Idempotency-Key']}-${n}` });
@@ -82,7 +82,7 @@ export const useInspect = (work: string) =>
       );
       return unwrap(
         api.POST('/work-orders/{id}/qc', {
-          params: { path: { id: work }, header: step(2) },
+          params: { path: { id: work }, header: { ...step(2), ...ifMatchOf(version) } },
           body: {
             form: form.id,
             method: input.method,

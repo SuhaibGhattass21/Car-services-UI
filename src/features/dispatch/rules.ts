@@ -25,8 +25,8 @@ export function groupByDistrict<T extends { id: string; district: string; name: 
     .sort((a, b) => (a.name && b.name ? a.name.localeCompare(b.name) : a.name ? -1 : b.name ? 1 : 0));
 }
 
-/** Skills are free JSON in the contract: a list of strings is read, anything else shows as none. */
-export const skillsOf = (team: Pick<Team, 'skills'>): string[] =>
+/** Skills are a list of codes in the contract. Anything else shows as none. */
+export const skillsOf = (team: { skills?: unknown }): string[] =>
   Array.isArray(team.skills) ? team.skills.filter((s): s is string => typeof s === 'string') : [];
 
 import type { Dispatch, DispatchEvent, FleetEvent, FleetUnit } from './api';
@@ -114,7 +114,8 @@ export function boardGroups<J extends { id: string; created_at: string }>(
 export const attemptsOf = <D extends { job: string; assigned: string }>(all: D[], job: string) =>
   all.filter((d) => d.job === job).sort((a, b) => b.assigned.localeCompare(a.assigned));
 
-export const readinessItems = ['crew', 'vehicle', 'equipment'] as const;
+/** The four confirmations the contract asks for (`DispatchChecks`), besides the checklist ids. */
+export const readinessItems = ['qualifications', 'equipment', 'supplies', 'vehicle_ready'] as const;
 export const allReady = (r: Record<string, boolean>) => readinessItems.every((k) => r[k] === true);
 
 /** What can happen next to an attempt, the usual step first. A finished, failed or cancelled one never moves again. */

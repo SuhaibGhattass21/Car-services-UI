@@ -68,7 +68,11 @@ test('a draft can be extended and published; a condition offers only earlier que
   await userEvent.type(screen.getByLabelText(/^Value/), 'true');
   await userEvent.click(screen.getByRole('button', { name: 'Add a question' }));
   await waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0]!.body).toMatchObject({ position: 3, code: 'q3', condition: { op: 'eq', value: true } });
+  expect(sent[0]!.body).toMatchObject({
+    position: 3,
+    code: 'q3',
+    condition: { question_code: 'q1', operator: 'eq', values: ['true'] },
+  });
 });
 
 test('the preview is the real form and shows exactly what it would send', async () => {
@@ -90,17 +94,13 @@ test('a published revision offers a new revision and never an edit', async () =>
   expect(screen.getByText('This revision is published and cannot be edited.')).toBeVisible();
 });
 
-test('a new revision copies the questions and re-points their conditions at the copies', async () => {
+test('a new revision copies the questions and keeps their conditions, which point at codes', async () => {
   renderApp(<FormDetail id={publishedTemplate} />);
   await userEvent.click(await screen.findByRole('button', { name: 'New revision' }));
   await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'New revision' }));
   await waitFor(() => expect(sent).toHaveLength(3));
   expect(sent[0]!.body).toMatchObject({ code: 'roadside', revision: 4 });
-  const [first, second] = [
-    sent[1]!.body as { condition?: { question: string } },
-    sent[2]!.body as { condition: { question: string } },
-  ];
+  const [first, second] = [sent[1]!.body as { condition?: unknown }, sent[2]!.body as { condition: unknown }];
   expect(first.condition).toBeUndefined();
-  expect(second.condition.question).not.toBe('00000000-0000-4000-8000-000000008103');
-  expect(second.condition.question).toMatch(/^00000000-0000-4000-8000-0000000095/);
+  expect(second.condition).toEqual({ question_code: 'q3', operator: 'eq', values: ['true'] });
 });

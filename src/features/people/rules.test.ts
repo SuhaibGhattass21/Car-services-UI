@@ -184,11 +184,21 @@ test('today’s shift is the soonest one not yet over', () => {
 });
 
 test('there is one button: check in, or check out once an interval is open', () => {
-  expect(checkAction({ id: 's', state: 'planned' }, undefined)).toEqual({ kind: 'check-in', id: 's' });
-  expect(checkAction({ id: 's', state: 'active' }, { id: 'a', shift: 's' })).toEqual({
+  expect(checkAction({ id: 's', version: 2, state: 'planned' }, undefined)).toEqual({
+    kind: 'check-in',
+    id: 's',
+    version: 2,
+  });
+  expect(checkAction({ id: 's', version: 2, state: 'active' }, { id: 'a', version: 5, shift: 's' })).toEqual({
     kind: 'check-out',
     id: 'a',
+    version: 5,
   });
-  expect(checkAction({ id: 's', state: 'active' }, { id: 'a', shift: 's', check_out: 'x' })).toBeNull();
+  expect(
+    checkAction(
+      { id: 's', version: 2, state: 'active' },
+      { id: 'a', version: 5, shift: 's', check_out: 'x' },
+    ),
+  ).toBeNull();
   expect(checkAction(undefined, undefined)).toBeNull();
 });

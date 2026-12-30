@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -89,7 +90,8 @@ export function NewHandover({ custody }: { custody: string }) {
   const toast = useToast();
   const router = useRouter();
   const jobs = useQuery(linkedJobsQuery(custody));
-  const create = useCreateHandover(custody);
+  const custodyVersion = useVersionOf(custody, target.custody);
+  const create = useCreateHandover(custody, custodyVersion);
   const [v, setV] = useState({
     job: '',
     kind: 'pickup' as Handover['kind'],

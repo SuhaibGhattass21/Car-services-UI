@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
@@ -24,7 +25,8 @@ function Write({ work }: { work: string }) {
   const t = useTranslations('feedback');
   const toast = useToast();
   const order = useQuery(workOrderQuery(work));
-  const write = useWriteFeedback(work);
+  const workVersion = useVersionOf(work, target.work);
+  const write = useWriteFeedback(work, workVersion);
   const [workshop, setWorkshop] = useState<string | null>(null);
   const [findings, setFindings] = useState('');
   const [recommendations, setRecommendations] = useState('');

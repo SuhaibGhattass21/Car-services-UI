@@ -216,10 +216,13 @@ export function MyTimePage() {
   const press = () => {
     if (!action) return;
     const run = action.kind === 'check-in' ? checkIn : checkOut;
-    run.mutate(action.id, {
-      onSuccess: () =>
-        setDrawn(formatDateTime(new Date(serverNow(offset, Date.now())).toISOString(), locale)),
-    });
+    run.mutate(
+      { id: action.id, version: action.version },
+      {
+        onSuccess: () =>
+          setDrawn(formatDateTime(new Date(serverNow(offset, Date.now())).toISOString(), locale)),
+      },
+    );
   };
   return (
     <div className="grid gap-6">

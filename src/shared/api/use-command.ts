@@ -44,3 +44,9 @@ export function useCommand<V, R>(run: (input: V, headers: CommandHeaders) => Pro
 
 /** If-Match wants the quoted version the user was looking at. */
 export const ifMatch = (version: number) => ({ 'If-Match': `"${version}"` });
+
+/** A command on an existing record never goes without the version the person was looking at. */
+export const ifMatchOf = (version: number | undefined) => {
+  if (version === undefined) throw new Error('The record version is not loaded');
+  return ifMatch(version);
+};

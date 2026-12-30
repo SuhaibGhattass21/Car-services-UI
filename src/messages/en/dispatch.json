@@ -35,11 +35,12 @@
   "route": "Route notes",
   "readiness": "Readiness",
   "ready": {
-    "crew": "The crew is confirmed",
-    "vehicle": "The vehicle is ready",
-    "equipment": "The equipment is loaded"
+    "qualifications": "The crew is qualified for this job",
+    "equipment": "The equipment is loaded",
+    "supplies": "The supplies are loaded",
+    "vehicle_ready": "The vehicle is ready"
   },
-  "readyNeeded": "Confirm all three before sending.",
+  "readyNeeded": "Confirm all four before sending.",
   "taken": "This team was taken in the meantime",
   "takenHelp": "Someone else sent it, or its status changed. The list is up to date: choose another team.",
   "attempts": "Attempts",

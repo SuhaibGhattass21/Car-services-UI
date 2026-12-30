@@ -95,7 +95,8 @@ test('every attempt stays in the history, newest first', () => {
 });
 
 test('dispatch needs every readiness item confirmed', () => {
-  expect(allReady({ crew: true, vehicle: true, equipment: true })).toBe(true);
-  expect(allReady({ crew: true, vehicle: true })).toBe(false);
-  expect(allReady({ crew: true, vehicle: false, equipment: true })).toBe(false);
+  const all = { qualifications: true, equipment: true, supplies: true, vehicle_ready: true };
+  expect(allReady(all)).toBe(true);
+  expect(allReady({ qualifications: true, equipment: true, supplies: true })).toBe(false);
+  expect(allReady({ ...all, supplies: false })).toBe(false);
 });

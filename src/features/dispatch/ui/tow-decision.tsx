@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { type FeeOffer, offersQuery } from '@/shared/offers/api';
@@ -41,7 +42,8 @@ function Lines({ towAgreed }: { towAgreed: boolean }) {
 function Decide({ report, onClose }: { report: string; onClose: () => void }) {
   const t = useTranslations('tow');
   const toast = useToast();
-  const decide = useTowDecision(report);
+  const reportVersion = useVersionOf(report, target.fieldReport);
+  const decide = useTowDecision(report, reportVersion);
   const [approve, setApprove] = useState(true);
   return (
     <Decision

@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { type Reading, hasPosition, merge } from '@/domain/live';
@@ -175,7 +176,8 @@ function Authorize() {
   const toast = useToast();
   const authorize = useAuthorizeSource();
   const [kind, setKind] = useState<'unit' | 'vehicle'>('unit');
-  const [target, setTarget] = useState('');
+  const [source, setSource] = useState('');
+  const sourceVersion = useVersionOf(source.trim(), target.trackSource);
   const [device, setDevice] = useState('');
   const [authority, setAuthority] = useState('');
   return (
@@ -196,7 +198,7 @@ function Authorize() {
                 />
               </Field>
               <Field label={t('target')} required>
-                <RecordPicker kind={kind} value={target} onChange={setTarget} key={kind} />
+                <RecordPicker kind={kind} value={source} onChange={setSource} key={kind} />
               </Field>
               <Field label={t('device')} required>
                 <TextInput dir="ltr" value={device} onChange={(e) => setDevice(e.target.value)} />
@@ -207,16 +209,22 @@ function Authorize() {
             </div>
             <div>
               <Button
-                disabled={!target.trim() || !device.trim() || !authority.trim()}
+                disabled={!source.trim() || !device.trim() || !authority.trim()}
                 busy={authorize.isPending}
                 onClick={() =>
                   authorize.mutate(
-                    { target: target.trim(), kind, device: device.trim(), authority: authority.trim() },
+                    {
+                      target: source.trim(),
+                      version: sourceVersion,
+                      kind,
+                      device: device.trim(),
+                      authority: authority.trim(),
+                    },
                     {
                       onSuccess: () => {
                         close();
                         toast(t('authorized'));
-                        setTarget('');
+                        setSource('');
                         setDevice('');
                         setAuthority('');
                       },

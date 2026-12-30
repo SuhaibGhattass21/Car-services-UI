@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
-import { conditionIssue } from '@/domain/questions';
+import { type Condition, conditionIssue } from '@/domain/questions';
 import { DynamicForm } from '@/shared/forms/dynamic-form';
 import { useWord } from '@/shared/i18n/word';
 import { cn } from '@/shared/lib/cn';
@@ -32,7 +32,7 @@ import { parseRules } from '../rules';
 import { RuleSteps } from './rule-steps';
 
 const kinds = ['text', 'number', 'choice', 'boolean', 'photo', 'date', 'location'] as const;
-const ops = ['eq', 'ne', 'in'] as const;
+const ops = ['answered', 'eq', 'ne', 'in'] as const;
 
 const schema = z.object({
   code: z.string().trim().min(1, 'required'),
@@ -46,14 +46,6 @@ const schema = z.object({
   cond_op: z.enum(ops),
   cond_value: z.string(),
 });
-
-/** "true", "3" and "hood" read as a boolean, a number and a code. */
-const scalar = (text: string): unknown => {
-  const v = text.trim();
-  if (v === 'true') return true;
-  if (v === 'false') return false;
-  return v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v;
-};
 
 function AddQuestion({ template, questions }: { template: Template; questions: Question[] }) {
   const t = useTranslations('catalog.forms');
@@ -84,14 +76,23 @@ function AddQuestion({ template, questions }: { template: Template; questions: Q
         onSubmit={form.handleSubmit((v) => {
           const condition = v.cond_question
             ? {
-                question: v.cond_question,
-                op: v.cond_op,
-                value:
-                  v.cond_op === 'in' ? v.cond_value.split(',').map((x) => scalar(x)) : scalar(v.cond_value),
+                question_code: v.cond_question,
+                operator: v.cond_op,
+                ...(v.cond_op === 'answered'
+                  ? {}
+                  : {
+                      values:
+                        v.cond_op === 'in'
+                          ? v.cond_value
+                              .split(',')
+                              .map((x) => x.trim())
+                              .filter(Boolean)
+                          : [v.cond_value.trim()].filter(Boolean),
+                    }),
               }
             : undefined;
           // The same rule the server applies: a condition can only point to an earlier question.
-          const issue = conditionIssue({ id: 'new', position, condition }, ordered);
+          const issue = conditionIssue({ code: v.code, position, condition }, ordered);
           if (issue) return form.setError('cond_question', { message: 'invalid' }, { shouldFocus: true });
           add.mutate(
             {
@@ -175,7 +176,7 @@ function AddQuestion({ template, questions }: { template: Template; questions: Q
                 <Select
                   {...field}
                   placeholder={t('qCondNone')}
-                  options={ordered.map((q) => ({ value: q.id, label: `${q.position}. ${q.code}` }))}
+                  options={ordered.map((q) => ({ value: q.code, label: `${q.position}. ${q.code}` }))}
                 />
               )}
             />
@@ -207,12 +208,11 @@ function QuestionList({ questions }: { questions: Question[] }) {
   const t = useTranslations('catalog.forms');
   const locale = useLocale();
   const ordered = [...questions].sort((a, b) => a.position - b.position);
-  const name = (id: string) => ordered.find((q) => q.id === id)?.code ?? id;
   if (!ordered.length) return <p className="text-muted">{t('noQuestions')}</p>;
   return (
     <ol aria-label={t('questions')} className="grid gap-2">
       {ordered.map((q) => {
-        const c = q.condition as { question?: string; op?: string; value?: unknown } | undefined;
+        const c = q.condition as Condition | undefined;
         return (
           <li key={q.id} className="grid gap-1 rounded-md border border-line bg-surface p-3">
             <span className="flex flex-wrap items-center gap-2 font-semibold">
@@ -223,12 +223,12 @@ function QuestionList({ questions }: { questions: Question[] }) {
               {q.required && <ToneBadge tone="neutral">{t('required')}</ToneBadge>}
               {q.critical && <ToneBadge tone="danger">{t('critical')}</ToneBadge>}
             </span>
-            {c?.question && (
+            {c?.question_code && (
               <span className="text-sm text-muted">
                 {t('whenShown', {
-                  question: name(c.question),
-                  op: t(`qOps.${(c.op ?? 'eq') as 'eq'}`),
-                  value: String(c.value),
+                  question: c.question_code,
+                  op: t(`qOps.${c.operator}`),
+                  value: (c.values ?? []).join(', '),
                 })}
               </span>
             )}

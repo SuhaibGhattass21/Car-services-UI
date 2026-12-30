@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type Custody = RecordOf<'custody'>;
 export type Leg = RecordOf<'leg'>;
@@ -51,11 +51,16 @@ export const jobQuery = (id: string) =>
     queryFn: ({ signal }) => unwrap(api.GET('/jobs/{id}', { params: { path: { id } }, signal })),
   });
 
-export const useOpenCustody = (job: string) =>
+export const useOpenCustody = (job: string, version: number | undefined) =>
   useCommand(
     (body: { vehicle: string }, headers) =>
-      unwrap(api.POST('/jobs/{id}/custody', { params: { path: { id: job }, header: headers }, body })),
-    { refresh: [custodyKeys.all, ['jobs']] },
+      unwrap(
+        api.POST('/jobs/{id}/custody', {
+          params: { path: { id: job }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
+      ),
+    { refresh: [custodyKeys.all, ['jobs'], ['records']] },
   );
 
 export interface NewLeg {
@@ -141,14 +146,17 @@ export interface NewHandover {
   evidence?: string[];
   exception?: string;
 }
-export const useCreateHandover = (custody: string) =>
+export const useCreateHandover = (custody: string, version: number | undefined) =>
   useCommand(
     (body: NewHandover, headers) =>
       unwrap(
-        api.POST('/custodies/{id}/handovers', { params: { path: { id: custody }, header: headers }, body }),
+        api.POST('/custodies/{id}/handovers', {
+          params: { path: { id: custody }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
       ),
     {
-      refresh: [custodyKeys.all],
+      refresh: [custodyKeys.all, ['records']],
     },
   );
 

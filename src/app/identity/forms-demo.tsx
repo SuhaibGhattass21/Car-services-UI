@@ -39,11 +39,8 @@ export function FormsDemo() {
       kind: 'choice',
       label_en: t('where.en'),
       label_ar: t('where.ar'),
-      options: [
-        { code: 'hood', label_en: t('hood.en'), label_ar: t('hood.ar') },
-        { code: 'exhaust', label_en: t('exhaust.en'), label_ar: t('exhaust.ar') },
-      ],
-      condition: { question: 'smoke', op: 'eq', value: true },
+      options: [t('hood.en'), t('exhaust.en')],
+      condition: { question_code: 'smoke', operator: 'eq', values: ['true'] },
     },
     {
       ...base,

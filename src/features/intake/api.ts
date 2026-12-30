@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
 import { api, unwrap } from '@/shared/api/client';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 import type { Answer, RiskKey } from './rules';
 
 export interface Emergency {
@@ -25,16 +25,16 @@ export const useRecordEmergency = () =>
     { refresh: [['requests']] },
   );
 
-export const useVerifyContact = (request: string) =>
+export const useVerifyContact = (request: string, version: number | undefined) =>
   useCommand(
     (body: { method: 'manual'; evidence: string }, headers) =>
       unwrap(
         api.POST('/requests/{id}/verify-contact', {
-          params: { path: { id: request }, header: headers },
+          params: { path: { id: request }, header: { ...headers, ...ifMatchOf(version) } },
           body,
         }),
       ),
-    { refresh: [['requests']] },
+    { refresh: [['requests'], ['records']] },
   );
 
 export type Request = RecordOf<'request'>;
@@ -185,18 +185,23 @@ export const useBookVisit = () =>
     (
       input: {
         request: string;
+        /** The version of the request the person was looking at. */
+        version: number | undefined;
         method: 'pickup' | 'dropoff' | 'onsite';
         requested: string;
         location: string;
       },
       headers,
     ) => {
-      const { request, ...body } = input;
+      const { request, version, ...body } = input;
       return unwrap(
-        api.POST('/requests/{id}/appointments', { params: { path: { id: request }, header: headers }, body }),
+        api.POST('/requests/{id}/appointments', {
+          params: { path: { id: request }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
       );
     },
-    { refresh: [appointmentKeys.all] },
+    { refresh: [appointmentKeys.all, ['records']] },
   );
 
 type Visit = Pick<Appointment, 'id' | 'version'>;

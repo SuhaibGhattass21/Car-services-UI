@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type Tracking = RecordOf<'tracking'>;
 export type Position = RecordOf<'position'>;
@@ -60,14 +60,23 @@ export const useEndTracking = (t: Pick<Tracking, 'id' | 'version'>) =>
 
 export const useAuthorizeSource = () =>
   useCommand(
-    (input: { target: string; kind: 'vehicle' | 'unit'; device: string; authority: string }, headers) => {
-      const { target, ...body } = input;
+    (
+      input: {
+        target: string;
+        version: number | undefined;
+        kind: 'vehicle' | 'unit';
+        device: string;
+        authority: string;
+      },
+      headers,
+    ) => {
+      const { target, version, ...body } = input;
       return unwrap(
         api.POST('/track-sources/{id}/authorize', {
-          params: { path: { id: target }, header: headers },
+          params: { path: { id: target }, header: { ...headers, ...ifMatchOf(version) } },
           body,
         }),
       );
     },
-    { refresh: [trackKeys.all] },
+    { refresh: [trackKeys.all, ['records']] },
   );

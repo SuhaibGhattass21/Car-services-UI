@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -291,7 +292,8 @@ export function WorkOrderPage({ id }: { id: string }) {
 function Create({ job, request, onClose }: { job: string; request: string; onClose: () => void }) {
   const t = useTranslations('work');
   const toast = useToast();
-  const create = useCreateWorkOrder(job);
+  const jobVersion = useVersionOf(job, target.job);
+  const create = useCreateWorkOrder(job, jobVersion);
   const items = useQuery(requestItemsFor(request));
   const nameOf = useNames((items.data?.items ?? []).map((i) => i.service));
   const [item, setItem] = useState('');

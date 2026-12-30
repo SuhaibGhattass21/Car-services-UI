@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type Quotation = RecordOf<'quotation'>;
 export type QuoteLine = RecordOf<'quote_line'>;
@@ -72,12 +72,12 @@ export interface NewQuote {
   deposit: number;
   lines: LineInput[];
 }
-export const useCreateQuote = (job: string) =>
+export const useCreateQuote = (job: string, version: number | undefined) =>
   useCommand(
     (body: NewQuote, headers) =>
       unwrap(
         api.POST('/jobs/{id}/quotes', {
-          params: { path: { id: job }, header: headers },
+          params: { path: { id: job }, header: { ...headers, ...ifMatchOf(version) } },
           body: body as never,
         }),
       ),
@@ -86,11 +86,14 @@ export const useCreateQuote = (job: string) =>
     },
   );
 
-export const useSendInputs = (job: string) =>
+export const useSendInputs = (job: string, version: number | undefined) =>
   useCommand(
     (body: { work: string; diagnosis?: string; supplier_offers?: string[] }, headers) =>
       unwrap(
-        api.POST('/jobs/{id}/estimate-inputs', { params: { path: { id: job }, header: headers }, body }),
+        api.POST('/jobs/{id}/estimate-inputs', {
+          params: { path: { id: job }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
       ),
     {
       refresh: [

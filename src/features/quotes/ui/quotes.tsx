@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useWord } from '@/shared/i18n/word';
@@ -228,7 +229,8 @@ export function QuotePage({ id }: { id: string }) {
 function Inputs({ job }: { job: string }) {
   const t = useTranslations('quotes');
   const toast = useToast();
-  const send = useSendInputs(job);
+  const jobVersion = useVersionOf(job, target.job);
+  const send = useSendInputs(job, jobVersion);
   const sourcing = useQuery(sourcingQuery(job));
   const orders = useQuery(workOrdersForJob(job));
   const [work, setWork] = useState('');
@@ -314,7 +316,8 @@ const blank = (): LineDraft & { part: string; brand: string; condition: string; 
 function Compose({ job }: { job: string }) {
   const t = useTranslations('quotes');
   const toast = useToast();
-  const create = useCreateQuote(job);
+  const jobVersion = useVersionOf(job, target.job);
+  const create = useCreateQuote(job, jobVersion);
   const estimates = useQuery(estimatesQuery(job));
   const sourcing = useQuery(sourcingQuery(job));
   const orders = useQuery(workOrdersForJob(job));

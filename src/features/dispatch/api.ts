@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 import { poll } from '@/shared/api/polling';
 
 export type District = RecordOf<'district'>;
@@ -15,8 +15,15 @@ export const districtsQuery = () =>
 
 export const useCreateDistrict = () =>
   useCommand(
-    (body: { code: string; name: string; boundary: Record<string, unknown>; active: boolean }, headers) =>
-      unwrap(api.POST('/districts', { params: { header: headers }, body })),
+    (
+      body: {
+        code: string;
+        name: string;
+        boundary: { type: 'Polygon'; coordinates: number[][][] };
+        active: boolean;
+      },
+      headers,
+    ) => unwrap(api.POST('/districts', { params: { header: headers }, body })),
     { refresh: [districtKeys.all] },
   );
 
@@ -176,7 +183,10 @@ export interface SendDispatch {
   origin: string;
   destination?: string;
   route?: string;
-  readiness: Record<string, boolean>;
+  readiness: Record<'qualifications' | 'equipment' | 'supplies' | 'vehicle_ready', boolean> & {
+    checklist: string[];
+    notes?: string;
+  };
 }
 export const useSendDispatch = (job: Pick<WaitingJob, 'id' | 'version'>) =>
   useCommand(
@@ -218,16 +228,16 @@ export const useRecordDelay = () =>
     { refresh: [['dispatch-board']] },
   );
 
-export const useTowDecision = (report: string) =>
+export const useTowDecision = (report: string, version: number | undefined) =>
   useCommand(
     (body: { decision: 'approve' | 'reject'; reason: string }, headers) =>
       unwrap(
         api.POST('/field-reports/{id}/tow-decision', {
-          params: { path: { id: report }, header: headers },
+          params: { path: { id: report }, header: { ...headers, ...ifMatchOf(version) } },
           body,
         }),
       ),
-    { refresh: [['jobs'], ['fee-offers'], ['requests']] },
+    { refresh: [['jobs'], ['fee-offers'], ['requests'], ['records']] },
   );
 
 export const jobByIdQuery = (id: string) =>

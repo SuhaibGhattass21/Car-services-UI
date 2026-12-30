@@ -79,7 +79,7 @@ function NewPolicy() {
                   family: family.trim(),
                   scope: scope.trim(),
                   revision: Number(revision),
-                  values,
+                  values: values as Policy['values'],
                   ...(effective ? { effective_at: effective } : {}),
                 },
                 {

@@ -188,7 +188,14 @@ function Send({
         team: team.id,
         eta: eta!,
         origin: text.origin.trim(),
-        readiness: ready,
+        // The checklist items are not offered yet (backend-questions Q85): none are sent.
+        readiness: {
+          qualifications: ready.qualifications === true,
+          equipment: ready.equipment === true,
+          supplies: ready.supplies === true,
+          vehicle_ready: ready.vehicle_ready === true,
+          checklist: [],
+        },
         ...(crew.engineer ? { engineer: crew.engineer } : {}),
         ...(crew.technician ? { technician: crew.technician } : {}),
         ...(crew.driver ? { driver: crew.driver } : {}),

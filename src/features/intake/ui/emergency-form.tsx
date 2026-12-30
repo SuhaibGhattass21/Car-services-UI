@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { lookupQuery } from '@/shared/pickers/api';
@@ -268,7 +269,8 @@ export function EmergencyForm() {
 function Verify({ request, onAnother }: { request: string; onAnother: () => void }) {
   const t = useTranslations('intake.emergency');
   const toast = useToast();
-  const verify = useVerifyContact(request);
+  const requestVersion = useVersionOf(request, target.request);
+  const verify = useVerifyContact(request, requestVersion);
   const [evidence, setEvidence] = useState('');
   const [done, setDone] = useState(false);
   const [tried, setTried] = useState(false);

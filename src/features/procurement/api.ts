@@ -41,7 +41,7 @@ export interface NewProvider {
   internal: boolean;
   phone: string;
   address: string;
-  contacts: unknown;
+  contacts: { people: { name: string; phone: string }[] };
   capabilities: unknown[];
   pricing?: string;
   terms?: string;
@@ -277,11 +277,14 @@ export interface NewMovement {
   reason?: string;
   evidence?: string[];
 }
-export const useMove = (line: string) =>
+export const useMove = (line: { id: string; version: number }) =>
   useCommand(
     (body: NewMovement, headers) =>
       unwrap(
-        api.POST('/purchase-lines/{id}/movements', { params: { path: { id: line }, header: headers }, body }),
+        api.POST('/purchase-lines/{id}/movements', {
+          params: { path: { id: line.id }, header: { ...headers, ...ifMatch(line.version) } },
+          body,
+        }),
       ),
     { refresh: [procKeys.all, ['workshop']] },
   );

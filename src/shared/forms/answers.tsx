@@ -22,7 +22,7 @@ export function Answers({ questions, answers }: { questions: TemplateQuestion[];
     if (a.status === 'na') return t('na');
     const v = (a.value ?? {}) as Record<string, unknown>;
     if (q.kind === 'choice')
-      return optionsOf(q, locale).find((o) => o.value === v.code)?.label ?? String(v.code ?? '');
+      return optionsOf(q).find((o) => o.value === v.code)?.label ?? String(v.code ?? '');
     if (q.kind === 'boolean') return v.value ? t('yes') : t('no');
     if (q.kind === 'photo') {
       const ids = (v.asset_ids as string[] | undefined) ?? [];

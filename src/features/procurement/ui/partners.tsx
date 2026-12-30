@@ -65,9 +65,11 @@ function Add({ onClose }: { onClose: () => void }) {
           .split('\n')
           .map((c) => c.trim())
           .filter(Boolean),
-        contacts: v.contactName.trim()
-          ? [{ name: v.contactName.trim(), phone: toE164(v.contactPhone) ?? v.contactPhone.trim() }]
-          : [],
+        contacts: {
+          people: v.contactName.trim()
+            ? [{ name: v.contactName.trim(), phone: toE164(v.contactPhone) ?? v.contactPhone.trim() }]
+            : [],
+        },
         ...(v.availability.trim() ? { availability: v.availability.trim() } : {}),
       })}
       ready={!!v.name.trim() && !!phone && !!v.address.trim()}

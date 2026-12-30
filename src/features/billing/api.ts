@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type Payment = RecordOf<'payment'>;
 export const paymentKeys = { all: ['payments'] as const };
@@ -79,13 +79,19 @@ export const receiptQuery = (id: string) =>
     retry: false,
   });
 
-export const useCreateInvoice = (job: string) =>
+export const useCreateInvoice = (job: string, version: number | undefined) =>
   useCommand(
     (
       body: { previous?: string; source_lines: string[]; fee_components: string[]; reason?: string },
       headers,
-    ) => unwrap(api.POST('/jobs/{id}/invoices', { params: { path: { id: job }, header: headers }, body })),
-    { refresh: [invoiceKeys.all] },
+    ) =>
+      unwrap(
+        api.POST('/jobs/{id}/invoices', {
+          params: { path: { id: job }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
+      ),
+    { refresh: [invoiceKeys.all, ['records']] },
   );
 export const useIssueInvoice = (i: Pick<Invoice, 'id' | 'version'>) =>
   useCommand(

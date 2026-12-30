@@ -8,7 +8,7 @@ import { departmentId, type Person, whoIs } from './people';
 import { metrics } from './reports';
 import { add, change, db, find, rows } from './world';
 import { commercial, phones } from './world/basics';
-import { pictureOf } from './world/records';
+import { diagnosisLabor, pictureOf } from './world/records';
 
 type Body = Record<string, unknown>;
 const bodyOf = async (request: Request): Promise<Body> => {
@@ -368,7 +368,7 @@ export const demoApi: HttpHandler[] = [
   }),
   get('/vehicles/:id/technical', (a) => {
     const v = db.vehicles.find((x) => x.id === is(a));
-    return v ? send({ id: v.id, notes: v.notes, mileage: v.mileage, vin: v.vin }) : refuse(404, 'not_found');
+    return v ? send({ id: v.id, notes: (v as { notes?: string }).notes, mileage: v.mileage, vin: v.vin }) : refuse(404, 'not_found');
   }),
   get('/providers/:id/commercial', (a) => send({ id: is(a), ...commercial[is(a)] })),
   get('/partners/availability', () => page(db.providers.filter((p) => p.active).map((p) => ({ id: p.id, kind: p.kind, capabilities: p.capabilities, availability: p.availability, name: p.name })))), // prettier-ignore
@@ -383,7 +383,7 @@ export const demoApi: HttpHandler[] = [
     return send({ subject: j?.vehicle ?? is(a), lat: 31.2098 + drift(2), lon: 29.9312 + drift(5), captured: ago(0), status: 'live' }); // prettier-ignore
   }),
   get('/jobs/:id/quote-revisions', (a) => page(db.quotations.filter((q) => q.job === is(a)).map(({ id: x, ref, revision, kind, state, expires }) => ({ id: x, ref, revision, kind, state, expires })))), // prettier-ignore
-  get('/jobs/:id/estimates', (a) => page(db.diagnoses.filter((d) => jobOf(d.work) === is(a) && d.state === 'validated').map((d) => ({ id: d.id, work: d.work, labor: d.labor, state: d.state })))), // prettier-ignore
+  get('/jobs/:id/estimates', (a) => page(db.diagnoses.filter((d) => jobOf(d.work) === is(a) && d.state === 'validated').map((d) => ({ id: d.id, work: d.work, labor: diagnosisLabor.get(d.id) ?? 0, state: d.state })))), // prettier-ignore
   get('/jobs/:id/sourcing', (a) => {
     const parts = db['part-requests'].filter((p) => jobOf(p.work) === is(a)).map((p) => p.id);
     return page(db['supplier-offers'].filter((o) => parts.includes(o.part)));
@@ -400,7 +400,7 @@ export const demoApi: HttpHandler[] = [
   get('/work-orders/:id/qc-result', (a) => page(db['qc-reports'].filter((r) => r.work === is(a)).map((r) => ({ id: r.id, result: r.result, critical: r.critical, findings: r.findings })))), // prettier-ignore
   get('/diagnoses/:id/cost', (a) => {
     const d = db.diagnoses.find((x) => x.id === is(a));
-    return d ? send({ id: d.id, labor: d.labor }) : refuse(404, 'not_found');
+    return d ? send({ id: d.id, labor: diagnosisLabor.get(d.id) ?? 0 }) : refuse(404, 'not_found');
   }),
   get('/work-orders/:id/feedback', (a) =>
     // R-12: written by the workshop, read by Operations and the Super Admin only.

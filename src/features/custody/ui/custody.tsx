@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import dynamic from 'next/dynamic';
@@ -323,7 +324,8 @@ export function JobCustody({ job }: { job: string }) {
   const toast = useToast();
   const roles = useSession().roles;
   const record = useQuery(jobQuery(job));
-  const open = useOpenCustody(job);
+  const jobVersion = useVersionOf(job, target.job);
+  const open = useOpenCustody(job, jobVersion);
   const [asking, setAsking] = useState(false);
   return (
     <QueryView query={record} empty={t('noCustody')}>

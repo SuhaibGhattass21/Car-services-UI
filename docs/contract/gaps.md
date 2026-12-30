@@ -6,9 +6,8 @@
 
 ## Gaps: questions for the backend team
 
-- **G-01** The official `contracts/openapi.json` was not in the document pack. The one here was generated from the PDF dictionary. → Task 13.4 swaps it in.
-- **G-02** The names of the CSRF cookie and header are not stated. → Assumed `csrf` and `X-CSRF-Token`, in `shared/api/client.ts` only.
-- **G-03** How `permissions` strings are spelled in `GET /auth/me` is not stated. → `can()` in `domain/roles.ts` is the only reader. Until answered, gate by role with `hasRole`.
+- **G-01** The official `contracts/openapi.json` arrived on 30 Dec 2026 and is in place. Staging address and test accounts are still missing, so task 13.4 is not finished. → Run both journeys when staging exists.
+- **G-03** `permissions` in `GET /auth/me` are **operation ids** such as `get_departments` (answered 30 Dec 2026). A role grants nothing without a grant rule. → `can()` in `domain/roles.ts` is the only reader. The menu still gates by role until the page entries of P-01 exist.
 - **G-04** `GET /field-reports` is for Engineer and Tech only, but Ops must decide the tow with `POST /field-reports/{id}/tow-decision`. → Build the decision dialog behind a report id. Show "Report not available to Operations yet" where the id is missing.
 - **G-05** Staff cannot read published milestones: `GET /jobs/{id}/timeline` is for customers. → After publishing, show the receipt only. No history list.
 - **G-06** `GET /staff` is HR only, yet managers reassign tasks, Ops builds crews, SA grants roles and Fleet names drivers. → Use the shared `StaffPicker`. It reads `/staff`, and on 403 asks for the staff id with an explanation. Names come from the proposed directory (`proposed.md` P-09).
@@ -19,7 +18,7 @@
 - **G-11** `POST /customers` needs a `challenge_id` from the public registration challenge. → The customer reads the code to the agent. The portal starts the challenge, never stores the code.
 - **G-12** Workshop may call `POST /handovers/{id}/sign` but cannot read the packet it signs, and OP-12 has not settled the procedure. → Out of scope until both are answered.
 - **G-13** There is no staff notification inbox. → The bell reads the proposed `GET /me/notices` (`proposed.md` P-06). My work stays the inbox for tasks. Both poll.
-- **G-14** The operators allowed in `question.condition` are not listed. → Support `eq`, `ne`, `in`. Treat anything else as "show the question".
+- **G-14** Answered by the official contract: a condition is `{question_code, operator: answered|eq|ne|in, values[]}`. → `conditionHolds` in `domain/questions.ts` reads it. `eq` and `ne` compare with the first of `values`, `in` with any (Q85 asks the backend to confirm).
 - **G-15** `GET /custodies/{id}/release-check` returns `blockers` as codes without a list. → Translate known codes, show the raw code through `Ref` for the rest, and log it once.
 - **G-16** Decided by the owner on 24 Dec 2026, for now: the name "AutoServe" and the tagline "Driven by Trust." are the same in both languages, in Latin letters. → Use `common.appName` and `common.tagline`, the tagline inside `<bdi lang="en">`. Never translate or transliterate them. The logo is a redraw until the original vector arrives.
 

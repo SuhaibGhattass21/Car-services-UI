@@ -6,6 +6,8 @@ import { departmentId, departmentName, who } from '../people';
 import * as basics from './basics';
 import { type RepairPlan, rank, repairs, type Step, stories, type Story } from './stories';
 
+/** The labour price of each diagnosis: the record carries none, a separate read gives it (R-11). */
+export const diagnosisLabor = new Map<string, number>();
 const D = 1440;
 const at = (s: Story, share: number) => Math.max(1, Math.round(s.age * (1 - share)));
 const year = new Date().getFullYear();
@@ -211,7 +213,7 @@ function build() {
       const dispatch = id('dispatch', s.n);
       db.dispatches.push({
         ...base(at(s, 0.3)), id: dispatch, job, team: id('team', s.team), district: basics.districtId(s.district), unit: id('unit', crew.unit), origin: s.address, destination: s.tow ? (s.shop === 2 ? basics.place.second : basics.place.main) : undefined,
-        eta: is('enroute') ? ahead(9) : ago(at(s, 0.5)), readiness: { crew: true, tools: true, vehicle: true }, assigned: ago(at(s, 0.3)), accepted: ago(at(s, 0.33)), state,
+        eta: is('enroute') ? ahead(9) : ago(at(s, 0.5)), readiness: { qualifications: true, equipment: true, supplies: true, vehicle_ready: true, checklist: [] }, assigned: ago(at(s, 0.3)), accepted: ago(at(s, 0.33)), state,
         ...(crew.engineer ? { engineer: who(crew.engineer).id } : {}), ...(crew.technician ? { technician: who(crew.technician).id } : {}), ...(crew.driver ? { driver: who(crew.driver).id } : {}),
         ...(state === 'arrived' || state === 'completed' ? { arrived: ago(at(s, 0.45)) } : {}), ...(state === 'completed' ? { finished: ago(at(s, 0.55)) } : {}), ...(state === 'cancelled' ? { reason: s.issue } : {}),
       } as never); // prettier-ignore
@@ -245,8 +247,10 @@ function build() {
     // Diagnosis, quote and parts.
     if (r >= 7) {
       const diagnosis = id('diagnosis', s.n);
-      if (s.n === 17) db.diagnoses.push({ ...base(at(s, 0.36)), id: id('diagnosis', 100 + s.n), work, workshop: shopOf(s), author: techOf(s), form: fill(basics.templateId.diagnosis, work, techOf(s), at(s, 0.36)), symptoms: plan.symptoms, findings: say('Front shocks look old', 'المساعدان يبدوان قديمين'), components: [plan.components[0]!], proposed: plan.proposed, labor: plan.labor, severity: 'medium', eta: ahead(600), state: 'returned', notes: say('Add the measured play of the links', 'أضف قياس حركة الوصلات') }); // prettier-ignore
-      db.diagnoses.push({ ...base(at(s, 0.42)), id: diagnosis, work, workshop: shopOf(s), author: techOf(s), form: fill(basics.templateId.diagnosis, work, techOf(s), at(s, 0.42)), symptoms: plan.symptoms, findings: plan.findings, components: plan.components, proposed: plan.proposed, labor: plan.labor, severity: plan.severity, eta: ahead(420 + (s.n % 4) * 300), state: is('diagnosed') ? 'submitted' : 'validated' }); // prettier-ignore
+      if (s.n === 17) diagnosisLabor.set(id('diagnosis', 100 + s.n), plan.labor);
+      diagnosisLabor.set(diagnosis, plan.labor);
+      if (s.n === 17) db.diagnoses.push({ ...base(at(s, 0.36)), id: id('diagnosis', 100 + s.n), work, workshop: shopOf(s), author: techOf(s), form: fill(basics.templateId.diagnosis, work, techOf(s), at(s, 0.36)), symptoms: plan.symptoms, findings: say('Front shocks look old', 'المساعدان يبدوان قديمين'), components: [plan.components[0]!], proposed: plan.proposed, severity: 'medium', eta: ahead(600), state: 'returned', notes: say('Add the measured play of the links', 'أضف قياس حركة الوصلات') }); // prettier-ignore
+      db.diagnoses.push({ ...base(at(s, 0.42)), id: diagnosis, work, workshop: shopOf(s), author: techOf(s), form: fill(basics.templateId.diagnosis, work, techOf(s), at(s, 0.42)), symptoms: plan.symptoms, findings: plan.findings, components: plan.components, proposed: plan.proposed, severity: plan.severity, eta: ahead(420 + (s.n % 4) * 300), state: is('diagnosed') ? 'submitted' : 'validated' }); // prettier-ignore
       if (is('diagnosed')) {
         task('technical', 'Technical', say('Check the diagnosis', 'راجع التشخيص'), 'diagnosis', work, s, 'queued', undefined, 50, 22); // prettier-ignore
         for (const p of plan.parts) db['part-requests'].push({ ...base(at(s, 0.45)), id: next('part'), work, description: p.name, qty: p.qty, unit: p.unit, specification: p.spec, condition: 'new', brand: p.brand, requested_by: techOf(s), needed: ahead(1_500), state: 'sourcing' } as never); // prettier-ignore

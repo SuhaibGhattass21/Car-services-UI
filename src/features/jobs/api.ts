@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type Job = RecordOf<'job'>;
 export type JobHold = RecordOf<'job_hold'>;
@@ -41,29 +41,49 @@ export const workOrdersQuery = (job: string) =>
     retry: false,
   });
 
-const refresh = { refresh: [jobKeys.all, ['job-holds']] };
+const refresh = { refresh: [jobKeys.all, ['job-holds'], ['records']] };
 
-export const usePlaceHold = (job: string) =>
+export const usePlaceHold = (job: string, version: number | undefined) =>
   useCommand(
     (body: { reason: string; next_action: string; work?: string }, headers) =>
-      unwrap(api.POST('/jobs/{id}/hold', { params: { path: { id: job }, header: headers }, body })),
+      unwrap(
+        api.POST('/jobs/{id}/hold', {
+          params: { path: { id: job }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
+      ),
     refresh,
   );
 
-export const useClearHold = (hold: string) =>
+export const useClearHold = (hold: { id: string; version: number }) =>
   useCommand(
     (body: { evidence: string }, headers) =>
-      unwrap(api.POST('/job-holds/{id}/clear', { params: { path: { id: hold }, header: headers }, body })),
+      unwrap(
+        api.POST('/job-holds/{id}/clear', {
+          params: { path: { id: hold.id }, header: { ...headers, ...ifMatch(hold.version) } },
+          body,
+        }),
+      ),
     refresh,
   );
 
-export const usePublishMilestone = (job: string, onDone?: (r: { id: string; version: number }) => void) =>
+export const usePublishMilestone = (
+  job: string,
+  version: number | undefined,
+  onDone?: (r: { id: string; version: number }) => void,
+) =>
   useCommand(
     (
       body: { code: string; message_ar: string; message_en: string; eta?: string; evidence?: string[] },
       headers,
-    ) => unwrap(api.POST('/jobs/{id}/milestones', { params: { path: { id: job }, header: headers }, body })),
-    { refresh: [], onDone },
+    ) =>
+      unwrap(
+        api.POST('/jobs/{id}/milestones', {
+          params: { path: { id: job }, header: { ...headers, ...ifMatchOf(version) } },
+          body,
+        }),
+      ),
+    { refresh: [['records']], onDone },
   );
 
 export type Invoice = RecordOf<'invoice'>;

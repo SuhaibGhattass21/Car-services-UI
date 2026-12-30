@@ -1,5 +1,7 @@
 import { api, unwrap } from '@/shared/api/client';
 import { ApiProblem } from '@/shared/api/problem';
+import { ifMatchOf } from '@/shared/api/use-command';
+import { target } from '@/shared/api/version';
 
 export type UploadPhase = 'hashing' | 'uploading' | 'checking';
 export interface UploadProgress {
@@ -95,9 +97,15 @@ export function uploadFile(file: File, opts: UploadOptions) {
     );
     report({ phase: 'uploading', fraction: 0 });
     await put(grant.upload_url, file, signal, (fraction) => report({ phase: 'uploading', fraction }));
+    const { version } = await unwrap(
+      api.GET('/records/{id}/version', {
+        params: { path: { id: grant.asset_id }, query: { target_type: target.file } },
+        signal,
+      }),
+    );
     await unwrap(
       api.POST('/files/{id}/complete', {
-        params: { path: { id: grant.asset_id }, header: key() },
+        params: { path: { id: grant.asset_id }, header: { ...key(), ...ifMatchOf(version) } },
         body: { checksum },
         signal,
       }),

@@ -677,3 +677,9 @@ Raised by the portal while building the interface kit. Each one blocks nothing t
 - **Please confirm** both, or name the record that `result_id` should hold for each kind of task.
 
 **Answer:**
+
+## Q85 Contract questions after the official file (30 Dec 2026)
+
+See `docs/handoff/backend-request-2.md`, Q85.1 to Q85.10. Code comments that say "Q85" mean those.
+
+**Answer:**

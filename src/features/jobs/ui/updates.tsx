@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { target, useVersionOf } from '@/shared/api/version';
 import { useState } from 'react';
 import { EvidencePicker } from '@/shared/evidence/evidence-picker';
 import type { Locale } from '@/shared/i18n/config';
@@ -72,7 +73,8 @@ export function Updates({ job, jobRef }: { job: string; jobRef: string }) {
   const [last, setLast] = useState<string | null>(null);
   const [again, setAgain] = useState(false);
   const [receipt, setReceipt] = useState<{ id: string; version: number } | null>(null);
-  const publish = usePublishMilestone(job, (r) => setReceipt({ id: r.id, version: r.version }));
+  const jobVersion = useVersionOf(job, target.job);
+  const publish = usePublishMilestone(job, jobVersion, (r) => setReceipt({ id: r.id, version: r.version }));
   const body = {
     code: v.code.trim(),
     message_ar: v.ar.trim(),

@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { poll } from '@/shared/api/polling';
 import type { RecordOf } from '@/shared/api/types';
-import { ifMatch, useCommand } from '@/shared/api/use-command';
+import { ifMatch, ifMatchOf, useCommand } from '@/shared/api/use-command';
 
 export type FeeOffer = RecordOf<'fee_offer'>;
 export type FeeComponent = RecordOf<'fee_component'>;
@@ -29,7 +29,7 @@ export const componentsQuery = (offer: string) =>
       unwrap(api.GET('/fee-components', { params: { query: { offer, limit: 100 } }, signal })),
   });
 
-export const usePropose = (request: string) =>
+export const usePropose = (request: string, version: number | undefined) =>
   useCommand(
     (
       body: {
@@ -43,11 +43,11 @@ export const usePropose = (request: string) =>
     ) =>
       unwrap(
         api.POST('/requests/{id}/offers', {
-          params: { path: { id: request }, header: headers },
+          params: { path: { id: request }, header: { ...headers, ...ifMatchOf(version) } },
           body: body as never,
         }),
       ),
-    { refresh: [feeKeys.all, ['requests']] },
+    { refresh: [feeKeys.all, ['requests'], ['records']] },
   );
 
 export const usePublish = (offer: Pick<FeeOffer, 'id' | 'version'>) =>
