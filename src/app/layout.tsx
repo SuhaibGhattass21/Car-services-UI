@@ -27,7 +27,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       dir={dirOf(locale)}
       data-theme={theme === 'system' ? undefined : theme === 'dark' ? 'dark' : 'light'}
     >
-      <body>
+      {/* Browser extensions add classes to <body> before React loads; that is not a mismatch of ours. */}
+      <body suppressHydrationWarning>
         <NextIntlClientProvider>
           <Providers dir={dirOf(locale)}>{children}</Providers>
         </NextIntlClientProvider>
